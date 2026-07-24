@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "firebase-hosting",
+    "appAssociation": "AUTO",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

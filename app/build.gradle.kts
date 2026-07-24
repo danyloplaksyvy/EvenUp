@@ -36,7 +36,7 @@ extensions.configure<ApplicationExtension>("android") {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        manifestPlaceholders["authHost"] = "evenup-dev.firebaseapp.com"
+        manifestPlaceholders["authHost"] = "evenup-dev-1eb20.firebaseapp.com"
     }
 
     flavorDimensions += "environment"
@@ -47,14 +47,14 @@ extensions.configure<ApplicationExtension>("android") {
             versionNameSuffix = "-dev"
             buildConfigField("String", "WORKER_BASE_URL", "\"https://evenup-worker.danyaplaksyvy.workers.dev\"")
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_DEV_AUTH_WEB_CLIENT_ID")}\"")
-            buildConfigField("String", "AUTH_LINK_DOMAIN", "\"${environmentValue("EVENUP_DEV_AUTH_LINK_DOMAIN", "evenup-dev.firebaseapp.com")}\"")
+            buildConfigField("String", "AUTH_LINK_DOMAIN", "\"${environmentValue("EVENUP_DEV_AUTH_LINK_DOMAIN", "evenup-dev-1eb20.firebaseapp.com")}\"")
             buildConfigField("String", "TERMS_URL", "\"https://evenup.app/terms\"")
             buildConfigField("String", "PRIVACY_URL", "\"https://evenup.app/privacy\"")
             buildConfigField("String", "TERMS_VERSION", "\"2026-07-23\"")
             buildConfigField("String", "PRIVACY_VERSION", "\"2026-07-23\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("dev").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
-            manifestPlaceholders["authHost"] = environmentValue("EVENUP_DEV_AUTH_LINK_DOMAIN", "evenup-dev.firebaseapp.com")
+            manifestPlaceholders["authHost"] = environmentValue("EVENUP_DEV_AUTH_LINK_DOMAIN", "evenup-dev-1eb20.firebaseapp.com")
         }
         create("staging") {
             dimension = "environment"

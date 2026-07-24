@@ -29,7 +29,8 @@ Development currently defaults to:
 
 ```text
 Worker: https://evenup-worker.danyaplaksyvy.workers.dev
-Email-link host: evenup-dev.firebaseapp.com
+Firebase project: evenup-dev-1eb20
+Email-link host: evenup-dev-1eb20.firebaseapp.com
 Terms version: 2026-07-23
 Privacy version: 2026-07-23
 ```
@@ -194,6 +195,23 @@ https://<DEV_HOSTING_DOMAIN>/__/auth/links
 The Android manifest only claims that narrow path. Do not broaden it to the whole domain.
 When using a custom Hosting domain, configure it in Firebase Authentication as the link
 domain as well as an authorized domain.
+
+The development repository includes a minimal `firebase.json`, `.firebaserc`, and
+`firebase-hosting/index.html`. Its `appAssociation: "AUTO"` setting instructs Firebase
+Hosting to generate the Digital Asset Links response from the Android apps and signing
+certificates registered in Firebase. After registering the development app's SHA-256
+certificate, deploy the default site from the repository root:
+
+```shell
+firebase login
+firebase use evenup-dev-1eb20
+firebase deploy --only hosting
+```
+
+Do not replace `appAssociation: "AUTO"` with a hand-maintained certificate fingerprint.
+Register every allowed signing certificate in **Project settings > Your apps** instead,
+then redeploy Hosting. This keeps debug, CI, and future Play App Signing certificates
+synchronized through Firebase.
 
 ### 3.6 Verify the Android App Link association
 
