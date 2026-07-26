@@ -78,11 +78,14 @@ report.
 | Synthetic receipt parse | v2 returned `200`; two items and expected total rendered | Pass |
 | Sign out | Firebase UI state became signed out; Credential Manager clear invoked by implementation | Pass |
 | Draft after sign out | Description and extracted review state remained available | Pass |
+| Signed-out manual expense | Item entry, two participants, payer, equal split, and settlement review completed without an auth prompt | Pass |
+| Signed-out save/share | Anonymous D1 save completed and rendered a share link, QR code, and four-letter guest code | Pass |
 | Crash/ANR inspection | No crash or ANR observed | Pass |
 | Bearer/App Check leakage in app diagnostics | None observed | Pass |
 
 The synthetic receipt contained no real purchase or personal data and was removed from the
-device immediately after the test.
+device immediately after the test. The manual-flow expense also used synthetic names and
+amounts.
 
 ## Deployed route policy
 
@@ -128,6 +131,10 @@ device immediately after the test.
   does not log it, and release verification should confirm library debug logging is absent.
 - The placeholder expense example visually resembles entered text. The action remains disabled
   until the user types, but a lighter placeholder treatment would reduce confusion.
+- Navigating back from participant selection was observed once to rebuild Manual Entry with an
+  empty item list. The forward signed-out save/share flow passes, so this is not an
+  authentication-boundary failure, but draft/navigation ownership needs a regression test and
+  a separate fix before the manual-entry flow is considered loss-proof.
 - The active account Compose instrumentation coverage is intentionally small; expand it with
   large-text, focus-order, and activity-recreation cases as the UI stabilizes.
 
