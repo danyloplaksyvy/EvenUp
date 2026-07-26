@@ -23,6 +23,32 @@ Suggested error shape:
 }
 ```
 
+Authenticated errors also include a request ID:
+
+```json
+{
+  "error": {
+    "code": "AUTH_REQUIRED",
+    "message": "Sign in with Google to continue."
+  },
+  "requestId": "android-request-id"
+}
+```
+
+## MVP authenticated cost boundary
+
+`POST /v2/ai/jobs` has the same request/response contract as
+`POST /v1/expenses/interpret`. `POST /v2/receipts/parse` has the same request/response
+contract as `POST /v1/receipts/parse`.
+
+Both v2 routes require a valid Firebase ID token in `Authorization: Bearer <token>`. The
+Worker verifies RS256, key ID, issuer, audience, subject, issued-at, and expiry. Email claims
+are not required. App Check is observed first and may be enforced per environment.
+
+Manual `POST /v1/expenses`, guest API reads, and guest web access remain anonymous. After the
+authenticated Android rollout, legacy anonymous AI/receipt routes return
+`401 AUTHENTICATED_V2_REQUIRED`.
+
 ## GET /health
 
 Purpose:

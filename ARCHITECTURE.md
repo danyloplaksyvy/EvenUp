@@ -29,6 +29,8 @@ Core modules provide reusable infrastructure.
 :core:camera:impl
 :core:speech:api
 :core:speech:impl
+:core:auth:api
+:core:auth:impl
 
 :domain:receipt:api
 :domain:receipt:impl
@@ -40,6 +42,8 @@ Core modules provide reusable infrastructure.
 :domain:sharing:impl
 :domain:expense-input:api
 :domain:expense-input:impl
+:domain:account:api
+:domain:account:impl
 
 :data:receipt:api
 :data:receipt:impl
@@ -51,9 +55,13 @@ Core modules provide reusable infrastructure.
 :data:sharing:impl
 :data:expense-input:api
 :data:expense-input:impl
+:data:account:api
+:data:account:impl
 
 :feature:expense-flow:api
 :feature:expense-flow:impl
+:feature:account:api
+:feature:account:impl
 ```
 
 ## Dependency rules
@@ -215,6 +223,26 @@ AiExpensePreferencesRepository
 SpeechTranscriber
 NetworkStatus
 ```
+
+## MVP authentication boundary
+
+Google authentication is required only for AI interpretation and receipt parsing:
+
+```text
+Android Google credential -> Firebase session -> Firebase ID token
+-> authenticated Worker client -> /v2/ai/jobs or /v2/receipts/parse
+```
+
+`:core:auth:impl` owns Firebase and Credential Manager types. Public auth contracts remain
+provider-neutral. `:domain:account` owns protected-action authorization, and
+`:data:account` persists the small pending-action state machine in an auth-only DataStore.
+
+The app starts at New Expense. Manual entry, `POST /v1/expenses`, sharing, and guest reads do
+not require an account. The expense repository uses the ordinary Worker client; only AI and
+receipt repositories receive the authenticated v2 adapter.
+
+Profiles, usernames, email links, Room account cache, R2 avatars, provider linking, deletion
+recovery, and PostgreSQL account ownership are deferred to `PRODUCTION_ARCHITECTURE.md`.
 
 Guest passcode rules:
 

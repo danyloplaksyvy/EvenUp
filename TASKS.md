@@ -209,6 +209,27 @@ Validation:
 cd backend && npm test && npm run typecheck
 ```
 
+### T056 - Protect cost-bearing AI and receipt endpoints
+
+Goal: Require Google-backed Firebase authentication only for AI interpretation and receipt
+parsing while keeping manual save/share anonymous.
+
+Requirements:
+
+- Expose `/v2/ai/jobs` and `/v2/receipts/parse`.
+- Verify standard Firebase JWT claims without requiring email claims.
+- Do not access Hyperdrive or R2.
+- Keep `POST /v1/expenses` available.
+- Close legacy anonymous AI/receipt routes only after real-device verification.
+- Observe App Check before staged enforcement.
+
+Validation:
+
+```bash
+cd backend && npm test && npm run typecheck
+./gradlew :core:network:impl:testDebugUnitTest :domain:account:impl:test
+```
+
 ### T061 - Implement base guest web page
 
 Goal: `GET /e/:shareId` renders a mobile-first, read-only page using the guest Stitch reference.
