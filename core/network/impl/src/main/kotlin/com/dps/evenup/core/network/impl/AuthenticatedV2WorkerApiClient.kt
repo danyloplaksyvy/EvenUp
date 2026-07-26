@@ -36,6 +36,5 @@ class AuthenticatedV2WorkerApiClient(
 private fun String.toV2Path(): String = when (this) {
     "/v1/expenses/interpret" -> "/v2/ai/jobs"
     "/v1/receipts/parse" -> "/v2/receipts/parse"
-    "/v1/expenses" -> "/v2/expenses"
     else -> this
 }

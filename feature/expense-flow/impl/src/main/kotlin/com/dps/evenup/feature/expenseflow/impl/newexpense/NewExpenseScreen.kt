@@ -59,6 +59,8 @@ fun NewExpenseScreen(
     onEvent: (NewExpenseUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     closeEnabled: Boolean = false,
+    pendingRetryRequired: Boolean = false,
+    onRetryPendingAction: () -> Unit = {},
 ) {
     BackHandler(enabled = uiState.isProcessing) {
         onEvent(NewExpenseUiEvent.CancelProcessing)
@@ -78,7 +80,7 @@ fun NewExpenseScreen(
                     navigationContentDescription = "Close new expense",
                     actions = {
                         EvenUpIconButton(
-                            contentDescription = "Open profile",
+                            contentDescription = "Open authentication status",
                             onClick = { onEvent(NewExpenseUiEvent.ProfileClick) },
                         ) {
                             Icon(Icons.Filled.AccountCircle, contentDescription = null)
@@ -105,6 +107,16 @@ fun NewExpenseScreen(
                         )
                     }
                     uiState.errorMessage?.let { EvenUpValidationMessage(message = it) }
+                    if (pendingRetryRequired) {
+                        EvenUpValidationMessage(
+                            message = "The previous AI request was interrupted. Retry when you're ready.",
+                            severity = EvenUpValidationSeverity.Warning,
+                        )
+                        EvenUpSecondaryButton(
+                            text = "Retry AI request",
+                            onClick = onRetryPendingAction,
+                        )
+                    }
                     if (uiState.phase == AiExpensePhase.NeedsClarification) {
                         ClarificationCard(uiState, onEvent)
                     } else if (!uiState.isProcessing && uiState.hasPartialExtraction) {

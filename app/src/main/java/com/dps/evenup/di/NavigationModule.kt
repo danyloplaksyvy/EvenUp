@@ -4,7 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import com.dps.evenup.core.navigation.api.EvenUpNavigator
 import com.dps.evenup.core.navigation.api.EvenUpStartDestination
 import com.dps.evenup.core.navigation.impl.DefaultEvenUpNavigator
-import com.dps.evenup.feature.account.api.AccountRootDestination
+import com.dps.evenup.feature.expenseflow.api.NewExpenseDestination
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,7 +16,7 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object NavigationModule {
     @Provides
     @EvenUpStartDestination
-    fun provideStartDestination(): NavKey = AccountRootDestination
+    fun provideStartDestination(): NavKey = NewExpenseDestination.fresh()
 
     @Provides
     @ActivityRetainedScoped

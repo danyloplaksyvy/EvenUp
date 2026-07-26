@@ -167,7 +167,6 @@ object ReceiptDraftModule {
     @Provides
     @Singleton
     fun provideExpenseRepository(
-        @ProtectedWorkerClient
         workerApiClient: WorkerApiClient,
         shareLinkResponseMapper: ShareLinkResponseMapper,
         draftRepository: ExpenseDraftRepository,

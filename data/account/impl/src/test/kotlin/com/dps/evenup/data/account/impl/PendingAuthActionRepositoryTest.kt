@@ -3,8 +3,7 @@ package com.dps.evenup.data.account.impl
 import com.dps.evenup.core.datastore.api.StringDataStore
 import com.dps.evenup.domain.account.api.PendingActionState
 import com.dps.evenup.domain.account.api.PendingAuthAction
-import com.dps.evenup.domain.account.api.PendingAuthActionType
-import com.dps.evenup.domain.account.api.PendingAuthOrigin
+import com.dps.evenup.domain.account.api.ProtectedAuthActionType
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,12 +45,13 @@ class PendingAuthActionRepositoryTest {
 
         assertEquals(PendingActionState.RetryRequired, recreatedProcess.get()?.state)
         assertNull(recreatedProcess.claim("ai"))
+        assertEquals(PendingActionState.Pending, recreatedProcess.retry("ai")?.state)
+        assertEquals(PendingActionState.Executing, recreatedProcess.claim("ai")?.state)
     }
 
     private fun action(id: String, createdAt: Long = 1_000) = PendingAuthAction(
         id = id,
-        type = PendingAuthActionType.SubmitAiDescription,
-        origin = PendingAuthOrigin.NewExpense,
+        type = ProtectedAuthActionType.SubmitAiDescription,
         reference = "session-1",
         createdAtEpochMillis = createdAt,
         state = PendingActionState.Pending,

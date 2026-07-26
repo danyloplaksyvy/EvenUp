@@ -4,8 +4,7 @@ import com.dps.evenup.core.datastore.api.StringDataStore
 import com.dps.evenup.data.account.api.PendingAuthActionRepository
 import com.dps.evenup.domain.account.api.PendingActionState
 import com.dps.evenup.domain.account.api.PendingAuthAction
-import com.dps.evenup.domain.account.api.PendingAuthActionType
-import com.dps.evenup.domain.account.api.PendingAuthOrigin
+import com.dps.evenup.domain.account.api.ProtectedAuthActionType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -55,6 +54,18 @@ class DataStorePendingAuthActionRepository(
         }
     }
 
+    override suspend fun retry(actionId: String): PendingAuthAction? = mutex.withLock {
+        val current = readStored() ?: return@withLock null
+        if (current.id != actionId || current.state != PendingActionState.RetryRequired ||
+            current.isExpired(nowMillis())
+        ) {
+            return@withLock null
+        }
+        val updated = current.copy(state = PendingActionState.Pending)
+        write(updated)
+        updated
+    }
+
     override suspend fun update(action: PendingAuthAction) = mutex.withLock {
         val current = readStored()
         if (current?.id == action.id) write(action)
@@ -88,15 +99,13 @@ class DataStorePendingAuthActionRepository(
 private data class PendingAuthActionDto(
     val id: String,
     val type: String,
-    val origin: String,
     val reference: String?,
     val createdAtEpochMillis: Long,
     val state: String,
 ) {
     fun toDomain(): PendingAuthAction = PendingAuthAction(
         id = id,
-        type = PendingAuthActionType.valueOf(type),
-        origin = PendingAuthOrigin.valueOf(origin),
+        type = ProtectedAuthActionType.valueOf(type),
         reference = reference,
         createdAtEpochMillis = createdAtEpochMillis,
         state = PendingActionState.valueOf(state),
@@ -106,7 +115,6 @@ private data class PendingAuthActionDto(
         fun from(action: PendingAuthAction): PendingAuthActionDto = PendingAuthActionDto(
             id = action.id,
             type = action.type.name,
-            origin = action.origin.name,
             reference = action.reference,
             createdAtEpochMillis = action.createdAtEpochMillis,
             state = action.state.name,

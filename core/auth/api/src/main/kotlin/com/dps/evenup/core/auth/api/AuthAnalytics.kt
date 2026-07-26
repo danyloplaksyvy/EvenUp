@@ -14,10 +14,5 @@ enum class AuthAnalyticsEvent {
     AuthenticationSucceeded,
     AuthenticationCancelled,
     AuthenticationFailed,
-    AccountBootstrapped,
-    ProviderLinked,
-    ProviderUnlinked,
     SignedOut,
-    DeletionRequested,
-    DeletionCancelled,
 }
