@@ -10,9 +10,7 @@
     "typecheck": "tsc --noEmit && wrangler deploy --dry-run"
   },
   "dependencies": {
-    "jose": "^6.1.0",
-    "postgres": "^3.4.7",
-    "zod": "^4.1.12"
+    "jose": "^6.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

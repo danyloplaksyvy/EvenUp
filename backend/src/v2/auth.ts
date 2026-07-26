@@ -1,5 +1,10 @@
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
-import type { VerifiedIdentity, WorkerEnv } from "./types";
+import type {
+  AppCheckVerification,
+  FirebaseClaimChecks,
+  VerifiedIdentity,
+  WorkerEnv,
+} from "./types";
 
 const firebaseKeys = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
@@ -10,6 +15,8 @@ export class AuthenticationError extends Error {
   constructor(
     readonly code: string,
     readonly status = 401,
+    readonly provider: VerifiedIdentity["provider"] = "UNKNOWN",
+    readonly claimChecks: FirebaseClaimChecks = emptyClaimChecks(),
   ) {
     super(code);
   }
@@ -28,8 +35,9 @@ export async function verifyFirebaseIdentity(
   if (!token) throw new AuthenticationError("AUTH_REQUIRED");
 
   let payload: JWTPayload;
+  let protectedHeader: { alg?: string; kid?: string };
   try {
-    ({ payload } = await verifyToken(token, firebaseKeys, {
+    ({ payload, protectedHeader } = await verifyToken(token, firebaseKeys, {
       algorithms: ["RS256"],
       issuer: `https://securetoken.google.com/${projectId}`,
       audience: projectId,
@@ -41,54 +49,88 @@ export async function verifyFirebaseIdentity(
   }
 
   const now = Math.floor(Date.now() / 1000);
-  if (!payload.sub || payload.sub.length > 128) throw new AuthenticationError("INVALID_SUBJECT");
-  if (typeof payload.iat !== "number" || payload.iat > now + 5) {
-    throw new AuthenticationError("INVALID_ISSUED_AT");
-  }
-  if (payload.email_verified !== true || typeof payload.email !== "string") {
-    throw new AuthenticationError("VERIFIED_EMAIL_REQUIRED", 403);
-  }
   const firebase = payload.firebase as {
     sign_in_provider?: string;
-    identities?: Record<string, unknown>;
   } | undefined;
-  const providers = new Set<VerifiedIdentity["provider"]>();
-  if (firebase?.identities?.["google.com"]) providers.add("GOOGLE");
-  if (firebase?.identities?.email || firebase?.identities?.password) providers.add("EMAIL_LINK");
-  const provider = firebase?.sign_in_provider === "google.com" ? "GOOGLE" : "EMAIL_LINK";
-  providers.add(provider);
+  const provider = providerCategory(firebase?.sign_in_provider);
+  const claimChecks: FirebaseClaimChecks = {
+    algorithmAllowed: protectedHeader.alg === "RS256",
+    keyResolved: typeof protectedHeader.kid === "string" && protectedHeader.kid.length > 0,
+    issuerValid: payload.iss === `https://securetoken.google.com/${projectId}`,
+    audienceValid: payload.aud === projectId ||
+      (Array.isArray(payload.aud) && payload.aud.includes(projectId)),
+    subjectPresent: typeof payload.sub === "string" && inRange(payload.sub.length, 1, 128),
+    issuedAtValid: typeof payload.iat === "number" && payload.iat <= now + 5,
+    expiryValid: typeof payload.exp === "number" && payload.exp > now - 5,
+    emailPresent: typeof payload.email === "string",
+    emailVerified: payload.email_verified === true,
+  };
+  if (!claimChecks.subjectPresent) {
+    throw new AuthenticationError("INVALID_SUBJECT", 401, provider, claimChecks);
+  }
+  if (!claimChecks.issuedAtValid) {
+    throw new AuthenticationError("INVALID_ISSUED_AT", 401, provider, claimChecks);
+  }
+  if (provider !== "GOOGLE") {
+    throw new AuthenticationError("GOOGLE_PROVIDER_REQUIRED", 403, provider, claimChecks);
+  }
   return {
-    firebaseUid: payload.sub,
-    email: payload.email,
-    name: typeof payload.name === "string" ? payload.name : undefined,
-    picture: typeof payload.picture === "string" ? payload.picture : undefined,
-    issuedAt: payload.iat,
-    authenticatedAt: typeof payload.auth_time === "number" ? payload.auth_time : payload.iat,
+    principal: payload.sub!,
+    issuedAt: payload.iat as number,
     provider,
-    providers: [...providers],
+    claimChecks,
   };
 }
 
-export async function verifyAppCheck(request: Request, env: WorkerEnv): Promise<void> {
-  if (env.APP_CHECK_ENFORCED !== "true") return;
+export async function verifyAppCheck(
+  request: Request,
+  env: WorkerEnv,
+  verifyToken: typeof jwtVerify = jwtVerify,
+): Promise<AppCheckVerification> {
+  const enforced = env.APP_CHECK_ENFORCED === "true";
   const token = request.headers.get("X-Firebase-AppCheck");
-  if (!token || !env.APP_CHECK_AUDIENCE || !env.APP_CHECK_ISSUER) {
-    throw new AuthenticationError("APP_CHECK_REQUIRED", 403);
+  if (!token) {
+    if (enforced) throw new AuthenticationError("APP_CHECK_REQUIRED", 403);
+    return { tokenPresent: false, valid: false, enforced, code: "APP_CHECK_MISSING" };
+  }
+  if (!env.APP_CHECK_AUDIENCE || !env.APP_CHECK_ISSUER) {
+    if (enforced) throw new AuthenticationError("APP_CHECK_NOT_CONFIGURED", 503);
+    return { tokenPresent: true, valid: false, enforced, code: "APP_CHECK_NOT_CONFIGURED" };
   }
   try {
-    await jwtVerify(token, appCheckKeys, {
+    await verifyToken(token, appCheckKeys, {
       algorithms: ["RS256"],
       audience: env.APP_CHECK_AUDIENCE,
       issuer: env.APP_CHECK_ISSUER,
       requiredClaims: ["sub", "iat", "exp", "aud", "iss"],
     });
+    return { tokenPresent: true, valid: true, enforced, code: "APP_CHECK_VALID" };
   } catch {
-    throw new AuthenticationError("INVALID_APP_CHECK_TOKEN", 403);
+    if (enforced) throw new AuthenticationError("INVALID_APP_CHECK_TOKEN", 403);
+    return { tokenPresent: true, valid: false, enforced, code: "APP_CHECK_INVALID" };
   }
 }
 
-export function requireRecentAuthentication(identity: VerifiedIdentity, maximumAgeSeconds = 300): void {
-  if (Math.floor(Date.now() / 1000) - identity.authenticatedAt > maximumAgeSeconds) {
-    throw new AuthenticationError("RECENT_AUTHENTICATION_REQUIRED", 401);
-  }
+function providerCategory(provider: string | undefined): VerifiedIdentity["provider"] {
+  if (provider === "google.com") return "GOOGLE";
+  if (provider) return "OTHER";
+  return "UNKNOWN";
+}
+
+function emptyClaimChecks(): FirebaseClaimChecks {
+  return {
+    algorithmAllowed: false,
+    keyResolved: false,
+    issuerValid: false,
+    audienceValid: false,
+    subjectPresent: false,
+    issuedAtValid: false,
+    expiryValid: false,
+    emailPresent: false,
+    emailVerified: false,
+  };
+}
+
+function inRange(value: number, minimum: number, maximum: number): boolean {
+  return value >= minimum && value <= maximum;
 }

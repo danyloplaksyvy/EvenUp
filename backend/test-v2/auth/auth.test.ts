@@ -1,50 +1,111 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AuthenticationError, requireRecentAuthentication, verifyFirebaseIdentity } from "../../src/v2/auth";
-import { normalizeUsername } from "../../src/v2/router";
+import {
+  AuthenticationError,
+  verifyAppCheck,
+  verifyFirebaseIdentity,
+} from "../../src/v2/auth";
 
 const env = { FIREBASE_PROJECT_ID: "evenup-dev" };
+const now = () => Math.floor(Date.now() / 1000);
 
 test("authentication rejects a missing bearer token", async () => {
   await assert.rejects(
-    verifyFirebaseIdentity(new Request("https://example.test/v2/profile"), env),
+    verifyFirebaseIdentity(new Request("https://example.test/v2/ai/jobs"), env),
     (error: unknown) => error instanceof AuthenticationError && error.code === "AUTH_REQUIRED",
   );
 });
 
-test("authentication validates verified email and provider-neutral identity", async () => {
+test("valid Firebase JWT without email claims succeeds", async () => {
   const fakeVerify = async () => ({
     payload: {
       sub: "firebase-user",
-      email: "person@example.com",
-      email_verified: true,
-      name: "Person",
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + 3600,
-      auth_time: Math.floor(Date.now() / 1000),
+      iat: now(),
+      exp: now() + 3600,
       aud: "evenup-dev",
       iss: "https://securetoken.google.com/evenup-dev",
       firebase: { sign_in_provider: "google.com" },
     },
-    protectedHeader: { alg: "RS256" },
+    protectedHeader: { alg: "RS256", kid: "test-key" },
   });
   const identity = await verifyFirebaseIdentity(
-    new Request("https://example.test/v2/profile", {
+    new Request("https://example.test/v2/ai/jobs", {
       headers: { Authorization: "Bearer valid" },
     }),
     env,
     fakeVerify as never,
   );
-  assert.equal(identity.firebaseUid, "firebase-user");
+  assert.equal(identity.principal, "firebase-user");
   assert.equal(identity.provider, "GOOGLE");
+  assert.equal(identity.claimChecks.emailPresent, false);
+  assert.equal(identity.claimChecks.emailVerified, false);
+  assert.equal(identity.claimChecks.subjectPresent, true);
 });
 
-for (const tokenCase of ["malformed", "expired", "wrong-algorithm", "wrong-issuer", "wrong-audience", "unknown-key"]) {
+test("authentication rejects a valid non-Google Firebase session", async () => {
+  const fakeVerify = async () => ({
+    payload: {
+      sub: "firebase-user",
+      iat: now(),
+      exp: now() + 3600,
+      aud: "evenup-dev",
+      iss: "https://securetoken.google.com/evenup-dev",
+      firebase: { sign_in_provider: "password" },
+    },
+    protectedHeader: { alg: "RS256", kid: "test-key" },
+  });
+  await assert.rejects(
+    verifyFirebaseIdentity(
+      new Request("https://example.test/v2/ai/jobs", {
+        headers: { Authorization: "Bearer valid" },
+      }),
+      env,
+      fakeVerify as never,
+    ),
+    (error: unknown) =>
+      error instanceof AuthenticationError &&
+      error.status === 403 &&
+      error.code === "GOOGLE_PROVIDER_REQUIRED" &&
+      error.provider === "OTHER",
+  );
+});
+
+test("authentication rejects an empty subject after signature verification", async () => {
+  const fakeVerify = async () => ({
+    payload: {
+      sub: "",
+      iat: now(),
+      exp: now() + 3600,
+      aud: "evenup-dev",
+      iss: "https://securetoken.google.com/evenup-dev",
+    },
+    protectedHeader: { alg: "RS256", kid: "test-key" },
+  });
+  await assert.rejects(
+    verifyFirebaseIdentity(
+      new Request("https://example.test/v2/ai/jobs", {
+        headers: { Authorization: "Bearer valid" },
+      }),
+      env,
+      fakeVerify as never,
+    ),
+    (error: unknown) => error instanceof AuthenticationError && error.code === "INVALID_SUBJECT",
+  );
+});
+
+for (const tokenCase of [
+  "malformed",
+  "expired",
+  "wrong-algorithm",
+  "wrong-issuer",
+  "wrong-audience",
+  "unknown-key",
+]) {
   test(`authentication safely rejects ${tokenCase} tokens`, async () => {
     const rejectVerify = async () => { throw new Error(tokenCase); };
     await assert.rejects(
       verifyFirebaseIdentity(
-        new Request("https://example.test/v2/profile", {
+        new Request("https://example.test/v2/ai/jobs", {
           headers: { Authorization: `Bearer ${tokenCase}` },
         }),
         env,
@@ -55,17 +116,45 @@ for (const tokenCase of ["malformed", "expired", "wrong-algorithm", "wrong-issue
   });
 }
 
-test("sensitive operations require recent authentication", () => {
-  assert.throws(() => requireRecentAuthentication({
-    firebaseUid: "uid",
-    email: "person@example.com",
-    issuedAt: 1,
-    authenticatedAt: 1,
-    provider: "EMAIL_LINK",
-  }), /RECENT_AUTHENTICATION_REQUIRED/);
+test("App Check observation mode reports a missing assertion without rejecting", async () => {
+  const result = await verifyAppCheck(
+    new Request("https://example.test/v2/ai/jobs"),
+    { APP_CHECK_ENFORCED: "false" },
+  );
+  assert.deepEqual(result, {
+    tokenPresent: false,
+    valid: false,
+    enforced: false,
+    code: "APP_CHECK_MISSING",
+  });
 });
 
-test("username normalization is deterministic and safe", () => {
-  assert.equal(normalizeUsername("  Álex Smith  "), "alex_smith");
-  assert.equal(normalizeUsername("42"), "user_42");
+test("App Check observation mode reports an invalid assertion without rejecting", async () => {
+  const rejectVerify = async () => { throw new Error("invalid"); };
+  const result = await verifyAppCheck(
+    new Request("https://example.test/v2/ai/jobs", {
+      headers: { "X-Firebase-AppCheck": "invalid" },
+    }),
+    {
+      APP_CHECK_ENFORCED: "false",
+      APP_CHECK_AUDIENCE: "projects/123",
+      APP_CHECK_ISSUER: "https://firebaseappcheck.googleapis.com/123",
+    },
+    rejectVerify as never,
+  );
+  assert.equal(result.code, "APP_CHECK_INVALID");
+  assert.equal(result.valid, false);
+});
+
+test("App Check enforcement rejects a missing assertion", async () => {
+  await assert.rejects(
+    verifyAppCheck(
+      new Request("https://example.test/v2/ai/jobs"),
+      { APP_CHECK_ENFORCED: "true" },
+    ),
+    (error: unknown) =>
+      error instanceof AuthenticationError &&
+      error.status === 403 &&
+      error.code === "APP_CHECK_REQUIRED",
+  );
 });
