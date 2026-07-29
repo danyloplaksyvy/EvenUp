@@ -178,6 +178,50 @@ Required P0 components:
 - `EvenUpParticipantChip`
 - `EvenUpReceiptItemRow`
 - `EvenUpSettlementRow`
+
+## Authentication and Account
+
+Authentication is contextual, not an onboarding wall. New Expense remains the app entry point,
+and manual creation and sharing stay available without sign-in.
+
+### Contextual Google sign-in
+
+- Use a pinned **Sign in** top bar with back navigation.
+- Lead with the protected capability: organizing a description, continuing an AI
+  clarification, or scanning a receipt.
+- Use the standard-color Google `G` and the label **Continue with Google** in a light outlined
+  button. Google brand colors are the only approved feature-local color exception.
+- Keep the privacy statement visible: **Google verifies your sign-in. EvenUp does not send
+  your expense details to Google.**
+- Show progress inline, disable all duplicate actions while busy, and announce progress
+  politely and errors assertively.
+- Back, system back, and **Cancel** have identical behavior: cancel the pending protected
+  action, preserve the expense draft, and return to its origin.
+- A cancelled account chooser is neutral and leaves the contextual screen available.
+
+### Identity-only Account
+
+- Use a pinned **Account** top bar and a single-column, scrollable hierarchy.
+- The identity card shows the live Google-backed Firebase display name, optional email, and
+  photo. Use **Google account** and a deterministic initial when those fields or the image are
+  unavailable.
+- The Google photo is presentation-only. Disable Coil memory and disk caching.
+- Follow identity with capability rows for AI organization, receipt scanning, and anonymous
+  shared links. Do not show unshipped profile or subscription placeholders.
+- Place the secondary **Sign out** action after the identity privacy explanation. Always show
+  a confirmation dialog before signing out.
+- Signed-out Account explains that manual creation and sharing remain available and offers
+  the same branded Google button. Successful sign-in updates the screen in place.
+
+### Accessibility and privacy
+
+- All copy comes from string resources.
+- Names and emails wrap naturally and must not clip at large font scales.
+- Merge each feature label and status into one TalkBack announcement.
+- Give the top-bar navigation action and Google photo meaningful semantics; keep decorative
+  Google branding silent.
+- Never persist, log, analyze, screenshot for QA evidence, or send Google name, email, or
+  photo URL to the Worker.
 - `EvenUpSummaryCard`
 - `EvenUpValidationMessage`
 - `EvenUpLoadingState`

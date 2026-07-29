@@ -230,6 +230,32 @@ cd backend && npm test && npm run typecheck
 ./gradlew :core:network:impl:testDebugUnitTest :domain:account:impl:test
 ```
 
+### T057 - Polish contextual Google sign-in and identity-only Account
+
+Goal: Make Google authentication clear and trustworthy without introducing a server profile.
+
+Requirements:
+
+- Use typed AI-description, AI-clarification, and receipt-scan sign-in reasons.
+- Render Google display name, optional email, and HTTPS photo from the live Firebase session
+  only.
+- Do not persist, log, analyze, or send Google identity presentation fields to the Worker.
+- Disable Coil memory and disk caching for the transient Google photo.
+- Keep manual creation and sharing visibly available while signed out.
+- Require confirmation before sign-out and clear Firebase, Credential Manager, and pending
+  auth state without touching drafts or saved participant names.
+- Preserve atomic, exactly-once pending-action continuation across process recreation.
+
+Validation:
+
+```bash
+./gradlew :core:auth:impl:testDebugUnitTest \
+  :domain:account:impl:test \
+  :data:account:impl:testDebugUnitTest \
+  :feature:account:impl:connectedDebugAndroidTest
+./gradlew assembleDevDebug assembleProdRelease
+```
+
 ### T061 - Implement base guest web page
 
 Goal: `GET /e/:shareId` renders a mobile-first, read-only page using the guest Stitch reference.

@@ -19,6 +19,7 @@ EvenUp reduces money conflicts by making shared expenses transparent: describe o
 - Gallery import
 - Real OpenAI receipt scanning through Cloudflare Worker
 - Google sign-in before AI interpretation or receipt parsing
+- Identity-only Account screen backed by the live Google Firebase session
 - Firebase ID token verification at the Worker cost boundary
 - Manual entry and save/share remain available without an account
 - Manual fallback
@@ -66,7 +67,7 @@ EvenUp reduces money conflicts by making shared expenses transparent: describe o
 - Editing finalized expense after save
 - Full profile management
 - Email-link sign-in
-- Usernames and avatars
+- User-created usernames and profile avatars
 - Provider linking and account deletion recovery
 - Server-backed account history or cross-device ownership
 - Bank integration
@@ -74,7 +75,7 @@ EvenUp reduces money conflicts by making shared expenses transparent: describe o
 ## Primary screens
 
 1. New Expense / AI Composer
-2. Contextual Google Authentication / Authentication Status
+2. Contextual Google Sign-in / Account
 3. AI Clarification / Extracted Details
 4. Receipt Scan
 5. Receipt Review
@@ -113,6 +114,7 @@ New Expense
 - Manual full flow
 - AI text/voice expense input with review
 - Google authentication for AI and receipt cost control
+- Polished identity-only Account presentation
 - Calculation engine
 - Save/share backend
 - Guest page

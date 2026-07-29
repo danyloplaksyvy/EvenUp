@@ -7,6 +7,10 @@ Manual entry, expense save/share, and guest access remain anonymous and D1-backe
 development Worker does not require Neon, Hyperdrive, R2, a profile, a username, or an email
 link.
 
+The Android Account screen may show the display name, email, and HTTPS photo from the active
+Google-backed Firebase session. These fields are presentation-only: the app does not persist
+them and does not send them to the Worker or D1.
+
 Do not commit `google-services.json`, Firebase tokens, App Check debug tokens, service-account
 credentials, Cloudflare API tokens, OpenAI keys, signing keys, or database URLs.
 
@@ -259,16 +263,28 @@ adb -s RZGL605GP9H shell monkey -p com.dps.evenup.dev 1
 Test in this order:
 
 1. Confirm New Expense opens without an account screen.
-2. Enter an AI description and tap send.
-3. Confirm the contextual Google screen opens.
-4. Cancel the chooser and confirm the draft remains.
-5. Retry and complete Google sign-in.
-6. Confirm AI resumes once.
-7. Sign out from the authentication-status icon.
-8. Tap Scan receipt and sign in.
-9. Confirm the app opens Receipt Scan directly.
-10. Sign out and create/save/share a manual expense.
-11. Confirm manual save succeeds while signed out.
+2. Open **Account** and confirm its signed-out state says manual creation and sharing remain
+   available.
+3. Tap **Continue with Google** and confirm the chooser opens only after that explicit action.
+4. Cancel the chooser and confirm Account stays open without an error.
+5. Sign in and confirm Account updates in place.
+6. Visually confirm the active Google display name, optional email, and photo or deterministic
+   initial fallback. Do not record those values in QA notes.
+7. Confirm the capability rows show AI and receipt as **Enabled** and shared links as
+   **Available without sign-in**.
+8. Open sign-out, cancel its confirmation, and confirm the session remains signed in.
+9. Confirm sign-out and verify Account stays open in its signed-out state.
+10. Return to New Expense, enter an AI description, and tap send.
+11. Confirm **Sign in to organize this expense** opens, cancel, and verify the draft remains.
+12. Retry, complete Google sign-in, and confirm AI resumes exactly once.
+13. Sign out, tap Scan receipt, and confirm **Sign in to scan receipts** opens.
+14. Complete sign-in and confirm Receipt Scan opens directly.
+15. Sign out and create/save/share a manual expense.
+16. Confirm manual save succeeds while signed out.
+
+For offline photo fallback, disable network only after the Firebase session is established,
+reopen Account, and confirm the deterministic initial remains visible. Restore connectivity
+immediately after the check.
 
 Capture privacy-safe diagnostics:
 
@@ -282,6 +298,16 @@ Allowed diagnostic fields are request ID, route, HTTP status, stable error code,
 and App Check tokens were acquired, whether a forced refresh happened, provider category, and
 boolean email-verification state. Tokens, UID, email, display name, expense text, and receipt
 content must never appear.
+
+Also inspect recent logs for identity-like values without printing them:
+
+```shell
+adb -s RZGL605GP9H logcat -d -s EvenUpAuth EvenUpAuthNetwork \
+  | rg -i '@|display.?name|photo.?url|googleusercontent'
+```
+
+Expected output is empty. Never paste unredacted third-party Firebase debug logs into the QA
+report because SDK debug messages can contain a Firebase UID.
 
 ## 7. Close the old anonymous AI routes
 

@@ -241,6 +241,12 @@ The app starts at New Expense. Manual entry, `POST /v1/expenses`, sharing, and g
 not require an account. The expense repository uses the ordinary Worker client; only AI and
 receipt repositories receive the authenticated v2 adapter.
 
+`:feature:account` owns the contextual Google sign-in and identity-only Account UI. It may
+render display name, email, and an HTTPS Google photo URL from the current in-memory Firebase
+session. Those presentation fields are not an EvenUp profile: they must not enter DataStore,
+SavedState, analytics, diagnostics, pending actions, Worker request DTOs, or D1. Coil is
+restricted to this transient photo request with memory and disk caching disabled.
+
 Profiles, usernames, email links, Room account cache, R2 avatars, provider linking, deletion
 recovery, and PostgreSQL account ownership are deferred to `PRODUCTION_ARCHITECTURE.md`.
 
