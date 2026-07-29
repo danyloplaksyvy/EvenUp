@@ -1,7 +1,46 @@
 <resources>
-    <string name="account_authentication_title">Authentication</string>
-    <string name="account_google">Continue with Google</string>
-    <string name="account_signed_in">Signed in with Google</string>
-    <string name="account_sign_out">Sign out</string>
+    <string name="account_title">Account</string>
+    <string name="account_sign_in_top_bar">Sign in</string>
+    <string name="account_evenup_wordmark">EvenUp</string>
+
+    <string name="account_auth_ai_description_title">Sign in to organize this expense</string>
+    <string name="account_auth_ai_description_body">Google sign-in lets EvenUp turn your description into a clear expense.</string>
+    <string name="account_auth_ai_clarification_title">Sign in to continue organizing</string>
+    <string name="account_auth_ai_clarification_body">Continue the AI conversation without losing your expense draft.</string>
+    <string name="account_auth_receipt_title">Sign in to scan receipts</string>
+    <string name="account_auth_receipt_body">Google sign-in is required before EvenUp parses a receipt with AI.</string>
+
+    <string name="account_google_continue">Continue with Google</string>
+    <string name="account_google_trust">Google verifies your sign-in. EvenUp does not send your expense details to Google.</string>
     <string name="account_cancel">Cancel</string>
+    <string name="account_navigate_back">Navigate back</string>
+    <string name="account_signing_in">Signing in…</string>
+    <string name="account_signing_out">Signing out…</string>
+
+    <string name="account_google_fallback_name">Google account</string>
+    <string name="account_not_signed_in">Not signed in</string>
+    <string name="account_signed_in_with_google">Signed in with Google</string>
+    <string name="account_signed_out_description">Create and share expenses locally. Sign in only when you use AI organization or receipt scanning.</string>
+    <string name="account_identity_privacy">Your name, email, and photo are shown from your Google-backed Firebase session. They are not copied to EvenUp’s Worker or D1 expense backend.</string>
+    <string name="account_profile_photo_description">%1$s Google profile photo</string>
+
+    <string name="account_features_heading">Account features</string>
+    <string name="account_feature_ai">AI expense organizer</string>
+    <string name="account_feature_receipt">Receipt scanning</string>
+    <string name="account_feature_sharing">Shared expense links</string>
+    <string name="account_feature_enabled">Enabled</string>
+    <string name="account_feature_sign_in_required">Google sign-in required</string>
+    <string name="account_feature_available_without_sign_in">Available without sign-in</string>
+
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_out_dialog_title">Sign out of EvenUp?</string>
+    <string name="account_sign_out_dialog_body">You can keep creating and sharing expenses locally. AI organization and receipt scanning will ask you to sign in again.</string>
+
+    <string name="account_error_configuration">Google sign-in is not configured for this build.</string>
+    <string name="account_error_no_credential">No Google account is available. Add an account on this device and try again.</string>
+    <string name="account_error_invalid_credential">Google could not verify that account. Choose it again.</string>
+    <string name="account_error_network">Check your internet connection and try again.</string>
+    <string name="account_error_unknown">Google sign-in could not be completed. Please try again.</string>
+    <string name="account_error_sign_out">Could not sign out. Please try again.</string>
+    <string name="account_error_with_code">%1$s [%2$s]</string>
 </resources>

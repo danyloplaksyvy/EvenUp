@@ -16,8 +16,8 @@ import com.dps.evenup.data.receipt.api.ReceiptRepository
 import com.dps.evenup.data.account.api.PendingAuthActionRepository
 import com.dps.evenup.domain.account.api.RequireAuthenticationUseCase
 import com.dps.evenup.domain.account.api.ResumePendingAuthActionUseCase
-import com.dps.evenup.feature.account.api.AuthenticationDestination
-import com.dps.evenup.feature.account.api.AuthenticationStatusDestination
+import com.dps.evenup.feature.account.api.AccountDestination
+import com.dps.evenup.feature.account.api.ContextualGoogleSignInDestination
 import com.dps.evenup.domain.expense.api.AllocateFeesUseCase
 import com.dps.evenup.domain.expense.api.CalculateExpenseSummaryUseCase
 import com.dps.evenup.domain.expense.api.ValidateExpenseBeforeSaveUseCase
@@ -103,8 +103,10 @@ object ExpenseFlowNavigationModule {
                     requireAuthentication = requireAuthentication,
                     pendingActions = pendingActions,
                     resumePendingAction = resumePendingAction,
-                    onAuthenticationRequired = { navigator.navigate(AuthenticationDestination(it)) },
-                    onProfile = { navigator.navigate(AuthenticationStatusDestination) },
+                    onAuthenticationRequired = {
+                        navigator.navigate(ContextualGoogleSignInDestination(it))
+                    },
+                    onProfile = { navigator.navigate(AccountDestination) },
                     onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
                     onEnterManually = { navigator.navigate(ManualEntryDestination) },
                     onReviewExpense = { navigator.navigate(ReviewExpenseDestination) },
@@ -124,8 +126,10 @@ object ExpenseFlowNavigationModule {
                     requireAuthentication = requireAuthentication,
                     pendingActions = pendingActions,
                     resumePendingAction = resumePendingAction,
-                    onAuthenticationRequired = { navigator.navigate(AuthenticationDestination(it)) },
-                    onProfile = { navigator.navigate(AuthenticationStatusDestination) },
+                    onAuthenticationRequired = {
+                        navigator.navigate(ContextualGoogleSignInDestination(it))
+                    },
+                    onProfile = { navigator.navigate(AccountDestination) },
                     onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
                     onEnterManually = { navigator.navigate(ManualEntryDestination) },
                     onReviewExpense = { navigator.navigateBack() },

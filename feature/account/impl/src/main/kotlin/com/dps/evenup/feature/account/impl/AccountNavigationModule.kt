@@ -1,10 +1,13 @@
 package com.dps.evenup.feature.account.impl
 
 import android.app.Activity
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dps.evenup.core.auth.api.AuthConfiguration
 import com.dps.evenup.core.auth.api.AuthStateObserver
@@ -15,8 +18,8 @@ import com.dps.evenup.data.account.api.PendingAuthActionRepository
 import com.dps.evenup.domain.account.api.ProtectedAuthActionType
 import com.dps.evenup.domain.account.api.ResumePendingAuthActionUseCase
 import com.dps.evenup.domain.account.api.SignOutUseCase
-import com.dps.evenup.feature.account.api.AuthenticationDestination
-import com.dps.evenup.feature.account.api.AuthenticationStatusDestination
+import com.dps.evenup.feature.account.api.AccountDestination
+import com.dps.evenup.feature.account.api.ContextualGoogleSignInDestination
 import com.dps.evenup.feature.expenseflow.api.NewExpenseDestination
 import com.dps.evenup.feature.expenseflow.api.ReceiptScanDestination
 import dagger.Module
@@ -41,7 +44,7 @@ object AccountNavigationModule {
         resumePendingAction: ResumePendingAuthActionUseCase,
     ): EvenUpEntryProviderInstaller = EvenUpEntryProviderInstaller { scope ->
         with(scope) {
-            entry<AuthenticationDestination> { destination ->
+            entry<ContextualGoogleSignInDestination> { destination ->
                 val model: AuthenticationViewModel = viewModel(
                     factory = AuthenticationViewModel.factory(
                         authenticationProvider,
@@ -50,10 +53,20 @@ object AccountNavigationModule {
                         configuration,
                     ),
                 )
-                val state by model.state.collectAsState()
+                val state by model.state.collectAsStateWithLifecycle()
                 val activity = LocalContext.current as Activity
                 val coroutineScope = rememberCoroutineScope()
-                GoogleAuthenticationScreen(
+                var cancellationStarted by remember { mutableStateOf(false) }
+                val cancelAuthentication = {
+                    if (!cancellationStarted) {
+                        cancellationStarted = true
+                        coroutineScope.launch {
+                            pendingActions.clear()
+                            navigator.navigateBack()
+                        }
+                    }
+                }
+                ContextualGoogleSignInScreen(
                     state = state,
                     reason = destination.reason,
                     onGoogle = {
@@ -65,15 +78,10 @@ object AccountNavigationModule {
                             )
                         }
                     },
-                    onCancel = {
-                        coroutineScope.launch {
-                            pendingActions.clear()
-                            navigator.navigateBack()
-                        }
-                    },
+                    onCancel = cancelAuthentication,
                 )
             }
-            entry<AuthenticationStatusDestination> {
+            entry<AccountDestination> {
                 val model: AuthenticationViewModel = viewModel(
                     factory = AuthenticationViewModel.factory(
                         authenticationProvider,
@@ -82,19 +90,15 @@ object AccountNavigationModule {
                         configuration,
                     ),
                 )
-                val state by model.state.collectAsState()
+                val state by model.state.collectAsStateWithLifecycle()
                 val activity = LocalContext.current as Activity
-                AuthenticationStatusScreen(
+                AccountScreen(
                     state = state,
                     onSignIn = {
-                        model.authenticate(activity) {
-                            navigator.navigateBack()
-                        }
+                        model.authenticate(activity) { Unit }
                     },
                     onSignOut = {
-                        model.signOut {
-                            navigator.navigateBack()
-                        }
+                        model.signOut { Unit }
                     },
                     onBack = navigator::navigateBack,
                 )

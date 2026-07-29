@@ -4,9 +4,16 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AuthenticationDestination(
-    val reason: String,
+enum class AuthenticationReason {
+    AiDescription,
+    AiClarification,
+    ReceiptScan,
+}
+
+@Serializable
+data class ContextualGoogleSignInDestination(
+    val reason: AuthenticationReason,
 ) : NavKey
 
 @Serializable
-data object AuthenticationStatusDestination : NavKey
+data object AccountDestination : NavKey

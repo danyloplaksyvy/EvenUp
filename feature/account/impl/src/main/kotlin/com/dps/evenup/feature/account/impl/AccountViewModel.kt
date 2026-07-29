@@ -19,8 +19,28 @@ import kotlinx.coroutines.launch
 data class AuthenticationUiState(
     val session: AuthSessionState = AuthSessionState.Resolving,
     val isBusy: Boolean = false,
-    val errorMessage: String? = null,
+    val busyOperation: AuthenticationOperation? = null,
+    val error: AuthenticationUiError? = null,
 )
+
+enum class AuthenticationOperation {
+    SignIn,
+    SignOut,
+}
+
+data class AuthenticationUiError(
+    val category: AuthenticationErrorCategory,
+    val diagnosticCode: String?,
+)
+
+enum class AuthenticationErrorCategory {
+    ConfigurationMissing,
+    NoCredential,
+    InvalidCredential,
+    Network,
+    Unknown,
+    SignOutFailed,
+}
 
 class AuthenticationViewModel(
     private val authenticationProvider: AuthenticationProvider,
@@ -40,36 +60,67 @@ class AuthenticationViewModel(
     }
 
     fun authenticate(activity: Activity, onSuccess: suspend () -> Unit) {
+        if (mutableState.value.isBusy) return
         viewModelScope.launch {
-            mutableState.value = mutableState.value.copy(isBusy = true, errorMessage = null)
-            when (val result = authenticationProvider.authenticateWithGoogle(activity)) {
-                is AuthResult.Success -> onSuccess()
-                AuthResult.Cancelled -> Unit
-                is AuthResult.Failure -> {
-                    mutableState.value = mutableState.value.copy(
-                        errorMessage = result.reason.userMessage(configuration.debugDiagnostics),
-                    )
+            mutableState.value = mutableState.value.copy(
+                isBusy = true,
+                busyOperation = AuthenticationOperation.SignIn,
+                error = null,
+            )
+            try {
+                when (val result = authenticationProvider.authenticateWithGoogle(activity)) {
+                    is AuthResult.Success -> onSuccess()
+                    AuthResult.Cancelled -> Unit
+                    is AuthResult.Failure -> {
+                        mutableState.value = mutableState.value.copy(
+                            error = result.reason.toUiError(configuration.debugDiagnostics),
+                        )
+                    }
                 }
+            } catch (_: Throwable) {
+                mutableState.value = mutableState.value.copy(
+                    error = AuthenticationUiError(
+                        category = AuthenticationErrorCategory.Unknown,
+                        diagnosticCode = "CONTINUATION_FAILED".takeIf {
+                            configuration.debugDiagnostics
+                        },
+                    ),
+                )
+            } finally {
+                mutableState.value = mutableState.value.copy(
+                    isBusy = false,
+                    busyOperation = null,
+                )
             }
-            mutableState.value = mutableState.value.copy(isBusy = false)
         }
     }
 
     fun signOut(onComplete: () -> Unit) {
+        if (mutableState.value.isBusy) return
         viewModelScope.launch {
-            mutableState.value = mutableState.value.copy(isBusy = true, errorMessage = null)
-            runCatching { signOut.signOut() }
-                .onSuccess { onComplete() }
-                .onFailure {
-                    mutableState.value = mutableState.value.copy(
-                        errorMessage = if (configuration.debugDiagnostics) {
-                            "Could not sign out. [SIGN_OUT_FAILED]"
-                        } else {
-                            "Could not sign out. Please try again."
+            mutableState.value = mutableState.value.copy(
+                isBusy = true,
+                busyOperation = AuthenticationOperation.SignOut,
+                error = null,
+            )
+            try {
+                signOut.signOut()
+                onComplete()
+            } catch (_: Throwable) {
+                mutableState.value = mutableState.value.copy(
+                    error = AuthenticationUiError(
+                        category = AuthenticationErrorCategory.SignOutFailed,
+                        diagnosticCode = "SIGN_OUT_FAILED".takeIf {
+                            configuration.debugDiagnostics
                         },
                     )
-                }
-            mutableState.value = mutableState.value.copy(isBusy = false)
+                )
+            } finally {
+                mutableState.value = mutableState.value.copy(
+                    isBusy = false,
+                    busyOperation = null,
+                )
+            }
         }
     }
 
@@ -92,18 +143,19 @@ class AuthenticationViewModel(
     }
 }
 
-private fun AuthFailureReason.userMessage(includeCode: Boolean): String {
-    val message = when (this) {
-        AuthFailureReason.ConfigurationMissing ->
-            "Google sign-in is not configured for this build."
-        AuthFailureReason.NoCredential ->
-            "No Google account is available. Add an account on this device and try again."
-        AuthFailureReason.InvalidCredential ->
-            "Google could not verify that account. Please choose it again."
-        AuthFailureReason.Network ->
-            "Check your internet connection and try again."
-        AuthFailureReason.Unknown ->
-            "Google sign-in could not be completed."
-    }
-    return if (includeCode) "$message [${name.uppercase()}]" else message
-}
+private fun AuthFailureReason.toUiError(includeCode: Boolean): AuthenticationUiError =
+    AuthenticationUiError(
+        category = when (this) {
+            AuthFailureReason.ConfigurationMissing ->
+                AuthenticationErrorCategory.ConfigurationMissing
+            AuthFailureReason.NoCredential ->
+                AuthenticationErrorCategory.NoCredential
+            AuthFailureReason.InvalidCredential ->
+                AuthenticationErrorCategory.InvalidCredential
+            AuthFailureReason.Network ->
+                AuthenticationErrorCategory.Network
+            AuthFailureReason.Unknown ->
+                AuthenticationErrorCategory.Unknown
+        },
+        diagnosticCode = name.uppercase().takeIf { includeCode },
+    )
