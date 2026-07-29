@@ -34,6 +34,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import java.net.URI
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
@@ -188,18 +189,55 @@ private fun FirebaseUser?.requireIdentity(): AuthIdentity =
         .toGoogleIdentityOrNull()
         ?: error("Firebase session is not authenticated with Google.")
 
-private fun FirebaseUser.toGoogleIdentityOrNull(): AuthIdentity? =
-    takeIf { user ->
-        user.providerData.any { provider ->
-            provider.providerId == GoogleAuthProvider.PROVIDER_ID
-        }
-    }?.let { googleUser ->
-        AuthIdentity(
-            providerUserId = googleUser.uid,
-            provider = AuthProviderType.Google,
-            isEmailVerified = googleUser.isEmailVerified,
-        )
-    }
+private fun FirebaseUser.toGoogleIdentityOrNull(): AuthIdentity? {
+    val googleProfile = providerData.firstOrNull { provider ->
+        provider.providerId == GoogleAuthProvider.PROVIDER_ID
+    } ?: return null
+    return mapGoogleIdentity(
+        providerId = googleProfile.providerId,
+        providerDisplayName = googleProfile.displayName,
+        providerEmail = googleProfile.email,
+        providerPhotoUrl = googleProfile.photoUrl?.toString(),
+        fallbackDisplayName = displayName,
+        fallbackEmail = email,
+        fallbackPhotoUrl = photoUrl?.toString(),
+        isEmailVerified = isEmailVerified,
+    )
+}
+
+internal fun mapGoogleIdentity(
+    providerId: String?,
+    providerDisplayName: String?,
+    providerEmail: String?,
+    providerPhotoUrl: String?,
+    fallbackDisplayName: String?,
+    fallbackEmail: String?,
+    fallbackPhotoUrl: String?,
+    isEmailVerified: Boolean,
+): AuthIdentity? {
+    if (providerId != GoogleAuthProvider.PROVIDER_ID) return null
+    return AuthIdentity(
+        provider = AuthProviderType.Google,
+        displayName = providerDisplayName.normalizedIdentityValue()
+            ?: fallbackDisplayName.normalizedIdentityValue(),
+        email = providerEmail.normalizedIdentityValue()
+            ?: fallbackEmail.normalizedIdentityValue(),
+        photoUrl = providerPhotoUrl.validHttpsUrl()
+            ?: fallbackPhotoUrl.validHttpsUrl(),
+        isEmailVerified = isEmailVerified,
+    )
+}
+
+private fun String?.normalizedIdentityValue(): String? = this?.trim()?.takeIf(String::isNotEmpty)
+
+private fun String?.validHttpsUrl(): String? {
+    val value = normalizedIdentityValue() ?: return null
+    return runCatching {
+        URI(value).takeIf { uri ->
+            uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()
+        }?.toString()
+    }.getOrNull()
+}
 
 private fun Throwable.toFailureReason(): AuthFailureReason = when (this) {
     is NoCredentialException -> AuthFailureReason.NoCredential

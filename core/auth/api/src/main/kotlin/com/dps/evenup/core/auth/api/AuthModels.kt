@@ -5,8 +5,10 @@ enum class AuthProviderType {
 }
 
 data class AuthIdentity(
-    val providerUserId: String,
     val provider: AuthProviderType,
+    val displayName: String?,
+    val email: String?,
+    val photoUrl: String?,
     val isEmailVerified: Boolean,
 )
 
