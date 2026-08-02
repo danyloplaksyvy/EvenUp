@@ -23,6 +23,60 @@ Suggested error shape:
 }
 ```
 
+Authenticated errors also include a request ID:
+
+```json
+{
+  "error": {
+    "code": "AUTH_REQUIRED",
+    "message": "Sign in with Google to continue."
+  },
+  "requestId": "android-request-id"
+}
+```
+
+## MVP authenticated cost boundary
+
+`POST /v2/ai/jobs` has the same request/response contract as
+`POST /v1/expenses/interpret`. `POST /v2/receipts/parse` has the same request/response
+contract as `POST /v1/receipts/parse`.
+
+Both v2 routes require a valid Firebase ID token in `Authorization: Bearer <token>`. The
+Worker verifies RS256, key ID, issuer, audience, subject, issued-at, and expiry. Email claims
+are not required. App Check is observed first and may be enforced per environment.
+
+Manual `POST /v1/expenses`, guest API reads, and guest web access remain anonymous. After the
+authenticated Android rollout, legacy anonymous AI/receipt routes return
+`401 AUTHENTICATED_V2_REQUIRED`.
+
+## Friends-ready account foundation
+
+Account activation is optional and does not gate AI/receipt calls. All account routes require
+Google-backed Firebase authentication and App Check. PostgreSQL maps Firebase `sub` to an
+internal UUID; requests never accept a UID, email, or Google photo URL from Android.
+
+```http
+GET    /v2/account
+POST   /v2/account/bootstrap
+GET    /v2/profile
+PATCH  /v2/profile
+GET    /v2/usernames/:username/availability
+GET    /v2/profile/avatar
+POST   /v2/profile/avatar/google-import
+DELETE /v2/profile/avatar
+DELETE /v2/account
+POST   /v2/account/deletion/cancel
+```
+
+Bootstrap contains `displayName`, normalized `username`, `importGooglePhoto`, and the current
+Terms/Privacy versions. Bootstrap, Google-photo import, and deletion require an
+`Idempotency-Key`; profile updates require `If-Match`. Deletion additionally requires recent
+Google authentication and the literal confirmation `DELETE`.
+
+`GET /v2/account` returns `ACTIVATION_REQUIRED`, `READY`, or `DELETION_PENDING`. Stable errors
+include `ACCOUNT_ACTIVATION_REQUIRED`, `ACCOUNT_DELETION_PENDING`, `USERNAME_UNAVAILABLE`,
+`PROFILE_VERSION_CONFLICT`, `RECENT_AUTHENTICATION_REQUIRED`, and `DATABASE_UNAVAILABLE`.
+
 ## GET /health
 
 Purpose:

@@ -1,6 +1,8 @@
 package com.dps.evenup.core.network.impl
 
 import com.dps.evenup.core.network.api.WorkerApiClient
+import com.dps.evenup.core.network.api.WorkerBinaryResponse
+import com.dps.evenup.core.network.api.WorkerBinaryResult
 import com.dps.evenup.core.network.api.WorkerApiConfig
 import com.dps.evenup.core.network.api.WorkerApiResponse
 import com.dps.evenup.core.network.api.WorkerApiResult
@@ -25,6 +27,22 @@ class DefaultWorkerApiClient(
         url.openConnection() as HttpURLConnection
     },
 ) : WorkerApiClient {
+    override suspend fun getBinary(path: String, headers: Map<String, String>): WorkerBinaryResult {
+        val url = buildUrl(path) ?: return WorkerBinaryResult.Failure(WorkerNetworkError.InvalidPath)
+        return suspendCancellableCoroutine { continuation ->
+            val activeConnection = AtomicReference<HttpURLConnection?>(null)
+            val requestJob = CoroutineScope(ioDispatcher).launch {
+                ensureActive()
+                val result = executeBinaryGet(url, headers, activeConnection)
+                if (continuation.isActive) continuation.resume(result)
+            }
+            continuation.invokeOnCancellation {
+                activeConnection.get()?.disconnect()
+                requestJob.cancel()
+            }
+        }
+    }
+
     override suspend fun get(path: String): WorkerApiResult = request(
         path = path,
         method = "GET",
@@ -41,6 +59,47 @@ class DefaultWorkerApiClient(
         body = body,
         headers = headers,
     )
+
+    override suspend fun requestJson(
+        method: String,
+        path: String,
+        body: String?,
+        headers: Map<String, String>,
+    ): WorkerApiResult = request(
+        path = path,
+        method = method.uppercase(),
+        body = body,
+        headers = headers,
+    )
+
+    override suspend fun requestBytes(
+        method: String,
+        path: String,
+        body: ByteArray,
+        contentType: String,
+        headers: Map<String, String>,
+    ): WorkerApiResult {
+        val url = buildUrl(path) ?: return WorkerApiResult.Failure(WorkerNetworkError.InvalidPath)
+        return suspendCancellableCoroutine { continuation ->
+            val activeConnection = AtomicReference<HttpURLConnection?>(null)
+            val requestJob = CoroutineScope(ioDispatcher).launch {
+                ensureActive()
+                val result = executeByteRequest(
+                    url = url,
+                    method = method.uppercase(),
+                    body = body,
+                    contentType = contentType,
+                    headers = headers,
+                    activeConnection = activeConnection,
+                )
+                if (continuation.isActive) continuation.resume(result)
+            }
+            continuation.invokeOnCancellation {
+                activeConnection.get()?.disconnect()
+                requestJob.cancel()
+            }
+        }
+    }
 
     private suspend fun request(
         path: String,
@@ -115,6 +174,102 @@ class DefaultWorkerApiClient(
         }
     }
 
+    private fun executeByteRequest(
+        url: URL,
+        method: String,
+        body: ByteArray,
+        contentType: String,
+        headers: Map<String, String>,
+        activeConnection: AtomicReference<HttpURLConnection?>,
+    ): WorkerApiResult {
+        val connection = try {
+            openConnection(url)
+        } catch (_: IllegalArgumentException) {
+            return WorkerApiResult.Failure(WorkerNetworkError.InvalidBaseUrl)
+        } catch (_: IOException) {
+            return WorkerApiResult.Failure(WorkerNetworkError.ConnectionFailed)
+        }
+        activeConnection.set(connection)
+        return try {
+            connection.requestMethod = method
+            connection.connectTimeout = CONNECT_TIMEOUT_MILLIS
+            connection.readTimeout = READ_TIMEOUT_MILLIS
+            connection.setRequestProperty("Accept", "application/json")
+            headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", contentType)
+            connection.setRequestProperty("Content-Length", body.size.toString())
+            connection.outputStream.use { output -> output.write(body) }
+            val statusCode = connection.responseCode
+            val responseBody = readResponseBody(connection, statusCode)
+            if (statusCode in 200..299) {
+                WorkerApiResult.Success(WorkerApiResponse(statusCode, responseBody))
+            } else {
+                WorkerApiResult.Failure(WorkerNetworkError.HttpFailure(statusCode, responseBody))
+            }
+        } catch (_: SocketTimeoutException) {
+            WorkerApiResult.Failure(WorkerNetworkError.Timeout)
+        } catch (_: IOException) {
+            WorkerApiResult.Failure(WorkerNetworkError.ConnectionFailed)
+        } catch (_: RuntimeException) {
+            WorkerApiResult.Failure(WorkerNetworkError.Unknown)
+        } finally {
+            connection.disconnect()
+            activeConnection.compareAndSet(connection, null)
+        }
+    }
+
+    private fun executeBinaryGet(
+        url: URL,
+        headers: Map<String, String>,
+        activeConnection: AtomicReference<HttpURLConnection?>,
+    ): WorkerBinaryResult {
+        val connection = try {
+            openConnection(url)
+        } catch (_: IllegalArgumentException) {
+            return WorkerBinaryResult.Failure(WorkerNetworkError.InvalidBaseUrl)
+        } catch (_: IOException) {
+            return WorkerBinaryResult.Failure(WorkerNetworkError.ConnectionFailed)
+        }
+        activeConnection.set(connection)
+        return try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = CONNECT_TIMEOUT_MILLIS
+            connection.readTimeout = READ_TIMEOUT_MILLIS
+            connection.setRequestProperty("Accept", "image/jpeg,image/png,image/webp")
+            headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+            val statusCode = connection.responseCode
+            if (statusCode in 200..299) {
+                val length = connection.contentLengthLong
+                if (length > MAX_BINARY_RESPONSE_BYTES) {
+                    WorkerBinaryResult.Failure(WorkerNetworkError.Unknown)
+                } else {
+                    val bytes = connection.inputStream.use { it.readNBytes(MAX_BINARY_RESPONSE_BYTES + 1) }
+                    if (bytes.size > MAX_BINARY_RESPONSE_BYTES) {
+                        WorkerBinaryResult.Failure(WorkerNetworkError.Unknown)
+                    } else {
+                        WorkerBinaryResult.Success(
+                            WorkerBinaryResponse(statusCode, bytes, connection.contentType),
+                        )
+                    }
+                }
+            } else {
+                WorkerBinaryResult.Failure(
+                    WorkerNetworkError.HttpFailure(statusCode, readResponseBody(connection, statusCode)),
+                )
+            }
+        } catch (_: SocketTimeoutException) {
+            WorkerBinaryResult.Failure(WorkerNetworkError.Timeout)
+        } catch (_: IOException) {
+            WorkerBinaryResult.Failure(WorkerNetworkError.ConnectionFailed)
+        } catch (_: RuntimeException) {
+            WorkerBinaryResult.Failure(WorkerNetworkError.Unknown)
+        } finally {
+            connection.disconnect()
+            activeConnection.compareAndSet(connection, null)
+        }
+    }
+
     private fun buildUrl(path: String): URL? {
         if (!path.startsWith("/")) return null
         return runCatching {
@@ -137,5 +292,6 @@ class DefaultWorkerApiClient(
     private companion object {
         const val CONNECT_TIMEOUT_MILLIS = 15_000
         const val READ_TIMEOUT_MILLIS = 30_000
+        const val MAX_BINARY_RESPONSE_BYTES = 5 * 1024 * 1024
     }
 }

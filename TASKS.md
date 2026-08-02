@@ -209,6 +209,73 @@ Validation:
 cd backend && npm test && npm run typecheck
 ```
 
+### T056 - Protect cost-bearing AI and receipt endpoints
+
+Goal: Require Google-backed Firebase authentication only for AI interpretation and receipt
+parsing while keeping manual save/share anonymous.
+
+### T057 - Add the Friends-ready account foundation
+
+Goal: Add optional profile activation without changing the existing cost boundary.
+
+Done when:
+
+- Google-only sessions can use AI/receipt before account activation.
+- PostgreSQL owns the internal UUID, display name, unique username, legal acceptance, and
+  14-day deletion lifecycle.
+- Consented Google photos are copied once into private R2 and can be removed.
+- Room profile rows are account-owned, excluded from backup, and cannot bleed across users.
+- Manual expense save/share remains anonymous and D1-backed.
+
+Validation:
+
+```shell
+./gradlew :domain:account:impl:test :data:account:impl:test :core:database:impl:test
+cd backend && npm test && npm run typecheck
+```
+
+Requirements:
+
+- Expose `/v2/ai/jobs` and `/v2/receipts/parse`.
+- Verify standard Firebase JWT claims without requiring email claims.
+- Do not access Hyperdrive or R2.
+- Keep `POST /v1/expenses` available.
+- Close legacy anonymous AI/receipt routes only after real-device verification.
+- Observe App Check before staged enforcement.
+
+Validation:
+
+```bash
+cd backend && npm test && npm run typecheck
+./gradlew :core:network:impl:testDebugUnitTest :domain:account:impl:test
+```
+
+### T057 - Polish contextual Google sign-in and identity-only Account
+
+Goal: Make Google authentication clear and trustworthy without introducing a server profile.
+
+Requirements:
+
+- Use typed AI-description, AI-clarification, and receipt-scan sign-in reasons.
+- Render Google display name, optional email, and HTTPS photo from the live Firebase session
+  only.
+- Do not persist, log, analyze, or send Google identity presentation fields to the Worker.
+- Disable Coil memory and disk caching for the transient Google photo.
+- Keep manual creation and sharing visibly available while signed out.
+- Require confirmation before sign-out and clear Firebase, Credential Manager, and pending
+  auth state without touching drafts or saved participant names.
+- Preserve atomic, exactly-once pending-action continuation across process recreation.
+
+Validation:
+
+```bash
+./gradlew :core:auth:impl:testDebugUnitTest \
+  :domain:account:impl:test \
+  :data:account:impl:testDebugUnitTest \
+  :feature:account:impl:connectedDebugAndroidTest
+./gradlew assembleDevDebug assembleProdRelease
+```
+
 ### T061 - Implement base guest web page
 
 Goal: `GET /e/:shareId` renders a mobile-first, read-only page using the guest Stitch reference.

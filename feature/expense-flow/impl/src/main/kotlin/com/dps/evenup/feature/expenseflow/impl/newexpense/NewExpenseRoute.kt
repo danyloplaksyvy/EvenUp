@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,8 +24,18 @@ import com.dps.evenup.data.expenseinput.api.AiExpensePreferencesRepository
 import com.dps.evenup.data.expenseinput.api.AiExpenseSessionRepository
 import com.dps.evenup.data.participant.api.SavedParticipantRepository
 import com.dps.evenup.domain.expenseinput.api.PrepareAiExpenseUseCase
+import com.dps.evenup.data.account.api.PendingAuthActionRepository
+import com.dps.evenup.domain.account.api.PendingActionState
+import com.dps.evenup.domain.account.api.PendingAuthAction
+import com.dps.evenup.domain.account.api.ProtectedActionDecision
+import com.dps.evenup.domain.account.api.ProtectedAuthActionType
+import com.dps.evenup.domain.account.api.RequireAuthenticationUseCase
+import com.dps.evenup.domain.account.api.ResumePendingAuthActionUseCase
+import com.dps.evenup.feature.account.api.AuthenticationReason
 import java.util.Currency
 import java.util.Locale
+import java.util.UUID
+import kotlinx.coroutines.launch
 
 @Composable
 fun NewExpenseRoute(
@@ -36,6 +47,11 @@ fun NewExpenseRoute(
     prepareAiExpense: PrepareAiExpenseUseCase,
     speechTranscriber: SpeechTranscriber,
     networkStatus: NetworkStatus,
+    requireAuthentication: RequireAuthenticationUseCase,
+    pendingActions: PendingAuthActionRepository,
+    resumePendingAction: ResumePendingAuthActionUseCase,
+    onAuthenticationRequired: (AuthenticationReason) -> Unit,
+    onProfile: () -> Unit,
     onScanReceipt: () -> Unit,
     onEnterManually: () -> Unit,
     onReviewExpense: () -> Unit,
@@ -78,6 +94,9 @@ fun NewExpenseRoute(
     val viewModel: NewExpenseViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    var executingPendingActionId by remember { mutableStateOf<String?>(null) }
+    var pendingRecovery by remember { mutableStateOf<PendingActionRecovery?>(null) }
     var pendingMicTarget by remember { mutableStateOf<MicTarget?>(null) }
     val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         when (pendingMicTarget) {
@@ -97,6 +116,91 @@ fun NewExpenseRoute(
         }
     }
 
+    fun runProtectedAction(
+        type: ProtectedAuthActionType,
+        reason: AuthenticationReason,
+        action: () -> Unit,
+    ) {
+        coroutineScope.launch {
+            val pending = PendingAuthAction(
+                id = UUID.randomUUID().toString(),
+                type = type,
+                reference = null,
+                createdAtEpochMillis = System.currentTimeMillis(),
+                state = PendingActionState.Pending,
+            )
+            when (requireAuthentication.require(pending)) {
+                ProtectedActionDecision.Allowed -> action()
+                is ProtectedActionDecision.AuthenticationRequired -> onAuthenticationRequired(reason)
+            }
+        }
+    }
+
+    suspend fun executePendingAction(pending: PendingAuthAction) {
+        val claimed = resumePendingAction.claim(pending.id) ?: return
+        pendingRecovery = null
+        when (claimed.type) {
+            ProtectedAuthActionType.SubmitAiDescription -> {
+                executingPendingActionId = claimed.id
+                viewModel.onEvent(NewExpenseUiEvent.SubmitDescription)
+            }
+            ProtectedAuthActionType.SubmitAiClarification -> {
+                executingPendingActionId = claimed.id
+                viewModel.onEvent(NewExpenseUiEvent.SubmitAnswer)
+            }
+            ProtectedAuthActionType.OpenReceiptScan -> {
+                resumePendingAction.complete(claimed.id)
+                onScanReceipt()
+            }
+        }
+    }
+
+    suspend fun recoverPendingAction(
+        pending: PendingAuthAction,
+        openAuthentication: Boolean,
+    ) {
+        when (requireAuthentication.require(pending)) {
+            ProtectedActionDecision.Allowed -> executePendingAction(pending)
+            is ProtectedActionDecision.AuthenticationRequired -> {
+                pendingRecovery = PendingActionRecovery(
+                    action = pending,
+                    mode = PendingActionRecoveryMode.SignInRequired,
+                )
+                if (openAuthentication) {
+                    onAuthenticationRequired(pending.type.authenticationReason())
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(viewModel, pendingActions) {
+        val pending = pendingActions.get() ?: return@LaunchedEffect
+        if (pending.state == PendingActionState.RetryRequired) {
+            pendingRecovery = PendingActionRecovery(
+                action = pending,
+                mode = PendingActionRecoveryMode.RetryRequired,
+            )
+            return@LaunchedEffect
+        }
+        if (pending.state == PendingActionState.Pending) {
+            recoverPendingAction(pending, openAuthentication = false)
+        }
+    }
+
+    LaunchedEffect(uiState.isProcessing, uiState.errorMessage, executingPendingActionId) {
+        val actionId = executingPendingActionId ?: return@LaunchedEffect
+        if (!uiState.isProcessing && uiState.errorMessage != null) {
+            resumePendingAction.markRetryRequired(actionId)
+            pendingActions.get()?.let { pending ->
+                pendingRecovery = PendingActionRecovery(
+                    action = pending,
+                    mode = PendingActionRecoveryMode.RetryRequired,
+                )
+            }
+            executingPendingActionId = null
+        }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
@@ -106,6 +210,10 @@ fun NewExpenseRoute(
                     NewExpenseInputMode.Scan -> onScanReceipt()
                     NewExpenseInputMode.Manual -> onEnterManually()
                 }
+            }
+            executingPendingActionId?.let {
+                resumePendingAction.complete(it)
+                executingPendingActionId = null
             }
         }
     }
@@ -117,12 +225,69 @@ fun NewExpenseRoute(
                 NewExpenseUiEvent.DescriptionMicClick -> startMic(MicTarget.Description)
                 NewExpenseUiEvent.AnswerMicClick -> startMic(MicTarget.Answer)
                 NewExpenseUiEvent.CloseClick -> onClose?.invoke()
+                NewExpenseUiEvent.ProfileClick -> onProfile()
+                NewExpenseUiEvent.SubmitDescription -> runProtectedAction(
+                    ProtectedAuthActionType.SubmitAiDescription,
+                    AuthenticationReason.AiDescription,
+                ) { viewModel.onEvent(event) }
+                NewExpenseUiEvent.SubmitAnswer -> runProtectedAction(
+                    ProtectedAuthActionType.SubmitAiClarification,
+                    AuthenticationReason.AiClarification,
+                ) { viewModel.onEvent(event) }
+                NewExpenseUiEvent.ScanReceiptClick -> runProtectedAction(
+                    ProtectedAuthActionType.OpenReceiptScan,
+                    AuthenticationReason.ReceiptScan,
+                    onScanReceipt,
+                )
                 else -> viewModel.onEvent(event)
             }
         },
         modifier = modifier,
         closeEnabled = onClose != null,
+        pendingRecoveryMessage = pendingRecovery?.mode?.message,
+        pendingRecoveryActionLabel = pendingRecovery?.mode?.actionLabel,
+        onPendingRecoveryAction = {
+            pendingRecovery?.let { recovery ->
+                coroutineScope.launch {
+                    when (recovery.mode) {
+                        PendingActionRecoveryMode.SignInRequired -> {
+                            onAuthenticationRequired(recovery.action.type.authenticationReason())
+                        }
+                        PendingActionRecoveryMode.RetryRequired -> {
+                            val reset = resumePendingAction.retry(recovery.action.id)
+                                ?: return@launch
+                            recoverPendingAction(reset, openAuthentication = true)
+                        }
+                    }
+                }
+            }
+        },
     )
 }
 
 private enum class MicTarget { Description, Answer }
+
+private data class PendingActionRecovery(
+    val action: PendingAuthAction,
+    val mode: PendingActionRecoveryMode,
+)
+
+private enum class PendingActionRecoveryMode(
+    val message: String,
+    val actionLabel: String,
+) {
+    SignInRequired(
+        message = "Sign in to continue the protected action saved on this device.",
+        actionLabel = "Sign in to continue",
+    ),
+    RetryRequired(
+        message = "The previous protected action was interrupted. Retry when you're ready.",
+        actionLabel = "Retry protected action",
+    ),
+}
+
+private fun ProtectedAuthActionType.authenticationReason(): AuthenticationReason = when (this) {
+    ProtectedAuthActionType.SubmitAiDescription -> AuthenticationReason.AiDescription
+    ProtectedAuthActionType.SubmitAiClarification -> AuthenticationReason.AiClarification
+    ProtectedAuthActionType.OpenReceiptScan -> AuthenticationReason.ReceiptScan
+}
