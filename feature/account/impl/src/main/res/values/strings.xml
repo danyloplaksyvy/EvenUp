@@ -1,0 +1,95 @@
+<resources>
+    <string name="account_title">Account</string>
+    <string name="account_sign_in_top_bar">Sign in</string>
+    <string name="account_evenup_wordmark">EvenUp</string>
+
+    <string name="account_auth_ai_description_title">Sign in to organize this expense</string>
+    <string name="account_auth_ai_description_body">Google sign-in lets EvenUp turn your description into a clear expense.</string>
+    <string name="account_auth_ai_clarification_title">Sign in to continue organizing</string>
+    <string name="account_auth_ai_clarification_body">Continue the AI conversation without losing your expense draft.</string>
+    <string name="account_auth_receipt_title">Sign in to scan receipts</string>
+    <string name="account_auth_receipt_body">Google sign-in is required before EvenUp parses a receipt with AI.</string>
+
+    <string name="account_google_continue">Continue with Google</string>
+    <string name="account_google_trust">Google verifies your sign-in. EvenUp does not send your expense details to Google.</string>
+    <string name="account_cancel">Cancel</string>
+    <string name="account_navigate_back">Navigate back</string>
+    <string name="account_signing_in">Signing in…</string>
+    <string name="account_signing_out">Signing out…</string>
+
+    <string name="account_google_fallback_name">Google account</string>
+    <string name="account_not_signed_in">Not signed in</string>
+    <string name="account_signed_in_with_google">Signed in with Google</string>
+    <string name="account_signed_out_description">Create and share expenses locally. Sign in only when you use AI organization or receipt scanning.</string>
+    <string name="account_identity_privacy">Your name, email, and photo are shown from your Google-backed Firebase session. They are not copied to EvenUp’s Worker or D1 expense backend.</string>
+    <string name="account_profile_photo_description">%1$s Google profile photo</string>
+
+    <string name="account_features_heading">Account features</string>
+    <string name="account_feature_ai">AI expense organizer</string>
+    <string name="account_feature_receipt">Receipt scanning</string>
+    <string name="account_feature_sharing">Shared expense links</string>
+    <string name="account_feature_enabled">Enabled</string>
+    <string name="account_feature_sign_in_required">Google sign-in required</string>
+    <string name="account_feature_available_without_sign_in">Available without sign-in</string>
+
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_out_dialog_title">Sign out of EvenUp?</string>
+    <string name="account_sign_out_dialog_body">You can keep creating and sharing expenses locally. AI organization and receipt scanning will ask you to sign in again.</string>
+
+    <string name="account_error_configuration">Google sign-in is not configured for this build.</string>
+    <string name="account_error_no_credential">No Google account is available. Add an account on this device and try again.</string>
+    <string name="account_error_invalid_credential">Google could not verify that account. Choose it again.</string>
+    <string name="account_error_network">Check your internet connection and try again.</string>
+    <string name="account_error_unknown">Google sign-in could not be completed. Please try again.</string>
+    <string name="account_error_sign_out">Could not sign out. Please try again.</string>
+    <string name="account_error_with_code">%1$s [%2$s]</string>
+    <string name="account_set_up_profile">Set up EvenUp profile</string>
+    <string name="account_edit_profile">Edit profile</string>
+    <string name="account_delete_account">Delete account</string>
+    <string name="account_cancel_deletion">Cancel account deletion</string>
+    <string name="account_deletion_pending">This EvenUp account is scheduled for deletion. Friends and profile access are locked during recovery.</string>
+    <string name="account_retry">Try again</string>
+    <string name="account_refresh_profile">Refresh profile</string>
+    <string name="account_profile_ready">EvenUp profile ready</string>
+    <string name="account_profile_offline">Offline profile</string>
+    <string name="account_setup_title">Set up profile</string>
+    <string name="account_setup_heading">Create your Friends identity</string>
+    <string name="account_setup_body">Choose the name and exact username people will use to find you. AI and receipt scanning do not depend on this profile.</string>
+    <string name="account_display_name">Display name</string>
+    <string name="account_username">Username</string>
+    <string name="account_username_help">3–24 lowercase letters, numbers, and single underscores.</string>
+    <string name="account_username_available">Username is available.</string>
+    <string name="account_username_unavailable">Username is not available.</string>
+    <string name="account_check_username">Check username</string>
+    <string name="account_use_google_photo">Use my Google photo</string>
+    <string name="account_use_google_photo_body">EvenUp will copy it once to private profile storage. You can remove it later.</string>
+    <string name="account_accept_legal">Accept Terms and Privacy</string>
+    <string name="account_accept_legal_body">Required to create a server-backed EvenUp profile.</string>
+    <string name="account_terms">Terms</string>
+    <string name="account_privacy">Privacy</string>
+    <string name="account_create_profile">Create profile</string>
+    <string name="account_save_profile">Save profile</string>
+    <string name="account_photo_pending">Google photo copy is processing.</string>
+    <string name="account_photo_ready">Private profile photo is ready.</string>
+    <string name="account_photo_failed">Photo copy failed. You can retry.</string>
+    <string name="account_photo_none">Your profile uses an initial.</string>
+    <string name="account_remove_photo">Remove profile photo</string>
+    <string name="account_import_google_photo">Use Google photo</string>
+    <string name="account_delete_heading">Delete your EvenUp account?</string>
+    <string name="account_delete_body">Friends and profile access stop immediately. You can recover the account for 14 days by signing in with Google again. Manual drafts and saved participant names remain on this device.</string>
+    <string name="account_type_delete">Type DELETE to confirm</string>
+    <string name="account_confirm_delete">Reauthenticate and delete</string>
+    <string name="account_resolving">Checking your EvenUp profile…</string>
+    <string name="account_creating">Creating your profile…</string>
+    <string name="account_saving">Saving profile…</string>
+    <string name="account_updating_deletion">Updating account deletion…</string>
+    <string name="account_checking_username">Checking username…</string>
+    <string name="account_error_username_unavailable">Choose another username.</string>
+    <string name="account_error_invalid_profile">Check the profile fields and try again.</string>
+    <string name="account_error_version_conflict">Your profile changed elsewhere. Refresh and try again.</string>
+    <string name="account_error_account_unavailable">Account services are temporarily unavailable. AI, manual creation, and sharing still work.</string>
+    <string name="account_error_recent_auth">Sign in with Google again to continue.</string>
+    <string name="account_error_rate_limited">Too many attempts. Wait a moment and try again.</string>
+    <string name="account_error_legal_required">Accept the Terms and Privacy Policy to create a profile.</string>
+    <string name="account_error_photo">The Google photo could not be copied. Your initial will be used instead.</string>
+</resources>

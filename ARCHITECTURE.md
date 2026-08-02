@@ -29,6 +29,10 @@ Core modules provide reusable infrastructure.
 :core:camera:impl
 :core:speech:api
 :core:speech:impl
+:core:auth:api
+:core:auth:impl
+:core:database:api
+:core:database:impl
 
 :domain:receipt:api
 :domain:receipt:impl
@@ -40,6 +44,8 @@ Core modules provide reusable infrastructure.
 :domain:sharing:impl
 :domain:expense-input:api
 :domain:expense-input:impl
+:domain:account:api
+:domain:account:impl
 
 :data:receipt:api
 :data:receipt:impl
@@ -51,9 +57,13 @@ Core modules provide reusable infrastructure.
 :data:sharing:impl
 :data:expense-input:api
 :data:expense-input:impl
+:data:account:api
+:data:account:impl
 
 :feature:expense-flow:api
 :feature:expense-flow:impl
+:feature:account:api
+:feature:account:impl
 ```
 
 ## Dependency rules
@@ -215,6 +225,39 @@ AiExpensePreferencesRepository
 SpeechTranscriber
 NetworkStatus
 ```
+
+## MVP authentication boundary
+
+Google authentication is required only for AI interpretation and receipt parsing:
+
+```text
+Android Google credential -> Firebase session -> Firebase ID token
+-> authenticated Worker client -> /v2/ai/jobs or /v2/receipts/parse
+```
+
+`:core:auth:impl` owns Firebase and Credential Manager types. Public auth contracts remain
+provider-neutral. `:domain:account` owns protected-action authorization, and
+`:data:account` persists the small pending-action state machine in an auth-only DataStore.
+
+The app starts at New Expense. Manual entry, `POST /v1/expenses`, sharing, and guest reads do
+not require an account. The expense repository uses the ordinary Worker client; only AI and
+receipt repositories receive the authenticated v2 adapter.
+
+`:feature:account` owns contextual Google sign-in plus optional Friends-ready profile setup.
+AI and receipt routes continue to authorize the verified Firebase subject without requiring
+profile activation. Friends and future social routes use `RequireRegisteredAccountUseCase`,
+which resolves Firebase `sub` to a PostgreSQL-owned internal EvenUp UUID.
+
+Before activation, display name, email, and HTTPS photo URL remain ephemeral Firebase session
+presentation. Activation sends only a user-confirmed display name, normalized username,
+legal versions, and photo-consent boolean. Email is never stored or sent. When consented, the
+Worker obtains the verified Google photo claim itself and copies it once into private R2.
+
+Room caches only server profile metadata, with mandatory internal-account ownership. It is
+excluded from backup, locked on sign-out/unresolved identity, and clears the previous owner's
+server cache before another account is exposed. Draft and saved-participant persistence remain
+separate. Email links, editable uploads, provider linking, Friends graph, history, and expense
+ownership remain deferred to `PRODUCTION_ARCHITECTURE.md`.
 
 Guest passcode rules:
 

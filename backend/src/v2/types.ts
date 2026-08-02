@@ -1,0 +1,64 @@
+export interface WorkerEnv {
+  FIREBASE_PROJECT_ID?: string;
+  PUBLIC_BASE_URL?: string;
+  ALLOW_ANONYMOUS_AI_RECEIPT?: string;
+  APP_CHECK_ENFORCED?: string;
+  APP_CHECK_AUDIENCE?: string;
+  APP_CHECK_ISSUER?: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_RECEIPT_MODEL?: string;
+  OPENAI_EXPENSE_MODEL?: string;
+  RECEIPT_PARSE_AUDIT?: string;
+  EXPENSES_DB?: unknown;
+  ACCOUNT_FOUNDATION_ENABLED?: string;
+  HYPERDRIVE?: { connectionString?: string };
+  PROFILE_AVATARS?: R2BucketLike;
+  TERMS_VERSION?: string;
+  PRIVACY_VERSION?: string;
+  FIREBASE_SERVICE_ACCOUNT_EMAIL?: string;
+  FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY?: string;
+}
+
+export interface R2ObjectLike {
+  body: ReadableStream;
+  httpMetadata?: { contentType?: string };
+}
+
+export interface R2BucketLike {
+  get(key: string): Promise<R2ObjectLike | null>;
+  put(
+    key: string,
+    value: ArrayBuffer | ArrayBufferView | ReadableStream,
+    options?: { httpMetadata?: { contentType?: string } },
+  ): Promise<unknown>;
+  delete(key: string): Promise<void>;
+}
+
+export interface VerifiedIdentity {
+  principal: string;
+  issuedAt: number;
+  authenticatedAt: number;
+  provider: "GOOGLE" | "OTHER" | "UNKNOWN";
+  displayName?: string;
+  photoUrl?: string;
+  claimChecks: FirebaseClaimChecks;
+}
+
+export interface FirebaseClaimChecks {
+  algorithmAllowed: boolean;
+  keyResolved: boolean;
+  issuerValid: boolean;
+  audienceValid: boolean;
+  subjectPresent: boolean;
+  issuedAtValid: boolean;
+  expiryValid: boolean;
+  emailPresent: boolean;
+  emailVerified: boolean;
+}
+
+export interface AppCheckVerification {
+  tokenPresent: boolean;
+  valid: boolean;
+  enforced: boolean;
+  code: "APP_CHECK_VALID" | "APP_CHECK_MISSING" | "APP_CHECK_INVALID" | "APP_CHECK_NOT_CONFIGURED";
+}
