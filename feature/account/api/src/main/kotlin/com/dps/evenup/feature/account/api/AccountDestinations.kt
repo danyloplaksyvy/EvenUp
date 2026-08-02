@@ -17,3 +17,20 @@ data class ContextualGoogleSignInDestination(
 
 @Serializable
 data object AccountDestination : NavKey
+
+@Serializable
+enum class AccountActivationReason {
+    Friends,
+    Account,
+}
+
+@Serializable
+data class AccountSetupDestination(
+    val reason: AccountActivationReason = AccountActivationReason.Account,
+) : NavKey
+
+@Serializable
+data object EditAccountProfileDestination : NavKey
+
+@Serializable
+data object DeleteAccountDestination : NavKey
