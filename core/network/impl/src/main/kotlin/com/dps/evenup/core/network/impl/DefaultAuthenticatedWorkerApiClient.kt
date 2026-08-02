@@ -5,6 +5,7 @@ import com.dps.evenup.core.auth.api.AppAttestationResult
 import com.dps.evenup.core.auth.api.AppAttestationTokenProvider
 import com.dps.evenup.core.auth.api.AuthTokenProvider
 import com.dps.evenup.core.network.api.AuthenticatedWorkerApiClient
+import com.dps.evenup.core.network.api.WorkerBinaryResult
 import com.dps.evenup.core.network.api.WorkerApiClient
 import com.dps.evenup.core.network.api.WorkerApiResult
 import com.dps.evenup.core.network.api.WorkerNetworkError
@@ -15,6 +16,12 @@ class DefaultAuthenticatedWorkerApiClient(
     private val authTokenProvider: AuthTokenProvider,
     private val appAttestationTokenProvider: AppAttestationTokenProvider,
 ) : AuthenticatedWorkerApiClient {
+    override suspend fun getBinary(path: String): WorkerBinaryResult {
+        val requestId = "android-${UUID.randomUUID()}"
+        val first = executeBinary(path, requestId, false)
+        return if (first.isUnauthorized()) executeBinary(path, requestId, true) else first
+    }
+
     override suspend fun get(path: String): WorkerApiResult =
         sendJson(method = "GET", path = path)
 
@@ -78,6 +85,30 @@ class DefaultAuthenticatedWorkerApiClient(
         val result = delegate.requestBytes(method, path, body, contentType, prepared.headers)
         logResult(path, requestId, result, prepared, forceRefresh)
         return Execution(result)
+    }
+
+    private suspend fun executeBinary(
+        path: String,
+        requestId: String,
+        forceRefresh: Boolean,
+    ): WorkerBinaryResult {
+        val prepared = prepareHeaders(path, requestId, forceRefresh, emptyMap())
+            ?: return WorkerBinaryResult.Failure(
+                WorkerNetworkError.HttpFailure(401, """{"error":{"code":"AUTH_TOKEN_UNAVAILABLE"}}"""),
+            )
+        val result = delegate.getBinary(path, prepared.headers)
+        val status = when (result) {
+            is WorkerBinaryResult.Success -> result.response.statusCode
+            is WorkerBinaryResult.Failure -> (result.error as? WorkerNetworkError.HttpFailure)?.statusCode
+        }
+        logSafe(
+            "response requestId=$requestId workerRequestId=$requestId route=${safeRoute(path)} " +
+                "status=${status ?: "network"} code=${if (result is WorkerBinaryResult.Success) "none" else "AVATAR_UNAVAILABLE"} " +
+                "idToken=true appCheck=${prepared.appAttestation is AppAttestationResult.Available} " +
+                "appCheckResult=${prepared.appAttestation.safeCode()} forcedRefresh=$forceRefresh",
+            warning = result is WorkerBinaryResult.Failure,
+        )
+        return result
     }
 
     private suspend fun prepareHeaders(
@@ -168,6 +199,12 @@ private fun AppAttestationResult.safeCode(): String = when (this) {
 
 private fun WorkerApiResult.isUnauthorized(): Boolean =
     (this as? WorkerApiResult.Failure)
+        ?.error
+        ?.let { it as? WorkerNetworkError.HttpFailure }
+        ?.statusCode == 401
+
+private fun WorkerBinaryResult.isUnauthorized(): Boolean =
+    (this as? WorkerBinaryResult.Failure)
         ?.error
         ?.let { it as? WorkerNetworkError.HttpFailure }
         ?.statusCode == 401

@@ -59,6 +59,18 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_DEV_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("dev").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
+            buildConfigField(
+                "boolean",
+                "ACCOUNT_FOUNDATION_ENABLED",
+                environmentValue("EVENUP_DEV_ACCOUNT_FOUNDATION_ENABLED", "false")
+                    .toBooleanStrictOrNull()
+                    ?.toString()
+                    ?: "false",
+            )
+            buildConfigField("String", "TERMS_URL", "\"https://evenup-dev-1eb20.firebaseapp.com/terms\"")
+            buildConfigField("String", "PRIVACY_URL", "\"https://evenup-dev-1eb20.firebaseapp.com/privacy\"")
+            buildConfigField("String", "TERMS_VERSION", "\"2026-07-23\"")
+            buildConfigField("String", "PRIVACY_VERSION", "\"2026-07-23\"")
         }
         create("staging") {
             dimension = "environment"
@@ -68,6 +80,11 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_STAGING_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("staging").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
+            buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
+            buildConfigField("String", "TERMS_URL", "\"https://evenup.app/terms\"")
+            buildConfigField("String", "PRIVACY_URL", "\"https://evenup.app/privacy\"")
+            buildConfigField("String", "TERMS_VERSION", "\"disabled\"")
+            buildConfigField("String", "PRIVACY_VERSION", "\"disabled\"")
         }
         create("prod") {
             dimension = "environment"
@@ -75,6 +92,11 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_PROD_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("prod").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
+            buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
+            buildConfigField("String", "TERMS_URL", "\"https://evenup.app/terms\"")
+            buildConfigField("String", "PRIVACY_URL", "\"https://evenup.app/privacy\"")
+            buildConfigField("String", "TERMS_VERSION", "\"disabled\"")
+            buildConfigField("String", "PRIVACY_VERSION", "\"disabled\"")
         }
     }
 
@@ -126,6 +148,8 @@ dependencies {
     implementation(project(":core:speech:impl"))
     implementation(project(":core:auth:api"))
     implementation(project(":core:auth:impl"))
+    implementation(project(":core:database:api"))
+    implementation(project(":core:database:impl"))
     implementation(project(":data:account:api"))
     implementation(project(":data:account:impl"))
     implementation(project(":data:expense:impl"))

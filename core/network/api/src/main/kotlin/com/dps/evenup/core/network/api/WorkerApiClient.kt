@@ -27,6 +27,11 @@ interface WorkerApiClient {
         contentType: String,
         headers: Map<String, String> = emptyMap(),
     ): WorkerApiResult = WorkerApiResult.Failure(WorkerNetworkError.Unknown)
+
+    suspend fun getBinary(
+        path: String,
+        headers: Map<String, String> = emptyMap(),
+    ): WorkerBinaryResult = WorkerBinaryResult.Failure(WorkerNetworkError.Unknown)
 }
 
 interface AuthenticatedWorkerApiClient {
@@ -46,6 +51,9 @@ interface AuthenticatedWorkerApiClient {
         contentType: String,
         headers: Map<String, String> = emptyMap(),
     ): WorkerApiResult
+
+    suspend fun getBinary(path: String): WorkerBinaryResult =
+        WorkerBinaryResult.Failure(WorkerNetworkError.Unknown)
 }
 
 sealed interface WorkerApiResult {
@@ -53,6 +61,18 @@ sealed interface WorkerApiResult {
 
     data class Failure(val error: WorkerNetworkError) : WorkerApiResult
 }
+
+sealed interface WorkerBinaryResult {
+    data class Success(val response: WorkerBinaryResponse) : WorkerBinaryResult
+
+    data class Failure(val error: WorkerNetworkError) : WorkerBinaryResult
+}
+
+data class WorkerBinaryResponse(
+    val statusCode: Int,
+    val body: ByteArray,
+    val contentType: String?,
+)
 
 data class WorkerApiResponse(
     val statusCode: Int,

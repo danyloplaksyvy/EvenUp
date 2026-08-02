@@ -10,7 +10,10 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core:auth:api"))
+    implementation(project(":core:database:api"))
     implementation(project(":core:datastore:api"))
+    implementation(project(":core:network:api"))
     implementation(project(":data:account:api"))
     implementation(project(":domain:account:api"))
     implementation(libs.kotlinx.coroutines.android)

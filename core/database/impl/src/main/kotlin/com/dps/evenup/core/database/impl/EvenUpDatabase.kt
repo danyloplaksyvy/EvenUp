@@ -10,9 +10,9 @@ internal data class ProfileEntity(
     @PrimaryKey val ownerAccountId: String,
     val username: String,
     val displayName: String,
-    val avatarUrl: String?,
-    val defaultCurrency: String,
-    val locale: String,
+    val avatarState: String,
+    val avatarAvailable: Boolean,
+    val avatarRevision: Long,
     val version: Long,
     val updatedAt: String,
 )
@@ -29,7 +29,7 @@ internal data class AccountCacheSessionEntity(
         ProfileEntity::class,
         AccountCacheSessionEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 internal abstract class EvenUpDatabase : RoomDatabase() {

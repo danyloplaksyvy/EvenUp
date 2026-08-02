@@ -6,9 +6,9 @@ data class CachedProfileRecord(
     val ownerAccountId: String,
     val username: String,
     val displayName: String,
-    val avatarUrl: String?,
-    val defaultCurrency: String,
-    val locale: String,
+    val avatarState: String,
+    val avatarAvailable: Boolean,
+    val avatarRevision: Long,
     val version: Long,
     val updatedAt: String,
 )

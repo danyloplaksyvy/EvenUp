@@ -11,6 +11,10 @@ interface AuthenticationProvider {
     suspend fun authenticateWithGoogle(activity: Activity): AuthResult
 }
 
+interface ReauthenticationManager {
+    suspend fun reauthenticateWithGoogle(activity: Activity): AuthResult
+}
+
 interface AuthSessionManager {
     fun currentIdentity(): AuthIdentity?
     suspend fun signOut()

@@ -12,6 +12,11 @@ import com.dps.evenup.core.auth.api.AuthSessionManager
 import com.dps.evenup.core.auth.api.AuthStateObserver
 import com.dps.evenup.core.auth.api.AuthTokenProvider
 import com.dps.evenup.core.auth.api.AuthenticationProvider
+import com.dps.evenup.core.auth.api.ReauthenticationManager
+import com.dps.evenup.core.database.api.AccountProfileCache
+import com.dps.evenup.core.database.api.AccountScopedCacheManager
+import com.dps.evenup.core.database.impl.DatabaseFactory
+import com.dps.evenup.core.database.impl.RoomAccountCache
 import com.dps.evenup.core.auth.impl.FirebaseAuthGateway
 import com.dps.evenup.core.auth.impl.NoOpAuthAnalytics
 import com.dps.evenup.core.datastore.api.StringDataStore
@@ -21,11 +26,29 @@ import com.dps.evenup.core.network.api.WorkerApiClient
 import com.dps.evenup.core.network.impl.AuthenticatedV2WorkerApiClient
 import com.dps.evenup.core.network.impl.DefaultAuthenticatedWorkerApiClient
 import com.dps.evenup.data.account.api.PendingAuthActionRepository
+import com.dps.evenup.data.account.api.AccountRepository
+import com.dps.evenup.data.account.api.ProfileRepository
+import com.dps.evenup.data.account.api.LegalAcceptanceRepository
 import com.dps.evenup.data.account.impl.DataStorePendingAuthActionRepository
+import com.dps.evenup.data.account.impl.WorkerAccountRepository
 import com.dps.evenup.domain.account.api.IdentitySession
 import com.dps.evenup.domain.account.api.RequireAuthenticationUseCase
 import com.dps.evenup.domain.account.api.ResumePendingAuthActionUseCase
 import com.dps.evenup.domain.account.api.SignOutUseCase
+import com.dps.evenup.domain.account.api.ActivateAccountUseCase
+import com.dps.evenup.domain.account.api.CancelAccountDeletionUseCase
+import com.dps.evenup.domain.account.api.ImportGooglePhotoUseCase
+import com.dps.evenup.domain.account.api.RequestAccountDeletionUseCase
+import com.dps.evenup.domain.account.api.RequireRegisteredAccountUseCase
+import com.dps.evenup.domain.account.api.ResolveAccountSessionUseCase
+import com.dps.evenup.domain.account.api.UpdateProfileUseCase
+import com.dps.evenup.domain.account.impl.DefaultActivateAccountUseCase
+import com.dps.evenup.domain.account.impl.DefaultCancelAccountDeletionUseCase
+import com.dps.evenup.domain.account.impl.DefaultImportGooglePhotoUseCase
+import com.dps.evenup.domain.account.impl.DefaultRequestAccountDeletionUseCase
+import com.dps.evenup.domain.account.impl.DefaultRequireRegisteredAccountUseCase
+import com.dps.evenup.domain.account.impl.DefaultResolveAccountSessionUseCase
+import com.dps.evenup.domain.account.impl.DefaultUpdateProfileUseCase
 import com.dps.evenup.domain.account.impl.DefaultRequireAuthenticationUseCase
 import com.dps.evenup.domain.account.impl.DefaultResumePendingAuthActionUseCase
 import com.dps.evenup.domain.account.impl.DefaultSignOutUseCase
@@ -69,6 +92,7 @@ object AccountModule {
     ): FirebaseAuthGateway = FirebaseAuthGateway(context, configuration)
 
     @Provides fun provideAuthenticationProvider(gateway: FirebaseAuthGateway): AuthenticationProvider = gateway
+    @Provides fun provideReauthenticationManager(gateway: FirebaseAuthGateway): ReauthenticationManager = gateway
     @Provides fun provideAuthSessionManager(gateway: FirebaseAuthGateway): AuthSessionManager = gateway
     @Provides fun provideAuthStateObserver(gateway: FirebaseAuthGateway): AuthStateObserver = gateway
     @Provides fun provideAuthTokenProvider(gateway: FirebaseAuthGateway): AuthTokenProvider = gateway
@@ -94,6 +118,43 @@ object AccountModule {
         appAttestation: AppAttestationTokenProvider,
     ): AuthenticatedWorkerApiClient =
         DefaultAuthenticatedWorkerApiClient(workerApiClient, tokenProvider, appAttestation)
+
+    @Provides
+    @Singleton
+    fun provideRoomAccountCache(@ApplicationContext context: Context): RoomAccountCache =
+        DatabaseFactory.create(context)
+
+    @Provides fun provideAccountProfileCache(cache: RoomAccountCache): AccountProfileCache = cache
+    @Provides fun provideAccountCacheManager(cache: RoomAccountCache): AccountScopedCacheManager = cache
+
+    @Provides
+    @Singleton
+    fun provideLegalAcceptance(): LegalAcceptanceRepository = object : LegalAcceptanceRepository {
+        override val termsUrl: String = BuildConfig.TERMS_URL
+        override val privacyUrl: String = BuildConfig.PRIVACY_URL
+        override val termsVersion: String = BuildConfig.TERMS_VERSION
+        override val privacyVersion: String = BuildConfig.PRIVACY_VERSION
+    }
+
+    @Provides
+    @Singleton
+    fun provideWorkerAccountRepository(
+        authenticatedClient: AuthenticatedWorkerApiClient,
+        authSessionManager: AuthSessionManager,
+        profileCache: AccountProfileCache,
+        cacheManager: AccountScopedCacheManager,
+        legal: LegalAcceptanceRepository,
+    ): WorkerAccountRepository = WorkerAccountRepository(
+        client = authenticatedClient,
+        authSessionManager = authSessionManager,
+        profileCache = profileCache,
+        cacheManager = cacheManager,
+        legal = legal,
+        enabled = BuildConfig.ACCOUNT_FOUNDATION_ENABLED,
+    )
+
+    @Provides fun provideAccountRepository(repository: WorkerAccountRepository): AccountRepository = repository
+    @Provides fun provideProfileRepository(repository: WorkerAccountRepository): ProfileRepository = repository
 
     @Provides
     @Singleton
@@ -124,5 +185,29 @@ object AccountModule {
     fun provideSignOut(
         identitySession: IdentitySession,
         pendingActions: PendingAuthActionRepository,
-    ): SignOutUseCase = DefaultSignOutUseCase(identitySession, pendingActions)
+        accountRepository: AccountRepository,
+    ): SignOutUseCase = DefaultSignOutUseCase(identitySession, pendingActions, accountRepository)
+
+    @Provides fun provideResolveAccount(repository: AccountRepository): ResolveAccountSessionUseCase =
+        DefaultResolveAccountSessionUseCase(repository)
+
+    @Provides fun provideActivateAccount(repository: AccountRepository): ActivateAccountUseCase =
+        DefaultActivateAccountUseCase(repository)
+
+    @Provides fun provideRequireRegisteredAccount(
+        identitySession: IdentitySession,
+        repository: AccountRepository,
+    ): RequireRegisteredAccountUseCase = DefaultRequireRegisteredAccountUseCase(identitySession, repository)
+
+    @Provides fun provideUpdateProfile(repository: ProfileRepository): UpdateProfileUseCase =
+        DefaultUpdateProfileUseCase(repository)
+
+    @Provides fun provideImportGooglePhoto(repository: ProfileRepository): ImportGooglePhotoUseCase =
+        DefaultImportGooglePhotoUseCase(repository)
+
+    @Provides fun provideRequestDeletion(repository: AccountRepository): RequestAccountDeletionUseCase =
+        DefaultRequestAccountDeletionUseCase(repository)
+
+    @Provides fun provideCancelDeletion(repository: AccountRepository): CancelAccountDeletionUseCase =
+        DefaultCancelAccountDeletionUseCase(repository)
 }

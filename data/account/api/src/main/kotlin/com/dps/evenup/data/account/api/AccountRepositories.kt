@@ -1,7 +1,47 @@
 package com.dps.evenup.data.account.api
 
 import com.dps.evenup.domain.account.api.PendingAuthAction
+import com.dps.evenup.domain.account.api.AccountSessionState
+import com.dps.evenup.domain.account.api.ActivateAccountCommand
+import com.dps.evenup.domain.account.api.Profile
+import com.dps.evenup.domain.account.api.ProfileVersion
 import kotlinx.coroutines.flow.Flow
+
+interface AccountRepository {
+    fun observeSession(): Flow<AccountSessionState>
+    suspend fun resolve(forceRefresh: Boolean = false): AccountSessionState
+    suspend fun activate(command: ActivateAccountCommand): AccountSessionState
+    suspend fun requestDeletion(): AccountSessionState
+    suspend fun cancelDeletion(): AccountSessionState
+    suspend fun lock()
+}
+
+interface ProfileRepository {
+    fun observeProfile(): Flow<Profile?>
+    suspend fun updateProfile(displayName: String, username: String, expectedVersion: ProfileVersion): Profile
+    suspend fun importGooglePhoto(): Profile
+    suspend fun removePhoto(): Profile
+    suspend fun isUsernameAvailable(username: String): Boolean
+    suspend fun loadAvatar(): ByteArray?
+}
+
+interface LegalAcceptanceRepository {
+    val termsUrl: String
+    val privacyUrl: String
+    val termsVersion: String
+    val privacyVersion: String
+}
+
+class AccountDataException(
+    val reason: AccountDataFailureReason,
+    message: String? = null,
+) : RuntimeException(message)
+
+enum class AccountDataFailureReason {
+    AuthenticationRequired, ActivationRequired, DeletionPending, VersionConflict,
+    UsernameUnavailable, RecentAuthenticationRequired, RateLimited, Connection,
+    DependencyUnavailable, InvalidResponse, Unknown,
+}
 
 interface PendingAuthActionRepository {
     fun observe(): Flow<PendingAuthAction?>

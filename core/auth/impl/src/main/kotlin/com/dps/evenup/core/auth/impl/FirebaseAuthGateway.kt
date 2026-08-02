@@ -22,6 +22,7 @@ import com.dps.evenup.core.auth.api.AuthSessionState
 import com.dps.evenup.core.auth.api.AuthStateObserver
 import com.dps.evenup.core.auth.api.AuthTokenProvider
 import com.dps.evenup.core.auth.api.AuthenticationProvider
+import com.dps.evenup.core.auth.api.ReauthenticationManager
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -43,6 +44,7 @@ class FirebaseAuthGateway(
     context: Context,
     private val configuration: AuthConfiguration,
 ) : AuthenticationProvider,
+    ReauthenticationManager,
     AuthSessionManager,
     AuthTokenProvider,
     AuthStateObserver,
@@ -96,6 +98,28 @@ class FirebaseAuthGateway(
     }
 
     override fun currentIdentity(): AuthIdentity? = firebaseAuth?.currentUser?.toGoogleIdentityOrNull()
+
+    override suspend fun reauthenticateWithGoogle(activity: Activity): AuthResult {
+        val auth = firebaseAuth ?: return AuthResult.Failure(AuthFailureReason.ConfigurationMissing)
+        val user = auth.currentUser ?: return AuthResult.Failure(AuthFailureReason.InvalidCredential)
+        if (configuration.webClientId.isBlank()) {
+            return AuthResult.Failure(AuthFailureReason.ConfigurationMissing)
+        }
+        val credential = try {
+            getGoogleCredential(activity)
+        } catch (_: GetCredentialCancellationException) {
+            return AuthResult.Cancelled
+        } catch (error: Throwable) {
+            return AuthResult.Failure(error.toFailureReason())
+        }
+        return try {
+            user.reauthenticate(credential).await()
+            user.getIdToken(true).await()
+            AuthResult.Success(user.requireIdentity())
+        } catch (error: Throwable) {
+            AuthResult.Failure(error.toFailureReason())
+        }
+    }
 
     override suspend fun signOut() {
         firebaseAuth?.signOut()
