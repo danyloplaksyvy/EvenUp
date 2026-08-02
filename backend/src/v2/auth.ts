@@ -77,9 +77,27 @@ export async function verifyFirebaseIdentity(
   return {
     principal: payload.sub!,
     issuedAt: payload.iat as number,
+    authenticatedAt: typeof payload.auth_time === "number" ? payload.auth_time : payload.iat as number,
     provider,
+    displayName: cleanClaim(payload.name, 80),
+    photoUrl: safeGooglePhoto(payload.picture),
     claimChecks,
   };
+}
+
+export function requireRecentAuthentication(
+  identity: VerifiedIdentity,
+  maximumAgeSeconds = 300,
+): void {
+  const age = Math.floor(Date.now() / 1000) - identity.authenticatedAt;
+  if (age < 0 || age > maximumAgeSeconds) {
+    throw new AuthenticationError(
+      "RECENT_AUTHENTICATION_REQUIRED",
+      401,
+      identity.provider,
+      identity.claimChecks,
+    );
+  }
 }
 
 export async function verifyAppCheck(
@@ -133,4 +151,23 @@ function emptyClaimChecks(): FirebaseClaimChecks {
 
 function inRange(value: number, minimum: number, maximum: number): boolean {
   return value >= minimum && value <= maximum;
+}
+
+function cleanClaim(value: unknown, maximumLength: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.trim().replace(/\s+/gu, " ");
+  return cleaned && cleaned.length <= maximumLength ? cleaned : undefined;
+}
+
+function safeGooglePhoto(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      (url.hostname === "googleusercontent.com" || url.hostname.endsWith(".googleusercontent.com"))
+      ? url.toString()
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }

@@ -15,6 +15,21 @@ APP_CHECK_ENFORCED = "true"
 FIREBASE_PROJECT_ID = "evenup-dev-1eb20"
 APP_CHECK_AUDIENCE = "projects/683778007360"
 APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/683778007360"
+ACCOUNT_FOUNDATION_ENABLED = "false"
+TERMS_VERSION = "2026-07-23"
+PRIVACY_VERSION = "2026-07-23"
+
+[triggers]
+crons = ["17 * * * *"]
+
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "8e28e23270f74af4af2206df209218db"
+
+[[r2_buckets]]
+binding = "PROFILE_AVATARS"
+bucket_name = "evenup-dev-profile-avatars"
+jurisdiction = "eu"
 
 [[d1_databases]]
 binding = "EXPENSES_DB"

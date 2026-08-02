@@ -1,4 +1,5 @@
 import { AuthenticationError, verifyAppCheck, verifyFirebaseIdentity } from "./auth";
+import { handleAccountRequest } from "./account";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -9,10 +10,12 @@ import type {
 type LegacyHandler = (request: Request, env: WorkerEnv) => Promise<Response>;
 type AppCheckVerifier = typeof verifyAppCheck;
 type IdentityVerifier = typeof verifyFirebaseIdentity;
+type AccountHandler = typeof handleAccountRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
   verifyFirebaseIdentity: IdentityVerifier;
+  handleAccountRequest?: AccountHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -27,6 +30,7 @@ export async function handleV2Request(
   dependencies: V2RouterDependencies = {
     verifyAppCheck,
     verifyFirebaseIdentity,
+    handleAccountRequest,
   },
 ): Promise<Response | null> {
   const url = new URL(request.url);
@@ -34,7 +38,8 @@ export async function handleV2Request(
 
   const requestId = safeRequestId(request.headers.get("X-Request-Id"));
   const legacyPath = protectedRoutes.get(`${request.method} ${url.pathname}`);
-  if (!legacyPath) return problem(404, "NOT_FOUND", requestId);
+  const isAccountRoute = isAccountPath(url.pathname);
+  if (!legacyPath && !isAccountRoute) return problem(404, "NOT_FOUND", requestId);
 
   let appCheck: AppCheckVerification = {
     tokenPresent: request.headers.has("X-Firebase-AppCheck"),
@@ -46,7 +51,14 @@ export async function handleV2Request(
   try {
     appCheck = await dependencies.verifyAppCheck(request, env);
     identity = await dependencies.verifyFirebaseIdentity(request, env);
-    const response = await legacyHandler(rewritePath(request, legacyPath, requestId), env);
+    const response = legacyPath
+      ? await legacyHandler(rewritePath(request, legacyPath, requestId), env)
+      : await (dependencies.handleAccountRequest ?? handleAccountRequest)(
+        request,
+        env,
+        identity,
+        requestId,
+      );
     const withRequestId = withResponseHeader(response, "X-Request-Id", requestId);
     logAuthBoundary({
       requestId,
@@ -82,6 +94,16 @@ export async function handleV2Request(
   }
 }
 
+function isAccountPath(path: string): boolean {
+  return path === "/v2/account" ||
+    path === "/v2/account/bootstrap" ||
+    path === "/v2/account/deletion/cancel" ||
+    path === "/v2/profile" ||
+    path === "/v2/profile/avatar" ||
+    path === "/v2/profile/avatar/google-import" ||
+    (path.startsWith("/v2/usernames/") && path.endsWith("/availability"));
+}
+
 function rewritePath(request: Request, path: string, requestId: string): Request {
   const url = new URL(request.url);
   url.pathname = path;
@@ -115,6 +137,9 @@ function userMessage(code: string): string {
       return "Authentication is temporarily unavailable.";
     case "NOT_FOUND":
       return "Not found.";
+    case "ACCOUNT_FOUNDATION_DISABLED":
+    case "DATABASE_UNAVAILABLE":
+      return "Account services are temporarily unavailable.";
     default:
       return "Authentication could not be completed.";
   }

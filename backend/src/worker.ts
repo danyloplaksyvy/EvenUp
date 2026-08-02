@@ -1,5 +1,6 @@
 import legacyWorker, { handleRequest as handleLegacyRequest } from "./index.js";
 import { handleV2Request } from "./v2/router";
+import { runAccountMaintenance } from "./v2/account";
 import type { WorkerEnv } from "./v2/types";
 
 export default {
@@ -27,6 +28,9 @@ export default {
       });
     }
     return legacyWorker.fetch(request, env);
+  },
+  async scheduled(_controller: unknown, env: WorkerEnv): Promise<void> {
+    await runAccountMaintenance(env);
   },
 };
 

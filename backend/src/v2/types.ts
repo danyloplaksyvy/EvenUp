@@ -10,12 +10,37 @@ export interface WorkerEnv {
   OPENAI_EXPENSE_MODEL?: string;
   RECEIPT_PARSE_AUDIT?: string;
   EXPENSES_DB?: unknown;
+  ACCOUNT_FOUNDATION_ENABLED?: string;
+  HYPERDRIVE?: { connectionString?: string };
+  PROFILE_AVATARS?: R2BucketLike;
+  TERMS_VERSION?: string;
+  PRIVACY_VERSION?: string;
+  FIREBASE_SERVICE_ACCOUNT_EMAIL?: string;
+  FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY?: string;
+}
+
+export interface R2ObjectLike {
+  body: ReadableStream;
+  httpMetadata?: { contentType?: string };
+}
+
+export interface R2BucketLike {
+  get(key: string): Promise<R2ObjectLike | null>;
+  put(
+    key: string,
+    value: ArrayBuffer | ArrayBufferView | ReadableStream,
+    options?: { httpMetadata?: { contentType?: string } },
+  ): Promise<unknown>;
+  delete(key: string): Promise<void>;
 }
 
 export interface VerifiedIdentity {
   principal: string;
   issuedAt: number;
+  authenticatedAt: number;
   provider: "GOOGLE" | "OTHER" | "UNKNOWN";
+  displayName?: string;
+  photoUrl?: string;
   claimChecks: FirebaseClaimChecks;
 }
 
