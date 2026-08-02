@@ -7,7 +7,7 @@ import {
   verifyFirebaseIdentity,
 } from "../../src/v2/auth";
 
-const env = { FIREBASE_PROJECT_ID: "evenup-dev" };
+const env = { FIREBASE_PROJECT_ID: "setry-dev" };
 const now = () => Math.floor(Date.now() / 1000);
 
 test("authentication rejects a missing bearer token", async () => {
@@ -23,8 +23,8 @@ test("valid Firebase JWT without email claims succeeds", async () => {
       sub: "firebase-user",
       iat: now(),
       exp: now() + 3600,
-      aud: "evenup-dev",
-      iss: "https://securetoken.google.com/evenup-dev",
+      aud: "setry-dev",
+      iss: "https://securetoken.google.com/setry-dev",
       firebase: { sign_in_provider: "google.com" },
       auth_time: now() - 10,
       name: "Google User",
@@ -75,8 +75,8 @@ test("authentication rejects a valid non-Google Firebase session", async () => {
       sub: "firebase-user",
       iat: now(),
       exp: now() + 3600,
-      aud: "evenup-dev",
-      iss: "https://securetoken.google.com/evenup-dev",
+      aud: "setry-dev",
+      iss: "https://securetoken.google.com/setry-dev",
       firebase: { sign_in_provider: "password" },
     },
     protectedHeader: { alg: "RS256", kid: "test-key" },
@@ -103,8 +103,8 @@ test("authentication rejects an empty subject after signature verification", asy
       sub: "",
       iat: now(),
       exp: now() + 3600,
-      aud: "evenup-dev",
-      iss: "https://securetoken.google.com/evenup-dev",
+      aud: "setry-dev",
+      iss: "https://securetoken.google.com/setry-dev",
     },
     protectedHeader: { alg: "RS256", kid: "test-key" },
   });

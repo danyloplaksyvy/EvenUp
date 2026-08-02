@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choose_people_recent_friends">Recently used friends</string>
+    <string name="choose_people_other_friends">Other friends</string>
+    <string name="choose_people_offline">Offline — cached friends and saved names are still available.</string>
+    <string name="choose_people_you">You</string>
+    <string name="choose_people_username_you">@%1$s · You</string>
+    <string name="choose_people_username_friend">@%1$s · Friend</string>
+    <string name="choose_people_username_registered_guest">@%1$s · Registered guest</string>
+    <string name="choose_people_add">Add</string>
+    <string name="choose_people_searching_setry">Searching Setry…</string>
+    <string name="choose_people_setry_account">Setry account</string>
+    <string name="choose_people_add_friend">Add friend</string>
+    <string name="choose_people_add_guest">Add guest</string>
+    <string name="choose_people_registered_guest_explanation">Registered guests cannot see this expense unless you become friends before saving.</string>
+    <string name="choose_people_send_friend_request">Send friend request</string>
+    <string name="choose_people_manual_entry">Manual entry</string>
+    <plurals name="choose_people_converted_friend_notice">
+        <item quantity="one">%1$s is no longer an active friend and will stay in this expense as a registered guest.</item>
+        <item quantity="other">%1$s are no longer active friends and will stay in this expense as registered guests.</item>
+    </plurals>
+    <string name="review_guest_conversion_title">Keep people as guests?</string>
+    <plurals name="review_guest_conversion_message">
+        <item quantity="one">%1$s is no longer an active friend. Setry can keep the same person, name, and allocations as a registered guest, but they cannot see this expense.</item>
+        <item quantity="other">%1$s are no longer active friends. Setry can keep the same people, names, and allocations as registered guests, but they cannot see this expense.</item>
+    </plurals>
+    <string name="review_guest_conversion_confirm">Convert and retry</string>
+    <string name="review_guest_conversion_dismiss">Review people</string>
+</resources>

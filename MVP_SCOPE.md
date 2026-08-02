@@ -1,12 +1,12 @@
-# EvenUp MVP Scope
+# Setry MVP Scope
 
 ## Product definition
 
-EvenUp MVP is an Android app for creating one-off shared expenses from an English natural-language description, a real receipt, or manual entry; allocating the expense transparently; and sharing a passcode-gated read-only web result link.
+Setry MVP is an Android app for creating one-off shared expenses from an English natural-language description, a real receipt, or manual entry; allocating the expense transparently; and sharing a passcode-gated read-only web result link.
 
 ## Pitch narrative
 
-EvenUp reduces money conflicts by making shared expenses transparent: describe or scan the expense, review exactly how it is divided, see who owes whom, and share a clear passcode-gated breakdown.
+Setry reduces money conflicts by making shared expenses transparent: describe or scan the expense, review exactly how it is divided, see who owes whom, and share a clear passcode-gated breakdown.
 
 ## Must have
 
@@ -20,7 +20,7 @@ EvenUp reduces money conflicts by making shared expenses transparent: describe o
 - Real OpenAI receipt scanning through Cloudflare Worker
 - Google sign-in before AI interpretation or receipt parsing
 - Account screen backed by the live Google Firebase session, with optional Friends-ready profile activation
-- Durable internal EvenUp UUID, exact-search username, display name, and consented Google-photo copy
+- Durable internal Setry UUID, exact-search username, display name, and consented Google-photo copy
 - Profile editing, Google reauthentication, and 14-day account-deletion recovery
 - Firebase ID token verification at the Worker cost boundary
 - Manual entry and save/share remain available without an account
@@ -57,6 +57,10 @@ EvenUp reduces money conflicts by making shared expenses transparent: describe o
 - No login required for guest page
 
 ## Out of scope
+
+The following remain outside the pitch-ready MVP baseline. Friends and linked participants are
+an accepted post-MVP production release governed by `PRD_FRIENDS.md`; the other items remain
+deferred unless separately approved.
 
 - Groups
 - Friends/social graph
@@ -132,7 +136,8 @@ New Expense
 
 ### P2
 
-Everything listed as out of scope.
+Post-MVP work only. Friends follows `PRD_FRIENDS.md` and `TASK_FRIENDS_IMPLEMENTATION.md`;
+everything else listed as out of scope remains deferred.
 
 ---
 

@@ -1,4 +1,4 @@
-# EvenUp API Contract
+# Setry API Contract
 
 ## Base URL
 
@@ -76,6 +76,85 @@ Google authentication and the literal confirmation `DELETE`.
 `GET /v2/account` returns `ACTIVATION_REQUIRED`, `READY`, or `DELETION_PENDING`. Stable errors
 include `ACCOUNT_ACTIVATION_REQUIRED`, `ACCOUNT_DELETION_PENDING`, `USERNAME_UNAVAILABLE`,
 `PROFILE_VERSION_CONFLICT`, `RECENT_AUTHENTICATION_REQUIRED`, and `DATABASE_UNAVAILABLE`.
+
+## Friends API
+
+Friends routes require an active Setry account, Firebase authentication, App Check, and the
+`ACCOUNT_FOUNDATION_ENABLED` and `FRIENDS_ENABLED` flags. Collection routes use opaque keyset
+cursors and return `{ "items": [], "nextCursor": null }`. Request pages additionally return the
+exact `pendingIncomingCount`.
+
+```http
+GET    /v2/friends?cursor=<opaque>&limit=<1..100>
+GET    /v2/friend-requests?direction=incoming|outgoing&cursor=<opaque>&limit=<1..100>
+POST   /v2/friend-requests
+POST   /v2/friend-requests/:requestId/accept
+POST   /v2/friend-requests/:requestId/decline
+DELETE /v2/friend-requests/:requestId
+DELETE /v2/friends/:userId
+GET    /v2/blocks?cursor=<opaque>&limit=<1..100>
+POST   /v2/blocks
+DELETE /v2/blocks/:userId
+POST   /v2/friend-invites
+GET    /v2/friend-invites/:token
+POST   /v2/friend-invites/:token/accept
+POST   /v2/friend-invites/:token/decline
+GET    /v2/users/search?username=<exact-normalized-value>
+GET    /v2/users/:userId/avatar
+```
+
+Request and block creation bodies are respectively
+`{ "recipientUserId": "uuid" }` and `{ "userId": "uuid" }`. All social mutations require an
+`Idempotency-Key`; action endpoints accept an empty object or no body. Reusing a key with the same
+validated payload returns its stored response, while reusing it with a different payload returns
+`409 IDEMPOTENCY_KEY_REUSED`.
+
+Exact search returns `{ "result": null }` or one public profile containing only user ID, username,
+display name, authenticated avatar URL, and relationship state. Search never reveals blocked,
+deleted, or otherwise protected account existence. Defaults are 30 searches/minute, 20 friend
+requests/day, 10 invitations/day, and a 2,000-friend safety limit.
+
+Invitation creation returns the 32-byte base64url token and `https://setry.app/i/{token}` once.
+Only its SHA-256 hash is stored. An idempotent replay reports `tokenAlreadyReturned` without the raw
+token. Public `GET /i/{token}` is a generic no-store install landing page; inviter profile data is
+available only through authenticated `GET /v2/friend-invites/:token`.
+
+Stable social errors include `FRIENDS_DISABLED`, `INVALID_CURSOR`, `RATE_LIMITED`,
+`RELATIONSHIP_NOT_FOUND`, `REQUEST_COOLDOWN_ACTIVE`, `FRIEND_LIMIT_REACHED`,
+`INVITE_UNAVAILABLE`, `IDEMPOTENCY_KEY_REQUIRED`, and `IDEMPOTENCY_KEY_REUSED`.
+
+## POST /v2/expenses
+
+This route requires an active Setry account and `V2_EXPENSES_ENABLED`. It accepts the existing
+finalized immutable expense snapshot plus identity fields on every participant:
+
+```json
+{
+  "id": "local-participant-reference",
+  "linkedUserId": "uuid-or-null",
+  "displayNameSnapshot": "Dana",
+  "source": "SELF|FRIEND|REGISTERED_GUEST|SAVED_LOCAL_NAME|MANUAL_GUEST",
+  "creationOrder": 0
+}
+```
+
+Only `SELF` may link to the authenticated account and only `FRIEND` may link to another active
+mutual friend. Guest sources must use `linkedUserId: null`. The Worker revalidates all money,
+allocation, payer, summary, linked-identity, and four-letter guest-passcode invariants inside the
+save transaction. The mutation requires `Idempotency-Key` and returns the existing shape:
+
+```json
+{
+  "expenseId": "immutable-expense-reference",
+  "shareId": "random-base62-id",
+  "shareUrl": "https://setry.app/e/random-base62-id"
+}
+```
+
+An ineligible linked participant returns `409 LINKED_PARTICIPANT_NOT_ELIGIBLE` with only local
+participant references in `error.details.participantRefs`; account UUIDs are not echoed. The
+authoritative snapshot and normalized participants are written to PostgreSQL, never dual-written
+to D1. Guest share reads check active PostgreSQL v2 expenses first, then anonymous D1 v1 expenses.
 
 ## GET /health
 
@@ -355,7 +434,7 @@ Response:
 {
   "expenseId": "expense_123",
   "shareId": "A8xQ2Lm9",
-  "shareUrl": "https://evenup.app/e/A8xQ2Lm9"
+  "shareUrl": "https://setry.app/e/A8xQ2Lm9"
 }
 ```
 
@@ -381,7 +460,7 @@ Auth:
 For rows with passcode metadata, require either:
 
 - A valid remembered guest-access cookie set by `POST /e/:shareId/access`.
-- A valid `X-EvenUp-Guest-Passcode` header.
+- A valid `X-Setry-Guest-Passcode` header.
 
 Rows without passcode metadata remain public legacy rows.
 
@@ -441,7 +520,7 @@ Success behavior:
 
 ```http
 303 See Other
-Set-Cookie: evenup_guest_access=...
+Set-Cookie: setry_guest_access=...
 Location: /e/:shareId
 ```
 
@@ -497,11 +576,11 @@ Page sections:
 - Per-person fee allocations with allocation method labels
 - Per-person discount credits
 - Paid amount, total share, and net settlement result
-- Powered by EvenUp
+- Powered by Setry
 
 Guest gate sections:
 
-- EvenUp brand
+- Setry brand
 - Short prompt to enter the four-letter code from the share message
 - Four-letter passcode input
 - Submit button

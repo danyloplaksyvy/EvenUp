@@ -1,11 +1,14 @@
 import legacyWorker, { handleRequest as handleLegacyRequest } from "./index.js";
 import { handleV2Request } from "./v2/router";
 import { runAccountMaintenance } from "./v2/account";
+import { publicInviteLanding, runFriendsMaintenance } from "./friends/routes";
 import type { WorkerEnv } from "./v2/types";
 
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+    const inviteLanding = publicInviteLanding(request);
+    if (inviteLanding) return inviteLanding;
     const v2Response = await handleV2Request(request, env, handleLegacyRequest);
     if (v2Response) return v2Response;
 
@@ -31,6 +34,7 @@ export default {
   },
   async scheduled(_controller: unknown, env: WorkerEnv): Promise<void> {
     await runAccountMaintenance(env);
+    await runFriendsMaintenance(env);
   },
 };
 

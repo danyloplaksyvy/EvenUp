@@ -2,7 +2,7 @@
 
 ## Project
 
-EvenUp is an Android-only shared expense MVP.
+Setry is an Android-only shared expense MVP.
 
 The app lets a user describe an expense by English text or local speech transcription, scan a receipt, or enter it manually; review and edit the structured data; allocate the expense; save it; and create a passcode-gated read-only share link.
 
@@ -23,6 +23,20 @@ Primary demo flow:
 9. Save expense.
 10. Review/share guest link and four-letter passcode.
 11. Open passcode-gated guest link.
+
+## Active post-MVP Friends delivery
+
+The accepted Friends release extends the MVP without changing the anonymous manual and guest
+sharing paths. Friends implementation work must also read:
+
+- `PRD_FRIENDS.md`
+- `TASK_FRIENDS_IMPLEMENTATION.md`
+- `PRODUCTION_ARCHITECTURE.md`
+
+For this delivery, Friends, requests, blocks, invitation links, linked expense participants,
+and the minimum authenticated v2 expense-save foundation are in scope. The MVP scope document
+continues to describe the pitch-ready baseline; it is not a prohibition on this accepted
+post-MVP release.
 
 ## Read these project references before implementation
 
@@ -96,6 +110,7 @@ Use:
 
 - Cloudflare Worker
 - Cloudflare D1
+- PostgreSQL through Cloudflare Hyperdrive for accounts, Friends, and authenticated expenses
 - OpenAI API only from the Worker, never from Android directly
 
 Required backend endpoints:
@@ -133,7 +148,6 @@ Use percentage basis points for percentage splits.
 Do not implement out-of-scope features:
 
 - Groups
-- Friends/social graph
 - In-app payments
 - Expense history screen
 - Contacts import
@@ -142,8 +156,9 @@ Do not implement out-of-scope features:
 - Multi-expense settlement
 - Editing finalized expenses after save
 
-Participants are temporary names, not friends.
-Saved participants are local reusable names only.
+Expense participants may be linked only to the authenticated user or an active mutual friend.
+Manual guests and saved local reusable names remain supported and must never be auto-linked by
+matching text.
 
 ## UI rules
 

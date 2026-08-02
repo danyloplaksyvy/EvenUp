@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "evenup-build-logic"
+rootProject.name = "setry-build-logic"

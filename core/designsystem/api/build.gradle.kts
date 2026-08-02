@@ -1,5 +1,5 @@
 plugins {
-    id("evenup.android.compose.library")
+    id("setry.android.compose.library")
 }
 
 kotlin {

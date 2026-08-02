@@ -1,4 +1,4 @@
-# EvenUp Calculations
+# Setry Calculations
 
 ## Money representation
 

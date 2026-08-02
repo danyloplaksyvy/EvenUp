@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { handleV2Request, type V2RouterDependencies } from "../../src/v2/router";
 import type { WorkerEnv } from "../../src/v2/types";
+import { publicInviteLanding } from "../../src/friends/routes";
 
 const dependencies: V2RouterDependencies = {
   verifyAppCheck: async () => ({
@@ -78,6 +79,66 @@ test("account routes delegate only after authentication while preserving request
   assert.equal(body.principalResolved, true);
 });
 
+for (const route of [
+  { path: "/v2/friends", kind: "social" },
+  { path: "/v2/expenses", kind: "expense", method: "POST" },
+] as const) {
+  test(`${route.path} delegates to its authenticated module`, async () => {
+    let observed = "";
+    const response = await handleV2Request(
+      new Request(`https://example.test${route.path}`, { method: "method" in route ? route.method : "GET" }),
+      {},
+      async () => Response.json({ unexpected: true }),
+      {
+        ...dependencies,
+        handleFriendsRequest: async () => {
+          observed = "social";
+          return Response.json({ items: [], nextCursor: null });
+        },
+        handleExpenseRequest: async () => {
+          observed = "expense";
+          return Response.json({ expenseId: "expense" }, { status: 201 });
+        },
+      },
+    );
+    assert.equal(observed, route.kind);
+    assert.equal(response?.status, route.kind === "expense" ? 201 : 200);
+  });
+}
+
+test("public invite landing is generic and never embeds the token", async () => {
+  const token = "A".repeat(43);
+  const response = publicInviteLanding(new Request(`https://setry.app/i/${token}`));
+  assert.equal(response?.status, 200);
+  assert.equal(response?.headers.get("Cache-Control"), "no-store");
+  const html = await response?.text();
+  assert.equal(html?.includes(token), false);
+  assert.equal(html?.includes("inviter"), false);
+});
+
+test("authenticated invite routing never logs the raw token", async () => {
+  const token = "B".repeat(43);
+  const logs: string[] = [];
+  const originalLog = console.log;
+  console.log = (...values: unknown[]) => logs.push(values.map(String).join(" "));
+  try {
+    const response = await handleV2Request(
+      new Request(`https://example.test/v2/friend-invites/${token}`),
+      {},
+      async () => Response.json({ unexpected: true }),
+      {
+        ...dependencies,
+        handleFriendsRequest: async () => Response.json({ inviteId: "safe" }),
+      },
+    );
+    assert.equal(response?.status, 200);
+  } finally {
+    console.log = originalLog;
+  }
+  assert.equal(logs.join("\n").includes(token), false);
+  assert.match(logs.join("\n"), /\/v2\/friend-invites\/:token/u);
+});
+
 test("protected route returns a stable auth code and request id", async () => {
   const response = await handleV2Request(
     new Request("https://example.test/v2/ai/jobs", {
@@ -85,7 +146,7 @@ test("protected route returns a stable auth code and request id", async () => {
       headers: { "X-Request-Id": "android-auth-required" },
       body: "{}",
     }),
-    { FIREBASE_PROJECT_ID: "evenup-dev" },
+    { FIREBASE_PROJECT_ID: "setry-dev" },
     async () => Response.json({ unexpected: true }),
   );
   assert.equal(response?.status, 401);

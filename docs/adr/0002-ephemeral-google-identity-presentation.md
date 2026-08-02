@@ -12,7 +12,7 @@ interpretation and receipt parsing. The first MVP UI proved the boundary but exp
 technical signed-in state. Users could not readily tell which Google session was active or
 which features required it.
 
-EvenUp still has no server account or profile system. Creating one merely to polish the
+Setry still has no server account or profile system. Creating one merely to polish the
 authentication UI would add PostgreSQL ownership, deletion, recovery, and privacy obligations
 that the MVP does not need.
 
@@ -24,7 +24,7 @@ Android presents Google identity directly from the current Firebase session:
   URL, and the existing email-verification boolean.
 - Mapping prefers the `google.com` provider record and falls back to Firebase's primary user
   fields only for missing display values.
-- The Account screen renders those fields as session presentation, not as an EvenUp profile.
+- The Account screen renders those fields as session presentation, not as an Setry profile.
 - The Google photo request disables Coil memory and disk caching and always has an initial
   fallback.
 - Identity presentation fields never enter DataStore, SavedState, analytics, diagnostics,
@@ -53,7 +53,7 @@ Trade-offs:
 ## Revisit criteria
 
 Replace this presentation model only when a shipped feature requires a durable internal
-EvenUp account. That work must follow `PRODUCTION_ARCHITECTURE.md` and include deletion,
+Setry account. That work must follow `PRODUCTION_ARCHITECTURE.md` and include deletion,
 provider recovery, ownership migration, and a privacy review.
 
 ADR 0003 satisfies this criterion for users who explicitly activate a Friends-ready profile.

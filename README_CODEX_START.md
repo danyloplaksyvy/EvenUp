@@ -1,8 +1,8 @@
-# EvenUp Codex Starter Files
+# Setry Codex Starter Files
 
 ## What this pack contains
 
-Copy the contents of this folder into the root of your EvenUp repository.
+Copy the contents of this folder into the root of your Setry repository.
 
 The pack includes persistent Codex instructions, architecture rules, product scope, API contracts, calculation rules, design system guidance, task breakdown, prompt templates, and the generated Stitch design reference.
 
@@ -23,6 +23,7 @@ docs/design/STITCH_REFERENCE.md
 docs/design/original_refs/functionality_flow_reference.png
 docs/design/original_refs/premium_ui_reference.png
 docs/design/stitch/**
+docs/SETRY_ENVIRONMENT_PROVISIONING.md
 ```
 
 ## How to paste into the project
@@ -100,7 +101,7 @@ Do not proceed to T011.
 Bad:
 
 ```md
-Build the whole EvenUp MVP.
+Build the whole Setry MVP.
 ```
 
 ## Design usage
@@ -149,3 +150,6 @@ For the Receipt Scan screen, use:
 11. T120 onward - Demo hardening.
 
 Manual full flow should work before receipt scanner integration.
+
+Environment setup and the pre-release Setry rename contract are documented in
+`docs/SETRY_ENVIRONMENT_PROVISIONING.md`.

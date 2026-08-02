@@ -1,5 +1,5 @@
 plugins {
-    id("evenup.android.compose.library")
+    id("setry.android.compose.library")
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
@@ -24,6 +24,7 @@ dependencies {
     implementation(project(":domain:participant:api"))
     implementation(project(":domain:receipt:api"))
     implementation(project(":domain:sharing:api"))
+    implementation(project(":domain:social:api"))
     implementation(project(":domain:expense-input:api"))
     implementation(project(":domain:account:api"))
     implementation(project(":data:account:api"))
@@ -48,4 +49,8 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

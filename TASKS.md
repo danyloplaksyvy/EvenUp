@@ -1,4 +1,4 @@
-# EvenUp MVP Tasks
+# Setry MVP Tasks
 
 ## Working rules
 
@@ -8,6 +8,7 @@
 - Run the most specific relevant validation command before claiming a task is done.
 - Calculation-related changes require domain unit tests.
 - Guest-view work must follow `API_CONTRACT.md`, `DESIGN_SYSTEM.md`, and `docs/design/STITCH_REFERENCE.md`.
+- Friends work is post-MVP and follows `PRD_FRIENDS.md` plus `TASK_FRIENDS_IMPLEMENTATION.md`.
 
 ## Foundation
 
@@ -180,7 +181,7 @@ Goal: `GET /v1/expenses/:shareId` returns saved payloads by share ID.
 
 Requirements:
 
-- Protected rows require a remembered guest-access cookie or `X-EvenUp-Guest-Passcode`.
+- Protected rows require a remembered guest-access cookie or `X-Setry-Guest-Passcode`.
 - Legacy rows without passcode metadata remain public.
 
 Validation:

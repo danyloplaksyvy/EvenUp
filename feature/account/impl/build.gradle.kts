@@ -1,5 +1,5 @@
 plugins {
-    id("evenup.android.compose.library")
+    id("setry.android.compose.library")
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
@@ -16,7 +16,9 @@ dependencies {
     implementation(project(":core:navigation:api"))
     implementation(project(":data:account:api"))
     implementation(project(":domain:account:api"))
+    implementation(project(":domain:social:api"))
     implementation(project(":feature:account:api"))
+    implementation(project(":feature:friends:api"))
     implementation(project(":feature:expense-flow:api"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

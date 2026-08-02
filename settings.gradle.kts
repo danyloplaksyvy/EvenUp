@@ -25,7 +25,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EvenUp"
+rootProject.name = "Setry"
 include(":app")
 include(":core:common")
 include(":core:model")
@@ -57,6 +57,8 @@ include(":domain:expense-input:api")
 include(":domain:expense-input:impl")
 include(":domain:account:api")
 include(":domain:account:impl")
+include(":domain:social:api")
+include(":domain:social:impl")
 include(":data:receipt:api")
 include(":data:receipt:impl")
 include(":data:expense:api")
@@ -69,7 +71,11 @@ include(":data:expense-input:api")
 include(":data:expense-input:impl")
 include(":data:account:api")
 include(":data:account:impl")
+include(":data:social:api")
+include(":data:social:impl")
 include(":feature:expense-flow:api")
 include(":feature:expense-flow:impl")
 include(":feature:account:api")
 include(":feature:account:impl")
+include(":feature:friends:api")
+include(":feature:friends:impl")

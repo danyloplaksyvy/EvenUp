@@ -60,7 +60,7 @@ report.
 | Neon `account_expenses` row count before detaching Hyperdrive | `0` |
 | Hyperdrive/R2 isolated to account routes | Implemented locally; live smoke pending |
 | Existing Neon, Hyperdrive, and private R2 reused | Configuration restored; live verification pending |
-| Hyperdrive target/runtime role | Verified: `evenup_dev` / `evenup_dev_worker` |
+| Hyperdrive target/runtime role | Verified: `setry_dev` / `setry_dev_worker` |
 | Private R2 | Verified in EEUR; zero objects; no account upload performed |
 | PostgreSQL migrator URL available | Blocked: not present in the local environment |
 | Firebase administrative Worker secrets | Blocked: only `OPENAI_API_KEY` is currently configured |
@@ -189,7 +189,7 @@ avatar write, deletion, or Firebase administrative operation was attempted.
 
 - Cold start on this debug build skipped roughly 46–47 frames. This is a general startup
   performance issue, not an authentication failure; profile it separately before release.
-- Firebase Auth's own debug logging can print a Firebase UID in debuggable builds. EvenUp code
+- Firebase Auth's own debug logging can print a Firebase UID in debuggable builds. Setry code
   does not log it, and release verification should confirm library debug logging is absent.
 - The placeholder expense example visually resembles entered text. The action remains disabled
   until the user types, but a lighter placeholder treatment would reduce confusion.
@@ -204,7 +204,7 @@ avatar write, deletion, or Firebase administrative operation was attempted.
 ## Friends-ready verification still required
 
 - Apply `0001` then forward-only `0002` to the existing Neon database and repeat `0002`.
-- Verify the `evenup_dev_worker` grants, Hyperdrive connection, and private EU R2 bucket.
+- Verify the `setry_dev_worker` grants, Hyperdrive connection, and private EU R2 bucket.
 - Install the Firebase administrative secrets used by revocation/deletion checks.
 - Deploy with account setup disabled first, then enable development after smoke tests.
 - Verify activation, stable UUID, private avatar copy/removal, username reservation, conflict

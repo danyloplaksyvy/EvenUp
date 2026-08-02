@@ -53,11 +53,11 @@ CREATE INDEX IF NOT EXISTS idx_account_rate_limits_cleanup
 -- intentionally conditional so the migration is portable to CI PostgreSQL.
 DO $$
 BEGIN
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'evenup_dev_worker') THEN
-        GRANT USAGE ON SCHEMA public TO evenup_dev_worker;
-        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO evenup_dev_worker;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'setry_dev_worker') THEN
+        GRANT USAGE ON SCHEMA public TO setry_dev_worker;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO setry_dev_worker;
         ALTER DEFAULT PRIVILEGES IN SCHEMA public
-            GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO evenup_dev_worker;
+            GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO setry_dev_worker;
     END IF;
 END
 $$;

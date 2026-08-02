@@ -11,6 +11,8 @@ Before backend implementation, read:
 - root `AGENTS.md`
 - `API_CONTRACT.md`
 - `MVP_SCOPE.md`
+- `PRD_FRIENDS.md` and `TASK_FRIENDS_IMPLEMENTATION.md` for social work
+- `PRODUCTION_ARCHITECTURE.md` for PostgreSQL-backed v2 work
 - `docs/design/STITCH_REFERENCE.md` only when rendering the guest web page
 
 ## Backend responsibilities
@@ -24,6 +26,8 @@ The Worker must:
 - return finalized expenses by public share ID
 - verify guest passcodes for protected share links
 - render a simple passcode-gated read-only guest page
+- own the authenticated account, Friends, invitation, block, and linked-participant policy boundary
+- store account/social/authenticated-expense data in PostgreSQL through Hyperdrive
 
 ## Security rules
 
@@ -38,6 +42,9 @@ Rate-limit repeated guest passcode failures.
 Remember successful guest access with a secure cookie.
 Use random base62 share IDs, preferably 8-12 characters.
 Return safe error messages to clients.
+Friends routes must apply block policy in both directions, use transactions for multi-row
+mutations, store invitation tokens only as hashes, and never treat possession of a UUID as
+authorization.
 
 ## Guest web design rules
 
@@ -80,6 +87,9 @@ GET /v1/expenses/:shareId
 POST /e/:shareId/access
 GET /e/:shareId
 ```
+
+The accepted post-MVP Friends route inventory is defined by `PRD_FRIENDS.md`. Those protected
+v2 routes supplement rather than replace the anonymous MVP routes above.
 
 ## Validation commands
 

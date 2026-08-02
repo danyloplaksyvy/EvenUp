@@ -1,4 +1,4 @@
-name = "evenup-worker"
+name = "setry-worker"
 main = "src/worker.ts"
 compatibility_date = "2026-06-15"
 compatibility_flags = ["nodejs_compat"]
@@ -8,14 +8,21 @@ enabled = true
 head_sampling_rate = 1
 
 [vars]
-PUBLIC_BASE_URL = "https://evenup-worker.danyaplaksyvy.workers.dev"
+PUBLIC_BASE_URL = "https://dev-api.setry.app"
 RECEIPT_PARSE_AUDIT = "false"
 ALLOW_ANONYMOUS_AI_RECEIPT = "false"
 APP_CHECK_ENFORCED = "true"
-FIREBASE_PROJECT_ID = "evenup-dev-1eb20"
-APP_CHECK_AUDIENCE = "projects/683778007360"
-APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/683778007360"
-ACCOUNT_FOUNDATION_ENABLED = "false"
+FIREBASE_PROJECT_ID = "replace-with-setry-dev-project-id"
+APP_CHECK_AUDIENCE = "projects/000000000000"
+APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/000000000000"
+ACCOUNT_FOUNDATION_ENABLED = "true"
+FRIENDS_ENABLED = "true"
+V2_EXPENSES_ENABLED = "true"
+FRIEND_SAFETY_LIMIT = "2000"
+FRIEND_SEARCHES_PER_MINUTE = "30"
+FRIEND_REQUESTS_PER_DAY = "20"
+FRIEND_INVITES_PER_DAY = "10"
+PUBLIC_WEB_BASE_URL = "https://setry.app"
 TERMS_VERSION = "2026-07-23"
 PRIVACY_VERSION = "2026-07-23"
 
@@ -24,14 +31,16 @@ crons = ["17 * * * *"]
 
 [[hyperdrive]]
 binding = "HYPERDRIVE"
-id = "8e28e23270f74af4af2206df209218db"
+# Replace after provisioning the Setry development Hyperdrive configuration.
+id = "00000000000000000000000000000000"
 
 [[r2_buckets]]
 binding = "PROFILE_AVATARS"
-bucket_name = "evenup-dev-profile-avatars"
+bucket_name = "setry-dev-profile-avatars"
 jurisdiction = "eu"
 
 [[d1_databases]]
 binding = "EXPENSES_DB"
-database_name = "evenup-expenses-db"
-database_id = "f157e75b-9a20-4739-b3a1-012864f91591"
+database_name = "setry-expenses-db"
+# Replace after provisioning the Setry development D1 database.
+database_id = "00000000-0000-0000-0000-000000000000"

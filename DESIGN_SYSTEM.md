@@ -1,14 +1,14 @@
-# EvenUp Design System
+# Setry Design System
 
 ## Purpose
 
-This file defines the normalized implementation design system for EvenUp.
+This file defines the normalized implementation design system for Setry.
 
 The generated Stitch output under `docs/design/stitch/` is a visual reference. This file is the implementation contract that should guide native Android Compose components.
 
 ## Visual direction
 
-EvenUp should feel like a premium, minimal fintech product.
+Setry should feel like a premium, minimal fintech product.
 
 Use:
 
@@ -30,7 +30,7 @@ Avoid:
 - Dense tables
 - Skeuomorphic receipt styling
 - Payment-provider UI
-- Social/friend/group visuals
+- Gamified social feeds, group imagery, or decorative friend-network visuals
 
 ## Design references
 
@@ -59,23 +59,23 @@ Use semantic tokens. Do not hardcode raw colors inside feature screens.
 Recommended token names:
 
 ```kotlin
-EvenUpColors.background
-EvenUpColors.surface
-EvenUpColors.surfaceElevated
-EvenUpColors.primary
-EvenUpColors.onPrimary
-EvenUpColors.textPrimary
-EvenUpColors.textSecondary
-EvenUpColors.textTertiary
-EvenUpColors.border
-EvenUpColors.divider
-EvenUpColors.success
-EvenUpColors.successContainer
-EvenUpColors.error
-EvenUpColors.errorContainer
-EvenUpColors.warning
-EvenUpColors.warningContainer
-EvenUpColors.avatarPalette
+SetryColors.background
+SetryColors.surface
+SetryColors.surfaceElevated
+SetryColors.primary
+SetryColors.onPrimary
+SetryColors.textPrimary
+SetryColors.textSecondary
+SetryColors.textTertiary
+SetryColors.border
+SetryColors.divider
+SetryColors.success
+SetryColors.successContainer
+SetryColors.error
+SetryColors.errorContainer
+SetryColors.warning
+SetryColors.warningContainer
+SetryColors.avatarPalette
 ```
 
 Suggested visual values:
@@ -162,22 +162,22 @@ Build reusable components in `:core:designsystem` before implementing feature-sp
 
 Required P0 components:
 
-- `EvenUpTheme`
-- `EvenUpPrimaryButton`
-- `EvenUpSecondaryButton`
-- `EvenUpTextButton`
-- `EvenUpIconButton`
-- `EvenUpTextField`
-- `EvenUpMoneyField`
-- `EvenUpComposerField`
-- `EvenUpCard`
-- `EvenUpTopBar`
-- `EvenUpBottomActionBar`
-- `EvenUpBottomSheet`
-- `EvenUpParticipantAvatar`
-- `EvenUpParticipantChip`
-- `EvenUpReceiptItemRow`
-- `EvenUpSettlementRow`
+- `SetryTheme`
+- `SetryPrimaryButton`
+- `SetrySecondaryButton`
+- `SetryTextButton`
+- `SetryIconButton`
+- `SetryTextField`
+- `SetryMoneyField`
+- `SetryComposerField`
+- `SetryCard`
+- `SetryTopBar`
+- `SetryBottomActionBar`
+- `SetryBottomSheet`
+- `SetryParticipantAvatar`
+- `SetryParticipantChip`
+- `SetryReceiptItemRow`
+- `SetrySettlementRow`
 
 ## Authentication and Account
 
@@ -191,7 +191,7 @@ and manual creation and sharing stay available without sign-in.
   clarification, or scanning a receipt.
 - Use the standard-color Google `G` and the label **Continue with Google** in a light outlined
   button. Google brand colors are the only approved feature-local color exception.
-- Keep the privacy statement visible: **Google verifies your sign-in. EvenUp does not send
+- Keep the privacy statement visible: **Google verifies your sign-in. Setry does not send
   your expense details to Google.**
 - Show progress inline, disable all duplicate actions while busy, and announce progress
   politely and errors assertively.
@@ -204,7 +204,7 @@ and manual creation and sharing stay available without sign-in.
 - Use a pinned **Account** top bar and a single-column, scrollable hierarchy.
 - Before activation, the identity card shows the live Google-backed Firebase display name,
   optional email, and photo. Use **Google account** and a deterministic initial when absent.
-- A Google-signed-in user sees **Set up EvenUp profile**; AI and receipt access remain enabled
+- A Google-signed-in user sees **Set up Setry profile**; AI and receipt access remain enabled
   without taking this action.
 - Profile setup uses one focused form: editable display name, exact username, optional
   **Use my Google photo**, explicit Terms/Privacy acceptance, and one Create action.
@@ -229,11 +229,11 @@ and manual creation and sharing stay available without sign-in.
 - Never persist, log, analyze, or screenshot the live email or external Google photo URL.
   Profile activation sends only user-confirmed name/username, legal versions, and consent;
   the Worker obtains the photo claim from the verified token.
-- `EvenUpSummaryCard`
-- `EvenUpValidationMessage`
-- `EvenUpLoadingState`
-- `EvenUpErrorState`
-- `EvenUpSuccessState`
+- `SetrySummaryCard`
+- `SetryValidationMessage`
+- `SetryLoadingState`
+- `SetryErrorState`
+- `SetrySuccessState`
 
 ## Screen-level patterns
 
@@ -317,7 +317,8 @@ Use:
 - Keep the original description visible while showing a separate clarification answer composer
 - Show processing as a blocking root overlay that does not resize the underlying content
 - Do not show example chips or the “Secure & private” card
-- Do not show history, groups, contacts, or social UI
+- Do not show history, groups, contacts, or unrelated social UI on New Expense; Friends has its
+  own focused surfaces defined by `PRD_FRIENDS.md`
 
 ### AI extracted details
 

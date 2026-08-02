@@ -1,5 +1,5 @@
 plugins {
-    id("evenup.android.library")
+    id("setry.android.library")
 }
 
 kotlin {

@@ -1,5 +1,5 @@
 import { SignJWT, importPKCS8 } from "jose";
-import postgres, { type Sql } from "postgres";
+import postgres, { type Sql, type TransactionSql } from "postgres";
 import { requireRecentAuthentication, AuthenticationError } from "./auth";
 import { bootstrapSchema, deletionSchema, profilePatchSchema } from "./schemas";
 import type { R2BucketLike, VerifiedIdentity, WorkerEnv } from "./types";
@@ -563,12 +563,17 @@ async function finalizeExpiredDeletions(sql: Sql, env: WorkerEnv): Promise<void>
         await env.PROFILE_AVATARS.delete(String(row.avatar_object_key));
       }
       await sql.begin(async (tx) => {
+        await eraseSocialAccountState(tx, String(row.user_id));
         await tx`DELETE FROM avatar_upload_intents WHERE user_id = ${String(row.user_id)}::uuid`;
         await tx`DELETE FROM legal_acceptances WHERE user_id = ${String(row.user_id)}::uuid`;
         await tx`DELETE FROM username_reservations WHERE user_id = ${String(row.user_id)}::uuid`;
         await tx`DELETE FROM idempotency_records WHERE user_id = ${String(row.user_id)}::uuid`;
         await tx`DELETE FROM profiles WHERE user_id = ${String(row.user_id)}::uuid`;
-        await tx`DELETE FROM outbox_events WHERE aggregate_id = ${String(row.user_id)}::uuid`;
+        await tx`
+          DELETE FROM outbox_events
+          WHERE aggregate_id = ${String(row.user_id)}::uuid
+             OR actor_user_id = ${String(row.user_id)}::uuid
+        `;
         await tx`
           UPDATE users SET firebase_uid = ${`deleted:${crypto.randomUUID()}`}, verified_email = NULL,
             status = 'DELETED', token_valid_after = now(), updated_at = now(), deleted_at = now()
@@ -583,6 +588,31 @@ async function finalizeExpiredDeletions(sql: Sql, env: WorkerEnv): Promise<void>
       // External deletion and storage failures are retried; erasure is not acknowledged early.
     }
   }
+}
+
+export async function eraseSocialAccountState(tx: Sql | TransactionSql, userId: string): Promise<void> {
+  await tx`
+    UPDATE expense_participants
+    SET linked_user_id = NULL
+    WHERE linked_user_id = ${userId}::uuid
+  `;
+  await tx`
+    DELETE FROM friend_usage
+    WHERE owner_user_id = ${userId}::uuid OR friend_user_id = ${userId}::uuid
+  `;
+  await tx`
+    DELETE FROM blocked_users
+    WHERE blocker_id = ${userId}::uuid OR blocked_id = ${userId}::uuid
+  `;
+  await tx`
+    DELETE FROM friendships
+    WHERE user_low_id = ${userId}::uuid OR user_high_id = ${userId}::uuid
+  `;
+  await tx`
+    DELETE FROM friend_requests
+    WHERE requester_id = ${userId}::uuid OR recipient_id = ${userId}::uuid
+  `;
+  await tx`DELETE FROM friend_invites WHERE inviter_id = ${userId}::uuid`;
 }
 
 async function verifyFirebaseNotRevoked(identity: VerifiedIdentity, env: WorkerEnv): Promise<void> {
@@ -870,7 +900,7 @@ function problem(status: number, code: string, requestId: string): Response {
 
 function userMessage(code: string): string {
   switch (code) {
-    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your EvenUp profile to continue.";
+    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Setry profile to continue.";
     case "ACCOUNT_DELETION_PENDING": return "This account is pending deletion.";
     case "USERNAME_UNAVAILABLE": return "That username is not available.";
     case "PROFILE_VERSION_CONFLICT": return "Your profile changed. Refresh and try again.";

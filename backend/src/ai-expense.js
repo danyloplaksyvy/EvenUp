@@ -153,7 +153,7 @@ export async function interpretExpense(request, env = {}) {
     return interpretationError("INVALID_INPUT", "Request body must be valid JSON.", 400, null);
   }
 
-  const requestId = validIdentifier(payload?.requestId) || validIdentifier(request.headers.get("X-EvenUp-Request-Id"));
+  const requestId = validIdentifier(payload?.requestId) || validIdentifier(request.headers.get("X-Setry-Request-Id"));
   const validation = validateInterpretRequest(payload);
   if (validation) {
     logInterpretation(env, requestId, validation.code, startedAt, payload, 400);

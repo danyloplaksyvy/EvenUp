@@ -1,8 +1,8 @@
-# EvenUp Stitch Design Reference
+# Setry Stitch Design Reference
 
 ## Purpose
 
-This directory contains the generated Stitch with Google design output for EvenUp.
+This directory contains the generated Stitch with Google design output for Setry.
 
 Use these files as persistent visual references for Codex and implementation work. They are not production source code.
 
@@ -299,7 +299,7 @@ Implements:
 - Total-only overall base shares and unpriced descriptive items
 - Split/allocation method labels
 - Discount credits and payer's own share
-- Powered by EvenUp footer
+- Powered by Setry footer
 
 Related tasks:
 

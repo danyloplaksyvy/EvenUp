@@ -1,4 +1,4 @@
-# Codex Prompt Templates for EvenUp
+# Codex Prompt Templates for Setry
 
 Use these prompts one task at a time.
 
@@ -266,7 +266,7 @@ Task:
 [design system task id]
 
 Goal:
-Implement reusable design system components for EvenUp.
+Implement reusable design system components for Setry.
 
 Context:
 Use these references:
@@ -317,7 +317,7 @@ Use these design references:
 - docs/design/stitch/new_expense/code.html
 
 Goal:
-Implement the EvenUp entry screen in native Compose.
+Implement the Setry entry screen in native Compose.
 
 Scope:
 You may edit:
@@ -331,7 +331,7 @@ Do not edit:
 - backend
 
 Requirements:
-- App name EvenUp.
+- App name Setry.
 - Primary CTA: Scan receipt.
 - Secondary CTA: Enter manually.
 - No groups, friends, history, or AI text input.

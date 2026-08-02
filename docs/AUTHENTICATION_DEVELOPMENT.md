@@ -1,6 +1,6 @@
 # MVP Google authentication development setup
 
-This runbook configures the practical EvenUp authentication boundary and the optional
+This runbook configures the practical Setry authentication boundary and the optional
 Friends-ready account foundation.
 
 Google sign-in is required only for cost-bearing AI interpretation and receipt parsing.
@@ -22,19 +22,19 @@ credentials, Cloudflare API tokens, OpenAI keys, signing keys, or database URLs.
 
 | Environment | Application ID | Firebase file | App Check |
 | --- | --- | --- | --- |
-| Development | `com.dps.evenup.dev` | `app/src/dev/google-services.json` | Debug provider |
-| Staging | `com.dps.evenup.staging` | `app/src/staging/google-services.json` | Play Integrity |
-| Production | `com.dps.evenup` | `app/src/prod/google-services.json` | Play Integrity |
+| Development | `com.dps.setry.dev` | `app/src/dev/google-services.json` | Debug provider |
+| Staging | `com.dps.setry.staging` | `app/src/staging/google-services.json` | Play Integrity |
+| Production | `com.dps.setry` | `app/src/prod/google-services.json` | Play Integrity |
 
 The development defaults are:
 
 ```text
-Firebase project: evenup-dev-1eb20
-Worker: https://evenup-worker.danyaplaksyvy.workers.dev
+Firebase project: `<setry-dev-firebase-project-id>`
+Worker: https://dev-api.setry.app
 Google support email: danyloplaksyvyi@gmail.com
 ```
 
-These cost-bearing routes require Google authentication but not an EvenUp account:
+These cost-bearing routes require Google authentication but not a Setry account:
 
 ```http
 POST /v2/ai/jobs
@@ -92,10 +92,10 @@ Use JDK 17 or newer to run Gradle. The app emits Java 11-compatible bytecode.
 ### 3.1 Register the development Android app
 
 1. Open the [Firebase console](https://console.firebase.google.com/).
-2. Select `evenup-dev-1eb20`.
+2. Select the provisioned Setry development Firebase project.
 3. Open **Project settings > General > Your apps**.
-4. Ensure an Android app exists with package name `com.dps.evenup.dev`.
-5. Give it a clear nickname such as `EvenUp Android Dev`.
+4. Ensure an Android app exists with package name `com.dps.setry.dev`.
+5. Give it a clear nickname such as `Setry Android Dev`.
 
 Generate the local debug signing fingerprints:
 
@@ -105,7 +105,7 @@ Generate the local debug signing fingerprints:
 
 Under the `devDebug` variant, copy both the SHA-1 and SHA-256 values. In Firebase:
 
-1. Open the `com.dps.evenup.dev` Android app.
+1. Open the `com.dps.setry.dev` Android app.
 2. Choose **Add fingerprint**.
 3. Add SHA-1.
 4. Add SHA-256.
@@ -127,7 +127,7 @@ In the same Firebase Android app:
 3. Confirm the package:
 
    ```shell
-   rg '"package_name": "com.dps.evenup.dev"' app/src/dev/google-services.json
+   rg '"package_name": "com.dps.setry.dev"' app/src/dev/google-services.json
    ```
 
 4. Confirm Git ignores it:
@@ -156,7 +156,7 @@ Email/password and email-link providers are not required for this MVP.
 
    ```properties
    # ~/.gradle/gradle.properties
-   EVENUP_DEV_AUTH_WEB_CLIENT_ID=<WEB_CLIENT_ID>.apps.googleusercontent.com
+   SETRY_DEV_AUTH_WEB_CLIENT_ID=<WEB_CLIENT_ID>.apps.googleusercontent.com
    ```
 
 Do not use the Android OAuth client ID and do not put an OAuth client secret in the app.
@@ -183,7 +183,7 @@ be registered before App Check enforcement can succeed.
 
    ```shell
    ./gradlew :app:installDevDebug
-   adb -s RZGL605GP9H shell monkey -p com.dps.evenup.dev 1
+   adb -s RZGL605GP9H shell monkey -p com.dps.setry.dev 1
    ```
 
 4. Clear Logcat and reproduce one protected action:
@@ -194,15 +194,15 @@ be registered before App Check enforcement can succeed.
    ```
 
 5. Copy only the debug token printed by `DebugAppCheckProvider`.
-6. In Firebase, open **App Check > Apps > com.dps.evenup.dev**.
+6. In Firebase, open **App Check > Apps > com.dps.setry.dev**.
 7. Open the overflow menu and choose **Manage debug tokens**.
 8. Add a descriptive name such as `Samsung SM-A175F dev`.
 9. Paste the token and save.
 10. Force-stop and relaunch the app:
 
     ```shell
-    adb -s RZGL605GP9H shell am force-stop com.dps.evenup.dev
-    adb -s RZGL605GP9H shell monkey -p com.dps.evenup.dev 1
+    adb -s RZGL605GP9H shell am force-stop com.dps.setry.dev
+    adb -s RZGL605GP9H shell monkey -p com.dps.setry.dev 1
     ```
 
 Debug tokens are credentials. Do not paste one into an issue, commit, screenshot, or QA
@@ -227,12 +227,12 @@ The public development values in `backend/wrangler.toml` after the verified roll
 
 ```toml
 [vars]
-PUBLIC_BASE_URL = "https://evenup-worker.danyaplaksyvy.workers.dev"
+PUBLIC_BASE_URL = "https://dev-api.setry.app"
 ALLOW_ANONYMOUS_AI_RECEIPT = "false"
 APP_CHECK_ENFORCED = "true"
-FIREBASE_PROJECT_ID = "evenup-dev-1eb20"
-APP_CHECK_AUDIENCE = "projects/683778007360"
-APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/683778007360"
+FIREBASE_PROJECT_ID = "<setry-dev-firebase-project-id>"
+APP_CHECK_AUDIENCE = "projects/<setry-dev-firebase-project-number>"
+APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/<setry-dev-firebase-project-number>"
 ```
 
 The Worker always needs the existing `EXPENSES_DB` D1 binding. Account routes use the existing
@@ -242,30 +242,30 @@ account resolution, so a missing account binding cannot break those routes.
 ### 5.1 Prepare the existing PostgreSQL account database
 
 Do not create a replacement database or paid service. Obtain the direct, unpooled TLS Neon URL
-for the existing `evenup-dev` project from the Neon console. Keep it only in the shell or a
+for the existing `setry-dev` project from the Neon console. Keep it only in the shell or a
 password manager; never add it to Gradle, `wrangler.toml`, or Git.
 
 Apply migrations in order with the migrator owner:
 
 ```shell
-psql "$EVENUP_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
   -f backend/postgres-migrations/0001_accounts.sql
-psql "$EVENUP_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
   -f backend/postgres-migrations/0002_friends_ready_accounts.sql
 ```
 
 Apply `0002` a second time to verify idempotence:
 
 ```shell
-psql "$EVENUP_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
   -f backend/postgres-migrations/0002_friends_ready_accounts.sql
 ```
 
 Confirm the runtime role exists and has table DML but no schema-owner privileges:
 
 ```shell
-psql "$EVENUP_DEV_MIGRATOR_URL" -c '\du evenup_dev_worker'
-psql "$EVENUP_DEV_MIGRATOR_URL" -c '\dp public.*'
+psql "$SETRY_DEV_MIGRATOR_URL" -c '\du setry_dev_worker'
+psql "$SETRY_DEV_MIGRATOR_URL" -c '\dp public.*'
 ```
 
 For automated empty/prior-schema checks, point only at a disposable PostgreSQL database:
@@ -283,13 +283,13 @@ temporary schemas.
 The development configuration reuses:
 
 ```text
-Hyperdrive: evenup-dev-accounts
-Hyperdrive ID: 8e28e23270f74af4af2206df209218db
-Private R2 bucket: evenup-dev-profile-avatars (EU jurisdiction)
+Hyperdrive: setry-dev-accounts
+Hyperdrive ID: `<setry-dev-hyperdrive-id>`
+Private R2 bucket: setry-dev-profile-avatars (EU jurisdiction)
 ```
 
 In Cloudflare, confirm Hyperdrive uses Neon’s direct unpooled TLS connection and the
-`evenup_dev_worker` role. Confirm the bucket has no public `r2.dev` domain. The checked-in
+`setry_dev_worker` role. Confirm the bucket has no public `r2.dev` domain. The checked-in
 binding names must remain exactly `HYPERDRIVE` and `PROFILE_AVATARS`.
 
 ### 5.3 Configure Firebase administrative access for sensitive operations
@@ -333,7 +333,7 @@ steps above pass, enable the local Android setup surface with:
 
 ```properties
 # ~/.gradle/gradle.properties
-EVENUP_DEV_ACCOUNT_FOUNDATION_ENABLED=true
+SETRY_DEV_ACCOUNT_FOUNDATION_ENABLED=true
 ```
 
 Then change the development Worker variable to `ACCOUNT_FOUNDATION_ENABLED = "true"` in the
@@ -356,8 +356,8 @@ npx wrangler deploy
 Smoke-test public routing:
 
 ```shell
-curl -i https://evenup-worker.danyaplaksyvy.workers.dev/health
-curl -i -X POST https://evenup-worker.danyaplaksyvy.workers.dev/v2/ai/jobs \
+curl -i https://dev-api.setry.app/health
+curl -i -X POST https://dev-api.setry.app/v2/ai/jobs \
   -H 'Content-Type: application/json' \
   --data '{}'
 ```
@@ -380,8 +380,8 @@ Install a fresh development build:
 
 ```shell
 ./gradlew :app:installDevDebug
-adb -s RZGL605GP9H shell am force-stop com.dps.evenup.dev
-adb -s RZGL605GP9H shell monkey -p com.dps.evenup.dev 1
+adb -s RZGL605GP9H shell am force-stop com.dps.setry.dev
+adb -s RZGL605GP9H shell monkey -p com.dps.setry.dev 1
 ```
 
 Test in this order:
@@ -415,7 +415,7 @@ Capture privacy-safe diagnostics:
 ```shell
 adb -s RZGL605GP9H logcat -c
 adb -s RZGL605GP9H logcat \
-  -s EvenUpAuth EvenUpAuthNetwork WorkerReceiptRepository
+  -s SetryAuth SetryAuthNetwork WorkerReceiptRepository
 ```
 
 Allowed diagnostic fields are request ID, route, HTTP status, stable error code, whether ID
@@ -426,7 +426,7 @@ content must never appear.
 Also inspect recent logs for identity-like values without printing them:
 
 ```shell
-adb -s RZGL605GP9H logcat -d -s EvenUpAuth EvenUpAuthNetwork \
+adb -s RZGL605GP9H logcat -d -s SetryAuth SetryAuthNetwork \
   | rg -i '@|display.?name|photo.?url|googleusercontent'
 ```
 
@@ -494,12 +494,12 @@ Confirm `FIREBASE_PROJECT_ID` and the `google-services.json` project.
 - The debug token is missing or registered under the wrong Firebase Android app.
 - The installed app has a different application ID or signing configuration.
 
-Confirm `com.dps.evenup.dev`, re-register the current debug token, then retry. Neon cannot
+Confirm `com.dps.setry.dev`, re-register the current debug token, then retry. Neon cannot
 cause this response because App Check and Firebase verification happen before any data access.
 
 ### Google chooser does not open
 
-- Confirm `EVENUP_DEV_AUTH_WEB_CLIENT_ID` is a web client ID.
+- Confirm `SETRY_DEV_AUTH_WEB_CLIENT_ID` is a web client ID.
 - Confirm SHA-1 and SHA-256 are registered.
 - Confirm the device has Google Play services and at least one Google account.
 - Re-download `google-services.json` after Firebase configuration changes.
@@ -514,7 +514,7 @@ unauthenticated smoke test returns `401`, not `404`.
 Use a development identity and synthetic profile values only:
 
 1. Verify AI and receipt both return `200` before account activation.
-2. Open Account and select **Set up EvenUp profile**.
+2. Open Account and select **Set up Setry profile**.
 3. Confirm username validation rejects uppercase input, consecutive underscores, invalid ends,
    and values outside 3–24 characters.
 4. Accept the configured Terms and Privacy versions and activate once.
@@ -531,7 +531,7 @@ wait for or accelerate deletion of a real tester account.
 
 ## 11. Current production boundary
 
-Neon, Hyperdrive, and R2 are active only for explicitly activated EvenUp accounts. AI/receipt,
+Neon, Hyperdrive, and R2 are active only for explicitly activated Setry accounts. AI/receipt,
 anonymous manual save/share, health, and guest routes remain independent. Full Friends graph,
 contacts, expense ownership, history, email links, and subscriptions remain deferred. Do not
 add paid replacement resources as part of authentication setup.
