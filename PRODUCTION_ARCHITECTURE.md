@@ -4,6 +4,10 @@
 **Last updated:** 2026-07-22  
 **Scope:** Authentication and profile, friends, expense history and activity, subscriptions, and the platform capabilities required to operate them reliably
 
+**Implementation note (2026-08-02):** Phase P1 is implemented as optional, Google-only
+Friends-ready account activation. AI/receipt authentication remains usable before activation;
+manual save/share remains anonymous. Friends graph and UI remain Phase P3.
+
 ## 1. Purpose
 
 This document defines the target production architecture and the contracts that new server-backed features must follow. It extends the pitch-ready MVP described by `MVP_SCOPE.md`, `ARCHITECTURE.md`, and `API_CONTRACT.md`; it does not silently change the behavior of the existing v1 app or public guest links.
@@ -641,4 +645,3 @@ Record each resolved choice in an ADR or product requirements artifact. Do not e
 - [RevenueCat common backend architecture](https://www.revenuecat.com/docs/guides/common-architecture)
 - [RevenueCat webhooks](https://www.revenuecat.com/docs/integrations/webhooks)
 - [Google Play Billing security](https://developer.android.com/google/play/billing/security)
-

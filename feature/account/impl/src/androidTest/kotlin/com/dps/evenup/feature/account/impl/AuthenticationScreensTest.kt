@@ -16,6 +16,16 @@ import com.dps.evenup.core.auth.api.AuthProviderType
 import com.dps.evenup.core.auth.api.AuthSessionState
 import com.dps.evenup.core.designsystem.api.EvenUpTheme
 import com.dps.evenup.feature.account.api.AuthenticationReason
+import com.dps.evenup.data.account.api.LegalAcceptanceRepository
+import com.dps.evenup.domain.account.api.Account
+import com.dps.evenup.domain.account.api.AccountId
+import com.dps.evenup.domain.account.api.AccountState
+import com.dps.evenup.domain.account.api.AccountSessionState
+import com.dps.evenup.domain.account.api.AvatarState
+import com.dps.evenup.domain.account.api.Profile
+import com.dps.evenup.domain.account.api.ProfileAvatar
+import com.dps.evenup.domain.account.api.ProfileVersion
+import com.dps.evenup.domain.account.api.Username
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -225,4 +235,88 @@ class AuthenticationScreensTest {
         compose.onAllNodesWithText("Sign out")[1].performClick()
         assertTrue(signedOut)
     }
+
+    @Test
+    fun googleOnlyAccountOffersExplicitProfileSetup() {
+        compose.setContent {
+            EvenUpTheme {
+                AccountScreen(
+                    state = AuthenticationUiState(
+                        session = authenticatedSession(),
+                        accountSession = AccountSessionState.ActivationRequired,
+                    ),
+                    onSignIn = {}, onSignOut = {}, onBack = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Set up EvenUp profile").assertIsDisplayed()
+        compose.onNodeWithText("Available without sign-in").assertIsDisplayed()
+    }
+
+    @Test
+    fun readyAccountShowsServerProfileUsername() {
+        compose.setContent {
+            EvenUpTheme {
+                AccountScreen(
+                    state = AuthenticationUiState(
+                        session = authenticatedSession(),
+                        accountSession = AccountSessionState.Ready(readyAccount()),
+                    ),
+                    onSignIn = {}, onSignOut = {}, onBack = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Dana Server").assertIsDisplayed()
+        compose.onNodeWithText("@dana_user").assertIsDisplayed()
+        compose.onNodeWithText("Edit profile").assertIsDisplayed()
+    }
+
+    @Test
+    fun setupRequiresLegalAcceptanceBeforeCreation() {
+        compose.setContent {
+            EvenUpTheme {
+                AccountSetupScreen(
+                    state = AuthenticationUiState(
+                        session = authenticatedSession(),
+                        accountSession = AccountSessionState.ActivationRequired,
+                        displayName = "Dana",
+                        username = "dana_user",
+                    ),
+                    legal = testLegal,
+                    onDisplayNameChange = {}, onUsernameChange = {}, onCheckUsername = {},
+                    onImportPhotoChange = {}, onAcceptedTermsChange = {}, onContinue = {}, onBack = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Create your Friends identity").assertIsDisplayed()
+        compose.onNodeWithText("Create profile").assertIsNotEnabled()
+        compose.onNodeWithText("Accept Terms and Privacy").assertIsDisplayed()
+    }
+}
+
+private fun authenticatedSession() = AuthSessionState.Authenticated(
+    AuthIdentity(AuthProviderType.Google, "Dana Google", "dana@example.test", null, true),
+)
+
+private fun readyAccount() = Account(
+    id = AccountId("account-a"),
+    state = AccountState.Active,
+    profile = Profile(
+        ownerAccountId = AccountId("account-a"),
+        username = requireNotNull(Username.parse("dana_user")),
+        displayName = "Dana Server",
+        version = ProfileVersion(1),
+        avatar = ProfileAvatar(AvatarState.None, false, 0),
+        updatedAt = "2026-08-02T00:00:00Z",
+    ),
+)
+
+private val testLegal = object : LegalAcceptanceRepository {
+    override val termsUrl = "https://example.test/terms"
+    override val privacyUrl = "https://example.test/privacy"
+    override val termsVersion = "terms-v1"
+    override val privacyVersion = "privacy-v1"
 }

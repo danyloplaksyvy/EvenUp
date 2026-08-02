@@ -8,22 +8,27 @@
 
 **Device:** Samsung SM-A175F, Android 16 / API 36
 
-**Scoped verdict:** **Reliable**
+**Scoped verdict:** **Reliable for Google cost authorization; Friends-ready account extension
+awaits deployed-environment verification**
 
 ## Scope
 
-This report supersedes the account/profile audit from 25 July 2026. The active MVP no longer
-bootstraps an internal account. Google authentication protects only the operations that incur
-OpenAI cost:
+This report records the verified Google authentication pass from 29 July 2026 and the later
+Friends-ready account extension. Google authentication protects the operations that incur
+OpenAI cost independently of account activation:
 
 - AI expense interpretation and clarification.
 - Receipt image parsing.
 
 Manual entry, expense save/share, guest reads, and passcode access remain anonymous and
-D1-backed. Android now has an identity-only Account screen that presents the live Google
-Firebase display name, optional email, and photo without creating an EvenUp profile. Profiles,
-usernames, editable avatars, email links, account deletion, Hyperdrive, and PostgreSQL
-ownership are deferred to `PRODUCTION_ARCHITECTURE.md`.
+D1-backed. A Google user can now explicitly activate the minimum durable profile Friends will
+need: internal UUID, display name, username, legal acceptance, and an optional consented private
+Google-photo copy. Email links, contacts, Friends graph, expense ownership, and subscriptions
+remain deferred.
+
+The account extension has automated local coverage but is not marked as passing on the Samsung
+or deployed Worker until migration, secrets, and live account smoke tests are completed. The
+historical results below remain evidence for the unchanged Google/AI/receipt boundary only.
 
 ## Root cause
 
@@ -53,8 +58,12 @@ report.
 | Check | Result |
 | --- | --- |
 | Neon `account_expenses` row count before detaching Hyperdrive | `0` |
-| Hyperdrive/R2 removed from active Worker bindings | Pass |
-| Neon, Hyperdrive, and private R2 resources left provisioned | Pass |
+| Hyperdrive/R2 isolated to account routes | Implemented locally; live smoke pending |
+| Existing Neon, Hyperdrive, and private R2 reused | Configuration restored; live verification pending |
+| Hyperdrive target/runtime role | Verified: `evenup_dev` / `evenup_dev_worker` |
+| Private R2 | Verified in EEUR; zero objects; no account upload performed |
+| PostgreSQL migrator URL available | Blocked: not present in the local environment |
+| Firebase administrative Worker secrets | Blocked: only `OPENAI_API_KEY` is currently configured |
 | Worker App Check observation smoke test | Pass |
 | Registered Samsung App Check assertion | Pass |
 | Worker App Check enforcement enabled after successful device smoke test | Pass |
@@ -130,6 +139,32 @@ authentication UI defect.
 | `backend/npm test` | 49 legacy and 19 v2 tests pass |
 | `backend/npm run typecheck` | Pass, including Worker dry-run |
 
+The table above is the 29 July Google-auth baseline. The Friends-ready change must append fresh
+results for the account/domain/data tests, migration test against empty and `0001` schemas,
+Compose instrumentation, release build, Worker deployment smoke, and sanitized device logs.
+
+### Friends-ready local and disabled-first rollout — 2 August 2026
+
+| Gate | Result |
+| --- | --- |
+| `./gradlew assembleDevDebug` | Pass |
+| Core auth/network/database and account domain/data tests | Pass |
+| Account feature instrumentation on SM-A175F | 7/7 pass |
+| `./gradlew connectedDevDebugAndroidTest` on SM-A175F | 7/7 pass |
+| `./gradlew assembleProdRelease` | Pass |
+| `backend/npm test` | 49 legacy + 28 v2 pass; PostgreSQL integration test skipped safely |
+| `backend/npm run typecheck` and Worker dry-run | Pass |
+| Scoped running-process Logcat identity/token patterns | 0 |
+| Scoped running-process crashes/ANRs | 0 |
+| Disabled-first Worker deployment | Pass; version `c8c1b02e-e6a2-4421-a28f-acc2b71ef29a` |
+| Deployed `/health` | `200` |
+| Deployed unauthenticated `/v2/account` after propagation | `403 APP_CHECK_REQUIRED`, not `404` |
+| Deployed anonymous legacy AI | `401 AUTHENTICATED_V2_REQUIRED` |
+| Deployed invalid anonymous manual save | `400`, proving no authentication gate |
+
+The deployed account feature remains disabled. No PostgreSQL account query, profile activation,
+avatar write, deletion, or Firebase administrative operation was attempted.
+
 ## Strengths retained
 
 - Firebase and Credential Manager types remain isolated behind provider-neutral core contracts.
@@ -166,11 +201,24 @@ authentication UI defect.
   action unit tests. A future dedicated TalkBack exploratory pass should still validate
   spoken focus order with a human listener before store release.
 
+## Friends-ready verification still required
+
+- Apply `0001` then forward-only `0002` to the existing Neon database and repeat `0002`.
+- Verify the `evenup_dev_worker` grants, Hyperdrive connection, and private EU R2 bucket.
+- Install the Firebase administrative secrets used by revocation/deletion checks.
+- Deploy with account setup disabled first, then enable development after smoke tests.
+- Verify activation, stable UUID, private avatar copy/removal, username reservation, conflict
+  handling, second-account cache isolation, deletion request, and cancellation on the Samsung.
+- Confirm AI/receipt still succeed with account infrastructure unavailable and manual D1
+  save/share still works signed out.
+
+Do not change these items to Pass without new evidence from the named environment.
+
 ## Final assessment
 
-The polished practical MVP authentication boundary is reliable for its stated scope: contextual
+The polished practical MVP authentication boundary remains reliable for its verified scope: contextual
 Google sign-in, identity-only Account presentation, Firebase JWT verification, App Check
 enforcement, authenticated AI/receipt requests, one-time continuation, confirmed sign-out, and
-draft preservation. It must not be represented as a full account system. Any feature requiring
-server-owned profiles, history, deletion, or cross-device ownership must first reintroduce the
-deferred internal-account architecture.
+draft preservation. The local implementation now includes the minimum durable account foundation
+needed by Friends, but that extension remains conditionally releasable until the live checks above
+pass. It is not a Friends graph and must not be represented as one.

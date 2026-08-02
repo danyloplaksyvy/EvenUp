@@ -26,7 +26,14 @@ class RoomAccountCacheTest {
 }
 
 private fun profile(owner: String) = CachedProfileRecord(
-    owner, "${owner}_user", "User", null, "USD", "en-US", 1, "",
+    ownerAccountId = owner,
+    username = "${owner}_user",
+    displayName = "User",
+    avatarState = "NONE",
+    avatarAvailable = false,
+    avatarRevision = 0,
+    version = 1,
+    updatedAt = "",
 )
 
 private class FakeAccountCacheDao : AccountCacheDao {

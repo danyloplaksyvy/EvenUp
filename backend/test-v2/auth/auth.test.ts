@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   AuthenticationError,
+  requireRecentAuthentication,
   verifyAppCheck,
   verifyFirebaseIdentity,
 } from "../../src/v2/auth";
@@ -25,6 +26,9 @@ test("valid Firebase JWT without email claims succeeds", async () => {
       aud: "evenup-dev",
       iss: "https://securetoken.google.com/evenup-dev",
       firebase: { sign_in_provider: "google.com" },
+      auth_time: now() - 10,
+      name: "Google User",
+      picture: "https://lh3.googleusercontent.com/photo",
     },
     protectedHeader: { alg: "RS256", kid: "test-key" },
   });
@@ -37,9 +41,32 @@ test("valid Firebase JWT without email claims succeeds", async () => {
   );
   assert.equal(identity.principal, "firebase-user");
   assert.equal(identity.provider, "GOOGLE");
+  assert.equal(identity.authenticatedAt, now() - 10);
+  assert.equal(identity.displayName, "Google User");
+  assert.equal(identity.photoUrl, "https://lh3.googleusercontent.com/photo");
   assert.equal(identity.claimChecks.emailPresent, false);
   assert.equal(identity.claimChecks.emailVerified, false);
   assert.equal(identity.claimChecks.subjectPresent, true);
+});
+
+test("recent authentication accepts a fresh auth_time and rejects a stale one", () => {
+  const identity = {
+    principal: "firebase-user",
+    issuedAt: now(),
+    authenticatedAt: now() - 30,
+    provider: "GOOGLE" as const,
+    claimChecks: {
+      algorithmAllowed: true, keyResolved: true, issuerValid: true, audienceValid: true,
+      subjectPresent: true, issuedAtValid: true, expiryValid: true,
+      emailPresent: false, emailVerified: false,
+    },
+  };
+  requireRecentAuthentication(identity);
+  assert.throws(
+    () => requireRecentAuthentication({ ...identity, authenticatedAt: now() - 301 }),
+    (error: unknown) => error instanceof AuthenticationError &&
+      error.code === "RECENT_AUTHENTICATION_REQUIRED",
+  );
 });
 
 test("authentication rejects a valid non-Google Firebase session", async () => {

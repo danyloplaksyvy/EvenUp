@@ -1,6 +1,7 @@
 {
   "hosting": {
     "public": "firebase-hosting",
+    "cleanUrls": true,
     "appAssociation": "AUTO",
     "ignore": [
       "firebase.json",

@@ -13,6 +13,7 @@ const dependencies: V2RouterDependencies = {
   verifyFirebaseIdentity: async () => ({
     principal: "firebase-user",
     issuedAt: Math.floor(Date.now() / 1000),
+    authenticatedAt: Math.floor(Date.now() / 1000),
     provider: "GOOGLE",
     claimChecks: {
       algorithmAllowed: true,
@@ -53,17 +54,28 @@ for (const [v2Path, legacyPath] of [
   });
 }
 
-test("retired account routes return 404 before authentication or database access", async () => {
+test("account routes delegate only after authentication while preserving request id", async () => {
   const response = await handleV2Request(
-    new Request("https://example.test/v2/account/bootstrap", { method: "POST" }),
+    new Request("https://example.test/v2/account", {
+      method: "GET",
+      headers: { "X-Request-Id": "account-request" },
+    }),
     {},
     async () => Response.json({ unexpected: true }),
-    dependencies,
+    {
+      ...dependencies,
+      handleAccountRequest: async (_request, _env, identity, requestId) => Response.json({
+        state: "ACTIVATION_REQUIRED",
+        principalResolved: Boolean(identity.principal),
+        requestId,
+      }),
+    },
   );
-  assert.equal(response?.status, 404);
-  const body = await response?.json() as { error: { code: string }; requestId: string };
-  assert.equal(body.error.code, "NOT_FOUND");
-  assert.ok(body.requestId.startsWith("worker-"));
+  assert.equal(response?.status, 200);
+  assert.equal(response?.headers.get("X-Request-Id"), "account-request");
+  const body = await response?.json() as { state: string; principalResolved: boolean };
+  assert.equal(body.state, "ACTIVATION_REQUIRED");
+  assert.equal(body.principalResolved, true);
 });
 
 test("protected route returns a stable auth code and request id", async () => {

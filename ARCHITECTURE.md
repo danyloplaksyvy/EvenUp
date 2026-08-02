@@ -31,6 +31,8 @@ Core modules provide reusable infrastructure.
 :core:speech:impl
 :core:auth:api
 :core:auth:impl
+:core:database:api
+:core:database:impl
 
 :domain:receipt:api
 :domain:receipt:impl
@@ -241,14 +243,21 @@ The app starts at New Expense. Manual entry, `POST /v1/expenses`, sharing, and g
 not require an account. The expense repository uses the ordinary Worker client; only AI and
 receipt repositories receive the authenticated v2 adapter.
 
-`:feature:account` owns the contextual Google sign-in and identity-only Account UI. It may
-render display name, email, and an HTTPS Google photo URL from the current in-memory Firebase
-session. Those presentation fields are not an EvenUp profile: they must not enter DataStore,
-SavedState, analytics, diagnostics, pending actions, Worker request DTOs, or D1. Coil is
-restricted to this transient photo request with memory and disk caching disabled.
+`:feature:account` owns contextual Google sign-in plus optional Friends-ready profile setup.
+AI and receipt routes continue to authorize the verified Firebase subject without requiring
+profile activation. Friends and future social routes use `RequireRegisteredAccountUseCase`,
+which resolves Firebase `sub` to a PostgreSQL-owned internal EvenUp UUID.
 
-Profiles, usernames, email links, Room account cache, R2 avatars, provider linking, deletion
-recovery, and PostgreSQL account ownership are deferred to `PRODUCTION_ARCHITECTURE.md`.
+Before activation, display name, email, and HTTPS photo URL remain ephemeral Firebase session
+presentation. Activation sends only a user-confirmed display name, normalized username,
+legal versions, and photo-consent boolean. Email is never stored or sent. When consented, the
+Worker obtains the verified Google photo claim itself and copies it once into private R2.
+
+Room caches only server profile metadata, with mandatory internal-account ownership. It is
+excluded from backup, locked on sign-out/unresolved identity, and clears the previous owner's
+server cache before another account is exposed. Draft and saved-participant persistence remain
+separate. Email links, editable uploads, provider linking, Friends graph, history, and expense
+ownership remain deferred to `PRODUCTION_ARCHITECTURE.md`.
 
 Guest passcode rules:
 

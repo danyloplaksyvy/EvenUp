@@ -1,6 +1,6 @@
 # ADR 0002: Present Google identity ephemerally
 
-- Status: Accepted
+- Status: Superseded in part by ADR 0003
 - Date: 2026-07-29
 - Owners: Android
 - Supersedes: The utility-style authentication-status UI only
@@ -55,3 +55,6 @@ Trade-offs:
 Replace this presentation model only when a shipped feature requires a durable internal
 EvenUp account. That work must follow `PRODUCTION_ARCHITECTURE.md` and include deletion,
 provider recovery, ownership migration, and a privacy review.
+
+ADR 0003 satisfies this criterion for users who explicitly activate a Friends-ready profile.
+The ephemeral presentation rules still apply before activation and to live Google email.

@@ -1,15 +1,19 @@
 # MVP Google authentication development setup
 
-This runbook configures the practical EvenUp MVP authentication boundary.
+This runbook configures the practical EvenUp authentication boundary and the optional
+Friends-ready account foundation.
 
 Google sign-in is required only for cost-bearing AI interpretation and receipt parsing.
 Manual entry, expense save/share, and guest access remain anonymous and D1-backed. The
-development Worker does not require Neon, Hyperdrive, R2, a profile, a username, or an email
-link.
+development Worker keeps those routes independent of Neon, Hyperdrive, R2, a profile, a
+username, or an email link. The optional Account setup flow uses the existing Neon Hyperdrive
+and private R2 bucket; failures in those resources must not affect the expense routes.
 
-The Android Account screen may show the display name, email, and HTTPS photo from the active
-Google-backed Firebase session. These fields are presentation-only: the app does not persist
-them and does not send them to the Worker or D1.
+Before activation, the Android Account screen may show the display name, email, and HTTPS photo
+from the active Google-backed Firebase session. Email and the external photo URL remain
+presentation-only. Activation sends only the user-confirmed display name and username, legal
+versions, and a photo-import consent boolean. The Worker derives the Firebase principal and
+optional Google photo source from verified claims.
 
 Do not commit `google-services.json`, Firebase tokens, App Check debug tokens, service-account
 credentials, Cloudflare API tokens, OpenAI keys, signing keys, or database URLs.
@@ -30,11 +34,27 @@ Worker: https://evenup-worker.danyaplaksyvy.workers.dev
 Google support email: danyloplaksyvyi@gmail.com
 ```
 
-Only these authenticated routes are active:
+These cost-bearing routes require Google authentication but not an EvenUp account:
 
 ```http
 POST /v2/ai/jobs
 POST /v2/receipts/parse
+```
+
+These optional account routes additionally require `ACCOUNT_FOUNDATION_ENABLED`, Hyperdrive,
+and, for avatar operations, private R2:
+
+```http
+GET    /v2/account
+POST   /v2/account/bootstrap
+GET    /v2/profile
+PATCH  /v2/profile
+GET    /v2/usernames/:username/availability
+GET    /v2/profile/avatar
+POST   /v2/profile/avatar/google-import
+DELETE /v2/profile/avatar
+DELETE /v2/account
+POST   /v2/account/deletion/cancel
 ```
 
 The following routes stay anonymous:
@@ -215,8 +235,109 @@ APP_CHECK_AUDIENCE = "projects/683778007360"
 APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/683778007360"
 ```
 
-The Worker needs the existing `EXPENSES_DB` D1 binding. It does not need a Hyperdrive or R2
-binding for this MVP.
+The Worker always needs the existing `EXPENSES_DB` D1 binding. Account routes use the existing
+`HYPERDRIVE` and `PROFILE_AVATARS` bindings. The router dispatches AI and receipt requests before
+account resolution, so a missing account binding cannot break those routes.
+
+### 5.1 Prepare the existing PostgreSQL account database
+
+Do not create a replacement database or paid service. Obtain the direct, unpooled TLS Neon URL
+for the existing `evenup-dev` project from the Neon console. Keep it only in the shell or a
+password manager; never add it to Gradle, `wrangler.toml`, or Git.
+
+Apply migrations in order with the migrator owner:
+
+```shell
+psql "$EVENUP_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+  -f backend/postgres-migrations/0001_accounts.sql
+psql "$EVENUP_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+  -f backend/postgres-migrations/0002_friends_ready_accounts.sql
+```
+
+Apply `0002` a second time to verify idempotence:
+
+```shell
+psql "$EVENUP_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+  -f backend/postgres-migrations/0002_friends_ready_accounts.sql
+```
+
+Confirm the runtime role exists and has table DML but no schema-owner privileges:
+
+```shell
+psql "$EVENUP_DEV_MIGRATOR_URL" -c '\du evenup_dev_worker'
+psql "$EVENUP_DEV_MIGRATOR_URL" -c '\dp public.*'
+```
+
+For automated empty/prior-schema checks, point only at a disposable PostgreSQL database:
+
+```shell
+cd backend
+TEST_DATABASE_URL="$DISPOSABLE_POSTGRES_URL" MIGRATION_TEST_ACK=1 npm test
+```
+
+`MIGRATION_TEST_ACK=1` is a deliberate safety switch because the test creates and drops its own
+temporary schemas.
+
+### 5.2 Verify existing Cloudflare account bindings
+
+The development configuration reuses:
+
+```text
+Hyperdrive: evenup-dev-accounts
+Hyperdrive ID: 8e28e23270f74af4af2206df209218db
+Private R2 bucket: evenup-dev-profile-avatars (EU jurisdiction)
+```
+
+In Cloudflare, confirm Hyperdrive uses Neon’s direct unpooled TLS connection and the
+`evenup_dev_worker` role. Confirm the bucket has no public `r2.dev` domain. The checked-in
+binding names must remain exactly `HYPERDRIVE` and `PROFILE_AVATARS`.
+
+### 5.3 Configure Firebase administrative access for sensitive operations
+
+Account deletion and cancellation perform a live Firebase disabled/revocation check. Scheduled
+deletion revokes refresh tokens and eventually deletes the Firebase user. Create a dedicated
+Google service account with only the Firebase Authentication administrative permission needed
+for Identity Toolkit account lookup/update/delete, then store its values as encrypted Worker
+secrets:
+
+```shell
+cd backend
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_EMAIL
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY
+```
+
+Paste the full PEM private key when prompted. Never write the key to a repository file. If
+either secret is missing, ordinary account reads/edits still work, but deletion and cancellation
+return `503 REVOCATION_CHECK_UNAVAILABLE` instead of weakening the sensitive-operation check.
+
+### 5.4 Configure legal versions and feature rollout
+
+The Android flavor and Worker must use identical Terms and Privacy version identifiers. The
+development URLs must resolve to reviewed documents before enabling setup for testers.
+Staging/production stay disabled until they have isolated database/bucket resources and approved
+legal documents.
+
+Deploy additively in this order:
+
+1. Apply both PostgreSQL migrations and verify runtime grants.
+2. Verify Hyperdrive and private R2.
+3. Add the two Firebase service-account secrets.
+4. Deploy account routes with `ACCOUNT_FOUNDATION_ENABLED = "false"` and smoke-test AI/receipt.
+5. Set the flag to `"true"`, deploy again, and test `/v2/account` from a registered dev client.
+6. Install the matching `devDebug` Android build and complete Account setup.
+
+Never enable staging or production merely by copying development bindings.
+
+The checked-in safe default is disabled in both the Android dev flavor and Worker. After all
+steps above pass, enable the local Android setup surface with:
+
+```properties
+# ~/.gradle/gradle.properties
+EVENUP_DEV_ACCOUNT_FOUNDATION_ENABLED=true
+```
+
+Then change the development Worker variable to `ACCOUNT_FOUNDATION_ENABLED = "true"` in the
+same reviewed rollout commit. Do not commit the user-level Gradle properties file.
 
 Validate before deploying:
 
@@ -249,6 +370,9 @@ Expected:
 - In observation mode, a request with App Check but no Firebase bearer returns
   `401 AUTH_REQUIRED`.
 - The error JSON includes a `requestId`.
+- Unauthenticated `/v2/account` is rejected at the Firebase/App Check boundary without querying
+  PostgreSQL.
+- A Google-authenticated user with no profile receives `ACTIVATION_REQUIRED` from `/v2/account`.
 
 ## 6. Validate authentication on the Samsung
 
@@ -385,9 +509,29 @@ cause this response because App Check and Firebase verification happen before an
 The deployed Worker is older than the Android client. Deploy the Worker and confirm the v2
 unauthenticated smoke test returns `401`, not `404`.
 
-## 10. Deferred production resources
+## 10. Friends-ready account smoke test
 
-The existing Neon project, Hyperdrive configuration, private avatar R2 bucket, PostgreSQL
-migration, and production architecture remain available for a later account/profile release.
-They are not bound to or queried by the MVP Worker. Do not delete those cloud resources as
-part of this setup, and do not add new paid resources for MVP authentication.
+Use a development identity and synthetic profile values only:
+
+1. Verify AI and receipt both return `200` before account activation.
+2. Open Account and select **Set up EvenUp profile**.
+3. Confirm username validation rejects uppercase input, consecutive underscores, invalid ends,
+   and values outside 3–24 characters.
+4. Accept the configured Terms and Privacy versions and activate once.
+5. Sign out/in and verify `/v2/account` returns the same internal UUID.
+6. If photo consent was selected, wait for the scheduled Worker, then verify the Account screen
+   loads the private `/v2/profile/avatar` response with `Cache-Control: private, no-store`.
+7. Remove the photo and confirm initials are shown.
+8. Change the username, then verify the previous username is unavailable for 30 days.
+9. Repeat with a second Google identity and confirm a distinct UUID and no cached-profile bleed.
+10. Test deletion/cancellation only with a designated disposable development identity.
+
+The 14-day final erasure path should use an injected clock or disposable environment; do not
+wait for or accelerate deletion of a real tester account.
+
+## 11. Current production boundary
+
+Neon, Hyperdrive, and R2 are active only for explicitly activated EvenUp accounts. AI/receipt,
+anonymous manual save/share, health, and guest routes remain independent. Full Friends graph,
+contacts, expense ownership, history, email links, and subscriptions remain deferred. Do not
+add paid replacement resources as part of authentication setup.

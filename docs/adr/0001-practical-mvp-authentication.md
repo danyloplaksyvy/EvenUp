@@ -36,6 +36,9 @@ For the MVP:
 The PostgreSQL migration and `PRODUCTION_ARCHITECTURE.md` remain the accepted future design.
 Existing Neon, Hyperdrive, and private R2 resources remain provisioned but detached.
 
+ADR 0003 reattaches those resources only for explicit Friends-ready account activation. The
+Firebase-only AI/receipt boundary defined here remains unchanged.
+
 ## Consequences
 
 Benefits:
