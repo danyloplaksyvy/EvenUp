@@ -135,6 +135,10 @@ fun NewExpenseRoute(
         reason: AuthenticationReason,
         action: () -> Unit,
     ) {
+        if (!AI_SIGN_IN_REQUIRED) {
+            action()
+            return
+        }
         coroutineScope.launch {
             val pending = PendingAuthAction(
                 id = UUID.randomUUID().toString(),
@@ -188,6 +192,7 @@ fun NewExpenseRoute(
     }
 
     LaunchedEffect(viewModel, pendingActions) {
+        if (!AI_SIGN_IN_REQUIRED) return@LaunchedEffect
         val pending = pendingActions.get() ?: return@LaunchedEffect
         if (pending.state == PendingActionState.RetryRequired) {
             pendingRecovery = PendingActionRecovery(
@@ -280,6 +285,12 @@ fun NewExpenseRoute(
         },
     )
 }
+
+/**
+ * TEMPORARY: AI description, clarification and receipt scan work without Google sign-in.
+ * Set to true (and restore the protected Worker client in AccountModule) to bring the gate back.
+ */
+private const val AI_SIGN_IN_REQUIRED = false
 
 private enum class MicTarget { Description, Answer }
 

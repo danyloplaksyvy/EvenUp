@@ -11,7 +11,7 @@ head_sampling_rate = 1
 [vars]
 PUBLIC_BASE_URL = "https://setry-worker.danyaplaksyvy.workers.dev"
 RECEIPT_PARSE_AUDIT = "false"
-ALLOW_ANONYMOUS_AI_RECEIPT = "false"
+ALLOW_ANONYMOUS_AI_RECEIPT = "true"
 APP_CHECK_ENFORCED = "true"
 FIREBASE_PROJECT_ID = "setry-dev"
 APP_CHECK_AUDIENCE = "projects/1048394137217"

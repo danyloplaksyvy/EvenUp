@@ -23,7 +23,6 @@ import com.dps.setry.core.datastore.api.StringDataStore
 import com.dps.setry.core.datastore.impl.PreferencesStringDataStore
 import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
 import com.dps.setry.core.network.api.WorkerApiClient
-import com.dps.setry.core.network.impl.AuthenticatedV2WorkerApiClient
 import com.dps.setry.core.network.impl.DefaultAuthenticatedWorkerApiClient
 import com.dps.setry.data.account.api.PendingAuthActionRepository
 import com.dps.setry.data.account.api.AccountRepository
@@ -190,12 +189,15 @@ object AccountModule {
     )
     @Provides fun provideProfileRepository(repository: WorkerAccountRepository): ProfileRepository = repository
 
+    // TEMPORARY: AI and receipt calls go to the anonymous /v1 endpoints without sign-in.
+    // To restore, return AuthenticatedV2WorkerApiClient(authenticatedClient) again
+    // (and set AI_SIGN_IN_REQUIRED = true in NewExpenseRoute).
     @Provides
     @Singleton
     @ProtectedWorkerClient
     fun provideProtectedWorkerClient(
-        authenticatedClient: AuthenticatedWorkerApiClient,
-    ): WorkerApiClient = AuthenticatedV2WorkerApiClient(authenticatedClient)
+        workerApiClient: WorkerApiClient,
+    ): WorkerApiClient = workerApiClient
 
     @Provides
     fun provideIdentitySession(manager: AuthSessionManager): IdentitySession = object : IdentitySession {
