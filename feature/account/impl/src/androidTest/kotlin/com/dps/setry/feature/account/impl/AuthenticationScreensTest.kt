@@ -110,7 +110,7 @@ class AuthenticationScreensTest {
     }
 
     @Test
-    fun signedInAccountShowsEphemeralIdentityAndFeatureAvailability() {
+    fun signedInProfileShowsCompactGoogleIdentity() {
         compose.setContent {
             SetryTheme {
                 AccountScreen(
@@ -132,12 +132,10 @@ class AuthenticationScreensTest {
             }
         }
 
-        compose.onNodeWithText("Account").assertIsDisplayed()
+        compose.onNodeWithText("Profile").assertIsDisplayed()
         compose.onNodeWithText("Taylor Example").assertIsDisplayed()
         compose.onNodeWithText("taylor@example.test").assertIsDisplayed()
         compose.onAllNodesWithText("Signed in with Google").assertCountEquals(2)
-        compose.onAllNodesWithText("Enabled").assertCountEquals(2)
-        compose.onNodeWithText("Available without sign-in").assertIsDisplayed()
         compose.onNodeWithText("Sign out").assertIsDisplayed()
     }
 
@@ -179,7 +177,7 @@ class AuthenticationScreensTest {
     }
 
     @Test
-    fun signedOutAccountKeepsManualFeaturesAvailableAndSignsInInPlace() {
+    fun signedOutProfileExplainsLocalExpenseAccessAndSignsInInPlace() {
         var signInCount = 0
         compose.setContent {
             SetryTheme {
@@ -193,8 +191,9 @@ class AuthenticationScreensTest {
         }
 
         compose.onAllNodesWithText("Not signed in").assertCountEquals(2)
-        compose.onAllNodesWithText("Google sign-in required").assertCountEquals(2)
-        compose.onNodeWithText("Available without sign-in").assertIsDisplayed()
+        compose.onNodeWithText(
+            "Create and share expenses locally. Sign in only when you use AI organization or receipt scanning.",
+        ).assertIsDisplayed()
         compose.onNodeWithText("Continue with Google").performClick()
 
         assertEquals(1, signInCount)
@@ -251,7 +250,7 @@ class AuthenticationScreensTest {
         }
 
         compose.onNodeWithText("Set up Setry profile").assertIsDisplayed()
-        compose.onNodeWithText("Available without sign-in").assertIsDisplayed()
+        compose.onNodeWithText("Sign out").assertIsDisplayed()
     }
 
     @Test

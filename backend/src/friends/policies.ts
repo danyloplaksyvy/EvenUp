@@ -45,7 +45,21 @@ export async function relationshipState(
   actorUserId: string,
   targetUserId: string,
 ): Promise<RelationshipState> {
-  if (actorUserId === targetUserId) return "SELF";
+  return (await relationshipDetails(sql, actorUserId, targetUserId)).state;
+}
+
+export interface RelationshipDetails {
+  state: RelationshipState;
+  pendingRequestId: string | null;
+}
+
+/** Returns a pending id only to an actor who is the requester or recipient. */
+export async function relationshipDetails(
+  sql: Sql | any,
+  actorUserId: string,
+  targetUserId: string,
+): Promise<RelationshipDetails> {
+  if (actorUserId === targetUserId) return { state: "SELF", pendingRequestId: null };
   const [row] = await sql`
     SELECT
       EXISTS (
@@ -53,21 +67,27 @@ export async function relationshipState(
         WHERE user_low_id = LEAST(${actorUserId}::uuid, ${targetUserId}::uuid)
           AND user_high_id = GREATEST(${actorUserId}::uuid, ${targetUserId}::uuid)
       ) AS friends,
-      EXISTS (
-        SELECT 1 FROM friend_requests
+      (
+        SELECT id::text FROM friend_requests
         WHERE requester_id = ${targetUserId}::uuid AND recipient_id = ${actorUserId}::uuid
           AND status = 'PENDING' AND expires_at > now()
-      ) AS incoming,
-      EXISTS (
-        SELECT 1 FROM friend_requests
+        ORDER BY created_at DESC LIMIT 1
+      ) AS incoming_request_id,
+      (
+        SELECT id::text FROM friend_requests
         WHERE requester_id = ${actorUserId}::uuid AND recipient_id = ${targetUserId}::uuid
           AND status = 'PENDING' AND expires_at > now()
-      ) AS outgoing
+        ORDER BY created_at DESC LIMIT 1
+      ) AS outgoing_request_id
   `;
-  if (row.friends) return "FRIEND";
-  if (row.incoming) return "INCOMING_REQUEST";
-  if (row.outgoing) return "OUTGOING_REQUEST";
-  return "NONE";
+  if (row.friends) return { state: "FRIEND", pendingRequestId: null };
+  if (row.incoming_request_id) {
+    return { state: "INCOMING_REQUEST", pendingRequestId: String(row.incoming_request_id) };
+  }
+  if (row.outgoing_request_id) {
+    return { state: "OUTGOING_REQUEST", pendingRequestId: String(row.outgoing_request_id) };
+  }
+  return { state: "NONE", pendingRequestId: null };
 }
 
 export async function enforceFriendCapacity(

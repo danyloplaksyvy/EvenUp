@@ -12,6 +12,7 @@ Before backend implementation, read:
 - `API_CONTRACT.md`
 - `MVP_SCOPE.md`
 - `PRD_FRIENDS.md` and `TASK_FRIENDS_IMPLEMENTATION.md` for social work
+- `PRD_ACTIVITY.md` and `TASK_ACTIVITY_IMPLEMENTATION.md` for Activity and avatar-sync work
 - `PRODUCTION_ARCHITECTURE.md` for PostgreSQL-backed v2 work
 - `docs/design/STITCH_REFERENCE.md` only when rendering the guest web page
 
@@ -28,6 +29,8 @@ The Worker must:
 - render a simple passcode-gated read-only guest page
 - own the authenticated account, Friends, invitation, block, and linked-participant policy boundary
 - store account/social/authenticated-expense data in PostgreSQL through Hyperdrive
+- project the bounded Activity feed asynchronously and authorize immutable expense-detail reads
+- validate and copy verified Google profile images to private R2 without persisting provider URLs
 
 ## Security rules
 

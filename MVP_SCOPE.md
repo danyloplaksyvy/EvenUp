@@ -20,7 +20,7 @@ Setry reduces money conflicts by making shared expenses transparent: describe or
 - Real OpenAI receipt scanning through Cloudflare Worker
 - Google sign-in before AI interpretation or receipt parsing
 - Account screen backed by the live Google Firebase session, with optional Friends-ready profile activation
-- Durable internal Setry UUID, exact-search username, display name, and consented Google-photo copy
+- Durable internal Setry UUID, exact-search username, display name, and disclosed Google-photo copy
 - Profile editing, Google reauthentication, and 14-day account-deletion recovery
 - Firebase ID token verification at the Worker cost boundary
 - Manual entry and save/share remain available without an account
@@ -58,24 +58,22 @@ Setry reduces money conflicts by making shared expenses transparent: describe or
 
 ## Out of scope
 
-The following remain outside the pitch-ready MVP baseline. Friends and linked participants are
-an accepted post-MVP production release governed by `PRD_FRIENDS.md`; the other items remain
-deferred unless separately approved.
+The following remain outside the pitch-ready MVP baseline. Friends, linked participants, and the
+bounded Activity feed/read-only detail are accepted post-MVP deliveries governed by
+`PRD_FRIENDS.md` and `PRD_ACTIVITY.md`. They are intentionally not part of this deferred list.
 
 - Groups
-- Friends/social graph
 - In-app payments
-- Expense history screen
+- A separate searchable or filterable expense history browser
 - Contacts import
 - Notifications
 - Payment reminders
 - Multi-expense settlement
 - Editing finalized expense after save
-- Friends list, requests, blocks, invitations, and social graph UI
 - Email-link sign-in
 - User-uploaded profile avatars
 - Provider linking or non-Google recovery
-- Server-backed account history or cross-device ownership
+- Server-backed history beyond the accepted Activity projection and immutable detail read
 - Bank integration
 
 ## Primary screens

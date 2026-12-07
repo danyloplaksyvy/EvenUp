@@ -10,11 +10,14 @@ data object FriendsDestination : NavKey
 data object FriendRequestsDestination : NavKey
 
 @Serializable
+data object FriendInviteShareDestination : NavKey
+
+@Serializable
 data class FriendProfileDestination(val userId: String) : NavKey
 
 /** The invite token is intentionally kept out of navigation state and logs. */
 @Serializable
-data object FriendInvitationDestination : NavKey
+data class FriendInvitationDestination(val launchId: Long) : NavKey
 
 @Serializable
 data object BlockedUsersDestination : NavKey

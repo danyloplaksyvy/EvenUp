@@ -97,7 +97,7 @@ class AuthenticationViewModel(
                             importGooglePhoto = identity.photoUrl != null,
                         )
                     }
-                    resolveAccountState()
+                    resolveAccountStateNow()
                 } else if (!authenticated) {
                     updateState { copy(accountSession = AccountSessionState.SignedOut) }
                     runCatching { resolveAccount.resolve() }
@@ -107,10 +107,16 @@ class AuthenticationViewModel(
         }
     }
 
-    fun authenticate(activity: Activity, onSuccess: suspend () -> Unit) {
+    fun authenticate(
+        activity: Activity,
+        onAccountResolved: suspend (AccountSessionState) -> Unit,
+    ) {
         launchBusy(AuthenticationOperation.SignIn) {
             when (val result = authenticationProvider.authenticateWithGoogle(activity)) {
-                is AuthResult.Success -> onSuccess()
+                is AuthResult.Success -> {
+                    updateState { copy(session = AuthSessionState.Authenticated(result.identity)) }
+                    resolveAccountStateNow(forceRefresh = true)?.let { onAccountResolved(it) }
+                }
                 AuthResult.Cancelled -> Unit
                 is AuthResult.Failure -> showFailure(result.reason)
             }
@@ -119,7 +125,22 @@ class AuthenticationViewModel(
 
     fun resolveAccountState(forceRefresh: Boolean = false) {
         launchBusy(AuthenticationOperation.ResolveAccount) {
-            applyAccountState(resolveAccount.resolve(forceRefresh))
+            resolveAccountStateNow(forceRefresh)
+        }
+    }
+
+    private suspend fun resolveAccountStateNow(forceRefresh: Boolean = false): AccountSessionState? {
+        return try {
+            resolveAccount.resolve(forceRefresh).also(::applyAccountState)
+        } catch (_: IllegalArgumentException) {
+            showUiError(AuthenticationErrorCategory.InvalidProfile, "INVALID_PROFILE")
+            null
+        } catch (error: AccountDataException) {
+            showAccountFailure(error)
+            null
+        } catch (_: Throwable) {
+            showUiError(AuthenticationErrorCategory.Unknown, "ACCOUNT_OPERATION_FAILED")
+            null
         }
     }
 

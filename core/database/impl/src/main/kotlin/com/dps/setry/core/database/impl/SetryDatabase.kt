@@ -13,6 +13,8 @@ internal data class ProfileEntity(
     val avatarState: String,
     val avatarAvailable: Boolean,
     val avatarRevision: Long,
+    val googleAvatarSyncEnabled: Boolean,
+    val avatarSource: String,
     val version: Long,
     val updatedAt: String,
 )
@@ -29,7 +31,7 @@ internal data class AccountCacheSessionEntity(
         ProfileEntity::class,
         AccountCacheSessionEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 internal abstract class SetryDatabase : RoomDatabase() {

@@ -22,9 +22,20 @@ import com.dps.setry.domain.expense.api.ItemAssignment
 import com.dps.setry.domain.expense.api.ItemParticipantShare
 import com.dps.setry.domain.expense.api.ParticipantExpenseSummary
 import com.dps.setry.domain.expense.api.SettlementRow
+import com.dps.setry.domain.expense.api.ExpenseId
+import com.dps.setry.domain.expense.api.SavedExpense
+import com.dps.setry.domain.expense.api.SavedExpenseLine
+import com.dps.setry.domain.expense.api.SavedExpenseDescription
+import com.dps.setry.domain.expense.api.SavedExpenseParticipant
+import com.dps.setry.domain.expense.api.SavedExpenseRole
+import com.dps.setry.domain.expense.api.SavedExpenseShare
+import com.dps.setry.domain.expense.api.SavedExpenseSnapshot
+import com.dps.setry.domain.expense.api.SavedParticipantSummary
+import com.dps.setry.domain.expense.api.SavedSettlement
 import com.dps.setry.domain.participant.api.Participant
 import com.dps.setry.domain.participant.api.ParticipantId
 import java.util.UUID
+import java.time.Instant
 import com.dps.setry.domain.receipt.api.FeeType
 import com.dps.setry.domain.receipt.api.ExpensePricingMode
 import com.dps.setry.domain.receipt.api.Receipt
@@ -48,6 +59,24 @@ class WorkerExpenseRepository(
         encodeDefaults = true
     },
 ) : ExpenseRepository {
+    override suspend fun getExpense(expenseId: String): SavedExpense {
+        val authenticatedClient = authenticatedWorkerApiClient
+        if (!v2Enabled || authenticatedClient == null) {
+            throw ExpenseDataException("Authenticated expense reads are disabled.", ExpenseDataFailureReason.Rejected)
+        }
+        return when (val response = authenticatedClient.get("/v2/expenses/$expenseId")) {
+            is WorkerApiResult.Failure -> throw ExpenseDataException(
+                "Expense read request failed.",
+                response.error.toExpenseFailureReason(),
+            )
+            is WorkerApiResult.Success -> runCatching {
+                json.decodeFromString<SavedExpenseResponseDto>(response.response.body).toDomain()
+            }.getOrElse { error ->
+                throw ExpenseDataException("Expense read response was invalid.", cause = error)
+            }
+        }
+    }
+
     override suspend fun saveFinalizedExpense(payload: FinalizedExpensePayload): SavedShareLink {
         return requireSaved(save(payload, ExpenseSaveTarget.AnonymousV1))
     }
@@ -252,7 +281,7 @@ private data class SaveExpenseRequestDto(
     val itemAssignments: List<ItemAssignmentDto>,
     val feeAllocations: List<FeeAllocationDto>,
     val summary: ExpenseSummaryDto,
-    val guestAccess: GuestAccessDto?,
+    val guestAccess: GuestAccessDto? = null,
     val baseAllocation: BaseAllocationDto? = null,
 )
 
@@ -381,6 +410,84 @@ private data class SaveExpenseResponseDto(
     val shareId: String,
     val shareUrl: String,
 )
+
+@Serializable
+private data class SavedExpenseResponseDto(
+    val expenseId: String,
+    val createdAt: String,
+    val role: String,
+    val snapshot: SaveExpenseRequestDto,
+)
+
+private fun SavedExpenseResponseDto.toDomain(): SavedExpense {
+    val assignmentShares = snapshot.itemAssignments.associateBy { it.receiptItemId }
+    val feeShares = snapshot.feeAllocations.associateBy { it.feeId }
+    return SavedExpense(
+        expenseId = ExpenseId(expenseId),
+        createdAtEpochMillis = Instant.parse(createdAt).toEpochMilli(),
+        role = SavedExpenseRole.valueOf(role),
+        snapshot = SavedExpenseSnapshot(
+            title = snapshot.title,
+            transactionDate = snapshot.receipt.transactionDate,
+            currency = snapshot.receipt.currency,
+            total = com.dps.setry.domain.receipt.api.MoneyMinor(snapshot.receipt.totalMinor),
+            payerParticipantId = snapshot.payerParticipantId,
+            participants = snapshot.participants.map {
+                SavedExpenseParticipant(it.id, it.displayNameSnapshot)
+            },
+            items = snapshot.receipt.items.map { item ->
+                SavedExpenseLine(
+                    id = item.id,
+                    label = item.name,
+                    amount = com.dps.setry.domain.receipt.api.MoneyMinor(item.totalPriceMinor),
+                    allocationMode = assignmentShares[item.id]?.mode,
+                    shares = assignmentShares[item.id]?.shares.orEmpty().map {
+                        SavedExpenseShare(it.participantId, com.dps.setry.domain.receipt.api.MoneyMinor(it.amountMinor))
+                    },
+                )
+            },
+            descriptiveItems = snapshot.receipt.descriptiveItems.orEmpty().map { item ->
+                SavedExpenseDescription(item.id, item.name, item.quantity)
+            },
+            baseShares = snapshot.baseAllocation?.shares.orEmpty().map { share ->
+                SavedExpenseShare(
+                    share.participantId,
+                    com.dps.setry.domain.receipt.api.MoneyMinor(share.amountMinor),
+                )
+            },
+            fees = snapshot.receipt.fees.map { fee ->
+                SavedExpenseLine(
+                    id = fee.id,
+                    label = fee.label,
+                    amount = com.dps.setry.domain.receipt.api.MoneyMinor(fee.amountMinor),
+                    allocationMode = feeShares[fee.id]?.mode,
+                    shares = feeShares[fee.id]?.shares.orEmpty().map {
+                        SavedExpenseShare(it.participantId, com.dps.setry.domain.receipt.api.MoneyMinor(it.amountMinor))
+                    },
+                )
+            },
+            participantSummaries = snapshot.summary.participantSummaries.map {
+                SavedParticipantSummary(
+                    participantId = it.participantId,
+                    baseShare = com.dps.setry.domain.receipt.api.MoneyMinor(it.baseShareMinor ?: 0L),
+                    itemTotal = com.dps.setry.domain.receipt.api.MoneyMinor(it.assignedItemTotalMinor),
+                    feeTotal = com.dps.setry.domain.receipt.api.MoneyMinor(it.allocatedFeeTotalMinor),
+                    discountCredit = com.dps.setry.domain.receipt.api.MoneyMinor(it.discountCreditTotalMinor),
+                    totalShare = com.dps.setry.domain.receipt.api.MoneyMinor(it.shareMinor),
+                    paid = com.dps.setry.domain.receipt.api.MoneyMinor(it.paidMinor),
+                    netBalance = com.dps.setry.domain.receipt.api.MoneyMinor(it.netBalanceMinor),
+                )
+            },
+            settlements = snapshot.summary.settlementRows.map {
+                SavedSettlement(
+                    it.fromParticipantId,
+                    it.toParticipantId,
+                    com.dps.setry.domain.receipt.api.MoneyMinor(it.amountMinor),
+                )
+            },
+        ),
+    )
+}
 
 @Serializable
 private data class ExpenseProblemDto(

@@ -30,6 +30,8 @@ import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -49,21 +51,26 @@ class WorkerSocialRepository(
     BlockedUsersRepository {
     private val avatarCache = mutableMapOf<UserId, ByteArray>()
     private val missingAvatars = mutableSetOf<UserId>()
+    private val friendsSync = Mutex()
+    private val requestsSync = Mutex()
+    private val blockedSync = Mutex()
 
     override fun observeFriends(ownerUserId: UserId): Flow<List<Friend>> = store.observeFriends(ownerUserId)
 
     override fun searchFriendsLocally(ownerUserId: UserId, query: String): Flow<List<Friend>> =
         if (query.isBlank()) store.observeFriends(ownerUserId) else store.searchFriends(ownerUserId, query.trim())
 
-    override suspend fun refreshFriends(ownerUserId: UserId): SocialResult<Unit> =
+    override suspend fun refreshFriends(ownerUserId: UserId): SocialResult<Unit> = friendsSync.withLock {
         fetchFriends(ownerUserId, cursor = null, replace = true).toUnit()
-
-    override suspend fun loadNextFriends(ownerUserId: UserId): SocialResult<SocialPage<Friend>> {
-        val cursor = runCatching { store.nextCursor(ownerUserId, SocialCollection.FRIENDS) }
-            .getOrElse { return SocialResult.Failure(SocialFailure.ActivationRequired) }
-            ?: return SocialResult.Success(SocialPage(emptyList(), null))
-        return fetchFriends(ownerUserId, cursor, replace = false)
     }
+
+    override suspend fun loadNextFriends(ownerUserId: UserId): SocialResult<SocialPage<Friend>> =
+        friendsSync.withLock {
+            val cursor = runCatching { store.nextCursor(ownerUserId, SocialCollection.FRIENDS) }
+                .getOrElse { return@withLock SocialResult.Failure(SocialFailure.ActivationRequired) }
+                ?: return@withLock SocialResult.Success(SocialPage(emptyList(), null))
+            fetchFriends(ownerUserId, cursor, replace = false)
+        }
 
     override suspend fun removeFriend(userId: UserId): SocialResult<Unit> = mutation(
         method = "DELETE",
@@ -79,25 +86,25 @@ class WorkerSocialRepository(
 
     override fun observeIncomingCount(ownerUserId: UserId): Flow<Int> = store.observeIncomingCount(ownerUserId)
 
-    override suspend fun refreshRequests(ownerUserId: UserId): SocialResult<Unit> {
+    override suspend fun refreshRequests(ownerUserId: UserId): SocialResult<Unit> = requestsSync.withLock {
         val incoming = fetchRequests(ownerUserId, FriendRequestDirection.INCOMING, null, replace = true)
-        if (incoming is SocialResult.Failure) return incoming
-        return fetchRequests(ownerUserId, FriendRequestDirection.OUTGOING, null, replace = true).toUnit()
+        if (incoming is SocialResult.Failure) return@withLock incoming
+        fetchRequests(ownerUserId, FriendRequestDirection.OUTGOING, null, replace = true).toUnit()
     }
 
     override suspend fun loadNextRequests(
         ownerUserId: UserId,
         direction: FriendRequestDirection,
-    ): SocialResult<SocialPage<FriendRequest>> {
+    ): SocialResult<SocialPage<FriendRequest>> = requestsSync.withLock {
         val collection = if (direction == FriendRequestDirection.INCOMING) {
             SocialCollection.INCOMING_REQUESTS
         } else {
             SocialCollection.OUTGOING_REQUESTS
         }
         val cursor = runCatching { store.nextCursor(ownerUserId, collection) }
-            .getOrElse { return SocialResult.Failure(SocialFailure.ActivationRequired) }
-            ?: return SocialResult.Success(SocialPage(emptyList(), null))
-        return fetchRequests(ownerUserId, direction, cursor, replace = false)
+            .getOrElse { return@withLock SocialResult.Failure(SocialFailure.ActivationRequired) }
+            ?: return@withLock SocialResult.Success(SocialPage(emptyList(), null))
+        fetchRequests(ownerUserId, direction, cursor, replace = false)
     }
 
     override suspend fun sendRequest(userId: UserId): SocialResult<Unit> = mutation(
@@ -153,20 +160,37 @@ class WorkerSocialRepository(
 
     override suspend fun createInvite(): SocialResult<FriendInvite> {
         if (!enabled) return disabled()
-        return decode(
-            client.sendJson(
+        return when (val result = client.sendJson(
                 method = "POST",
                 path = "/v2/friend-invites",
                 body = "{}",
                 headers = mutationHeaders(),
-            ),
-        ) { body ->
-            val dto = json.decodeFromString<CreateInviteResponseDto>(body)
-            FriendInvite(
-                token = InviteToken(requireNotNull(dto.token)),
-                inviteUrl = requireNotNull(dto.invitationUrl),
-                expiresAtEpochMillis = dto.expiresAt.epochMillis(),
+            )) {
+            is WorkerApiResult.Success -> runCatching {
+                json.decodeFromString<CreateInviteResponseDto>(result.response.body)
+            }.fold(
+                onSuccess = { dto ->
+                    if (dto.tokenAlreadyReturned) {
+                        SocialResult.Failure(SocialFailure.InviteLinkAlreadyCreated)
+                    } else {
+                        val token = InviteToken.parse(dto.token)
+                        val invitationUrl = dto.invitationUrl
+                        if (token == null || invitationUrl.isNullOrBlank()) {
+                            SocialResult.Failure(SocialFailure.Unknown)
+                        } else {
+                            SocialResult.Success(
+                                FriendInvite(
+                                    token = token,
+                                    inviteUrl = invitationUrl,
+                                    expiresAtEpochMillis = dto.expiresAt.epochMillis(),
+                                ),
+                            )
+                        }
+                    }
+                },
+                onFailure = { SocialResult.Failure(SocialFailure.Unknown) },
             )
+            is WorkerApiResult.Failure -> SocialResult.Failure(result.error.toSocialFailure())
         }
     }
 
@@ -193,15 +217,17 @@ class WorkerSocialRepository(
     override fun observeBlockedUsers(ownerUserId: UserId): Flow<List<BlockedUser>> =
         store.observeBlockedUsers(ownerUserId)
 
-    override suspend fun refreshBlockedUsers(ownerUserId: UserId): SocialResult<Unit> =
+    override suspend fun refreshBlockedUsers(ownerUserId: UserId): SocialResult<Unit> = blockedSync.withLock {
         fetchBlockedUsers(ownerUserId, cursor = null, replace = true).toUnit()
-
-    override suspend fun loadNextBlockedUsers(ownerUserId: UserId): SocialResult<SocialPage<BlockedUser>> {
-        val cursor = runCatching { store.nextCursor(ownerUserId, SocialCollection.BLOCKED_USERS) }
-            .getOrElse { return SocialResult.Failure(SocialFailure.ActivationRequired) }
-            ?: return SocialResult.Success(SocialPage(emptyList(), null))
-        return fetchBlockedUsers(ownerUserId, cursor, replace = false)
     }
+
+    override suspend fun loadNextBlockedUsers(ownerUserId: UserId): SocialResult<SocialPage<BlockedUser>> =
+        blockedSync.withLock {
+            val cursor = runCatching { store.nextCursor(ownerUserId, SocialCollection.BLOCKED_USERS) }
+                .getOrElse { return@withLock SocialResult.Failure(SocialFailure.ActivationRequired) }
+                ?: return@withLock SocialResult.Success(SocialPage(emptyList(), null))
+            fetchBlockedUsers(ownerUserId, cursor, replace = false)
+        }
 
     override suspend fun blockUser(userId: UserId): SocialResult<Unit> = mutation(
         method = "POST",
@@ -359,6 +385,7 @@ private fun PublicProfileDto.toDomain() = PublicUserProfile(
     displayName = displayName,
     avatarUrl = avatar.url,
     relationshipState = relationshipState.toRelationshipState(),
+    pendingRequestId = pendingRequestId?.let(::FriendRequestId),
 )
 
 private fun String.toRelationshipState(): RelationshipState = when (this) {
@@ -402,6 +429,7 @@ private data class PublicProfileDto(
     val displayName: String,
     val relationshipState: String,
     val avatar: AvatarDto,
+    val pendingRequestId: String? = null,
 )
 
 @Serializable
@@ -451,6 +479,7 @@ private data class CreateInviteResponseDto(
     val token: String? = null,
     val invitationUrl: String? = null,
     val expiresAt: String,
+    val tokenAlreadyReturned: Boolean = false,
 )
 
 @Serializable

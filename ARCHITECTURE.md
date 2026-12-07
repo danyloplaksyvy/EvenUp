@@ -187,6 +187,16 @@ Each screen should define:
 
 Navigation 3 must install saveable-state and ViewModel-store entry decorators. AI composer and editor ViewModels are created through explicit factories using dependencies supplied by the Hilt-injected navigation installer, so their lifetime follows the navigation entry without adding a Hilt Compose dependency.
 
+The application shell has two top-level destinations with independent Navigation 3 back stacks:
+`Friends` and `Activity`. Friends is the start and exit destination. `Add` is a centered button,
+never a selected tab, and creates a fresh transient expense-flow stack over the selected tab. The
+bottom bar is hidden for the whole expense flow. Closing restores the exact underlying screen;
+Back pops expense steps, invokes guarded Close at its root, moves Activity root to Friends, and
+exits from Friends root. Each persistent and transient stack owns separately decorated entries so
+saveable state and ViewModels survive tab changes.
+Invitation App Links construct a synthetic Friends stack so that Back always has a useful in-app
+destination. Profile is opened from either root and pops back to the originating stack.
+
 AI input state is persisted in DataStore through `AiExpenseSessionRepository`. The Worker interpretation call is stateless: every clarification sends prior extraction and history, while Android domain logic owns readiness, question ordering, defaults, participant matching, total-only allocation, and final validation.
 
 ## Domain use cases
@@ -260,6 +270,12 @@ separate. The accepted Friends release adds the social modules and minimum authe
 ownership described by `PRD_FRIENDS.md`; email links, editable uploads, provider linking, and
 history UI remain deferred to `PRODUCTION_ARCHITECTURE.md`.
 
+A friend-to-expense handoff stores only the selected internal user ID in an in-memory composition
+service. Choose People resolves that ID again from the current owner's social repository before it
+creates a linked participant. Sign-out and account switching convert every linked participant in
+the open draft to its immutable guest snapshot before the previous social cache is locked and
+cleared, preserving item and fee allocations.
+
 Guest passcode rules:
 
 - Android generates a four-letter passcode before saving a finalized expense.
@@ -327,3 +343,28 @@ For UI implementation, use this dependency direction:
 ```
 
 Do not introduce feature-to-design-file runtime dependencies.
+
+## Account resolution and shell state
+
+`AccountSessionState` is the source of truth for whether Friends can open. Its failure state owns
+a stable domain reason (`AppAttestation`, `Network`, `ServiceUnavailable`, `InvalidResponse`, or
+`Unknown`); UI code must not infer sign-out from an HTTP or infrastructure failure. Only an absent
+Firebase identity or a verified `401` resolves to `SignedOut`.
+
+`:data:account:impl` owns a single-flight `/v2/account` resolution. A forced resolution refreshes
+both Firebase ID and App Check credentials. `:feature:account` awaits that result after Google
+authentication, while `:feature:friends` maps it to its sealed access presentation.
+
+The app composition root owns `AppShellViewModel`. It observes the active account plus owner-scoped
+cached request/Activity counts and coordinates a single foreground account/social/Activity
+refresh. `MainActivity` contains no direct repository queries. `:feature:expense-flow:impl` owns
+the close coordinator and meaningful-draft discard policy.
+
+## Activity projection and cache
+
+`:domain:activity`, `:data:activity`, and `:feature:activity` use API/implementation boundaries.
+PostgreSQL activity is a retryable projection of committed v2 expense and social mutations, not a
+dependency of their transactions. Opaque keyset cursors and a monotonic account watermark provide
+stable pagination and exact unread counts. Android Room stores the owner-scoped feed, pagination,
+seen state, and last successful sync. Authenticated expense reads map immutable server snapshots to
+`SavedExpense`; UI renders those values without invoking calculation rules.

@@ -2,15 +2,29 @@ import legacyWorker, { handleRequest as handleLegacyRequest } from "./index.js";
 import { handleV2Request } from "./v2/router";
 import { runAccountMaintenance } from "./v2/account";
 import { publicInviteLanding, runFriendsMaintenance } from "./friends/routes";
+import { runActivityProjection } from "./v2/activity";
 import type { WorkerEnv } from "./v2/types";
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: WorkerEnv,
+    context?: { waitUntil(promise: Promise<unknown>): void },
+  ): Promise<Response> {
     const url = new URL(request.url);
+    const appLinks = androidAssetLinks(request, env);
+    if (appLinks) return appLinks;
     const inviteLanding = publicInviteLanding(request);
     if (inviteLanding) return inviteLanding;
     const v2Response = await handleV2Request(request, env, handleLegacyRequest);
-    if (v2Response) return v2Response;
+    if (v2Response) {
+      if (v2Response.ok && context && shouldProjectAfterMutation(request)) {
+        context.waitUntil(runActivityProjection(env).catch(() => {
+          console.error(JSON.stringify({ event: "activity_projection_retry_scheduled", code: "PROJECTION_FAILED" }));
+        }));
+      }
+      return v2Response;
+    }
 
     const isLegacyAnonymousAiOrReceipt = request.method === "POST" &&
       ["/v1/expenses/interpret", "/v1/receipts/parse"].includes(url.pathname);
@@ -35,8 +49,52 @@ export default {
   async scheduled(_controller: unknown, env: WorkerEnv): Promise<void> {
     await runAccountMaintenance(env);
     await runFriendsMaintenance(env);
+    await runActivityProjection(env);
   },
 };
+
+function shouldProjectAfterMutation(request: Request): boolean {
+  if (request.method !== "POST") return false;
+  const path = new URL(request.url).pathname;
+  return path === "/v2/expenses" ||
+    path === "/v2/friend-requests" ||
+    /^\/v2\/friend-requests\/[0-9a-f-]{36}\/accept$/iu.test(path) ||
+    /^\/v2\/friend-invites\/[A-Za-z0-9_-]{43}\/accept$/u.test(path);
+}
+
+export function androidAssetLinks(request: Request, env: WorkerEnv): Response | null {
+  const url = new URL(request.url);
+  if (url.pathname !== "/.well-known/assetlinks.json") return null;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const packageName = env.ANDROID_APP_LINKS_PACKAGE_NAME;
+  const fingerprints = env.ANDROID_APP_LINKS_SHA256_CERT_FINGERPRINTS
+    ?.split(",")
+    .map((value) => value.trim().toUpperCase())
+    .filter((value) => /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/u.test(value));
+  if (!packageName || !/^[A-Za-z][A-Za-z0-9_.]{2,254}$/u.test(packageName) || !fingerprints?.length) {
+    return new Response(JSON.stringify({ error: "APP_LINKS_NOT_CONFIGURED" }), {
+      status: 503,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  const body = JSON.stringify([{
+    relation: ["delegate_permission/common.handle_all_urls"],
+    target: {
+      namespace: "android_app",
+      package_name: packageName,
+      sha256_cert_fingerprints: fingerprints,
+    },
+  }]);
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
+}
 
 function safeRequestId(candidate: string | null): string {
   return candidate && /^[A-Za-z0-9._:-]{1,128}$/u.test(candidate)

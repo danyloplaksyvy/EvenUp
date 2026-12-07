@@ -7,9 +7,13 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NewExpenseDestination(
     val instanceId: String,
+    val preselectedFriendId: String? = null,
 ) : NavKey {
     companion object {
-        fun fresh(): NewExpenseDestination = NewExpenseDestination(UUID.randomUUID().toString())
+        fun fresh(preselectedFriendId: String? = null): NewExpenseDestination = NewExpenseDestination(
+            instanceId = UUID.randomUUID().toString(),
+            preselectedFriendId = preselectedFriendId,
+        )
     }
 }
 

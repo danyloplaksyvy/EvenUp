@@ -53,7 +53,10 @@ authenticated Android rollout, legacy anonymous AI/receipt routes return
 
 Account activation is optional and does not gate AI/receipt calls. All account routes require
 Google-backed Firebase authentication and App Check. PostgreSQL maps Firebase `sub` to an
-internal UUID; requests never accept a UID, email, or Google photo URL from Android.
+internal UUID; requests never accept a UID, email, or Google photo URL from Android. Google photo
+synchronization uses the verified server-side `picture` claim, validates and copies changed
+content into private R2, and exposes only the Setry avatar endpoint. Removing a photo persists an
+automatic-sync opt-out; `POST /v2/profile/avatar/google-import` explicitly opts back in.
 
 ```http
 GET    /v2/account
@@ -68,8 +71,10 @@ DELETE /v2/account
 POST   /v2/account/deletion/cancel
 ```
 
-Bootstrap contains `displayName`, normalized `username`, `importGooglePhoto`, and the current
-Terms/Privacy versions. Bootstrap, Google-photo import, and deletion require an
+Bootstrap contains `displayName`, normalized `username`, the legacy-compatible
+`importGooglePhoto` field, and the current Terms/Privacy versions. The server treats verified
+Google-photo synchronization as enabled for every newly activated account regardless of that
+legacy field and the setup UI discloses its Friends visibility. Bootstrap, Google-photo import, and deletion require an
 `Idempotency-Key`; profile updates require `If-Match`. Deletion additionally requires recent
 Google authentication and the literal confirmation `DELETE`.
 
@@ -110,9 +115,11 @@ validated payload returns its stored response, while reusing it with a different
 `409 IDEMPOTENCY_KEY_REUSED`.
 
 Exact search returns `{ "result": null }` or one public profile containing only user ID, username,
-display name, authenticated avatar URL, and relationship state. Search never reveals blocked,
-deleted, or otherwise protected account existence. Defaults are 30 searches/minute, 20 friend
-requests/day, 10 invitations/day, and a 2,000-friend safety limit.
+display name, authenticated avatar URL, relationship state, and nullable `pendingRequestId`.
+The pending ID is populated only when the authenticated viewer is that active request's requester
+or recipient; unrelated viewers receive `null`. Search never reveals blocked, deleted, or
+otherwise protected account existence. Defaults are 30 searches/minute, 20 friend requests/day,
+10 invitations/day, and a 2,000-friend safety limit.
 
 Invitation creation returns the 32-byte base64url token and `https://setry.app/i/{token}` once.
 Only its SHA-256 hash is stored. An idempotent replay reports `tokenAlreadyReturned` without the raw
@@ -155,6 +162,29 @@ An ineligible linked participant returns `409 LINKED_PARTICIPANT_NOT_ELIGIBLE` w
 participant references in `error.details.participantRefs`; account UUIDs are not echoed. The
 authoritative snapshot and normalized participants are written to PostgreSQL, never dual-written
 to D1. Guest share reads check active PostgreSQL v2 expenses first, then anonymous D1 v1 expenses.
+
+## Activity and authenticated expense reads
+
+These routes require an active Setry account plus `ACTIVITY_ENABLED` (and
+`V2_EXPENSES_ENABLED` for expense detail):
+
+```http
+GET  /v2/activity?cursor=<opaque>&limit=<1..100>
+POST /v2/activity/seen
+GET  /v2/expenses/:expenseId
+```
+
+The feed response contains `items`, nullable `nextCursor`, exact `unreadCount`, and nullable opaque
+`markSeenCursor`. Supported event types are `EXPENSE_CREATED`, `FRIEND_REQUEST_RECEIVED`, and
+`FRIENDSHIP_CREATED`. Events contain safe actor/reference metadata only. Social actors are filtered
+through current block/deletion policy; stale targets are non-actionable or resolve to an active
+friend when valid.
+
+Seen requests contain the returned `cursor` and require `Idempotency-Key`. The account watermark
+advances monotonically to that cursor and never marks later events. Authenticated expense detail is
+available only to the owner or a linked registered participant and returns the immutable saved
+snapshot, server metadata, and viewer role. It excludes passcodes, hashes, share tokens, and guest
+credentials.
 
 ## GET /health
 

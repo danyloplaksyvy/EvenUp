@@ -13,6 +13,7 @@ kotlin {
 dependencies {
     implementation(project(":core:camera:api"))
     implementation(project(":core:designsystem:api"))
+    implementation(project(":core:model"))
     implementation(project(":core:navigation:api"))
     implementation(project(":core:network:api"))
     implementation(project(":core:speech:api"))
@@ -20,6 +21,7 @@ dependencies {
     implementation(project(":data:expense:api"))
     implementation(project(":data:participant:api"))
     implementation(project(":data:receipt:api"))
+    implementation(project(":data:social:api"))
     implementation(project(":domain:expense:api"))
     implementation(project(":domain:participant:api"))
     implementation(project(":domain:receipt:api"))
@@ -49,8 +51,10 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

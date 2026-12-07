@@ -10,4 +10,5 @@ kotlin {
 
 dependencies {
     implementation(project(":core:navigation:api"))
+    testImplementation(libs.junit)
 }

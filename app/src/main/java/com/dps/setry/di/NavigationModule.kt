@@ -1,10 +1,10 @@
 package com.dps.setry.di
 
-import androidx.navigation3.runtime.NavKey
 import com.dps.setry.core.navigation.api.SetryNavigator
-import com.dps.setry.core.navigation.api.SetryStartDestination
+import com.dps.setry.core.navigation.api.TopLevelDestination
 import com.dps.setry.core.navigation.impl.DefaultSetryNavigator
-import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
+import com.dps.setry.feature.activity.api.ActivityDestination
+import com.dps.setry.feature.friends.api.FriendsDestination
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,12 +15,11 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 @InstallIn(ActivityRetainedComponent::class)
 object NavigationModule {
     @Provides
-    @SetryStartDestination
-    fun provideStartDestination(): NavKey = NewExpenseDestination.fresh()
-
-    @Provides
     @ActivityRetainedScoped
-    fun provideSetryNavigator(
-        @SetryStartDestination startDestination: NavKey,
-    ): SetryNavigator = DefaultSetryNavigator(startDestination)
+    fun provideSetryNavigator(): SetryNavigator = DefaultSetryNavigator(
+        mapOf(
+            TopLevelDestination.FRIENDS to FriendsDestination,
+            TopLevelDestination.ACTIVITY to ActivityDestination,
+        ),
+    )
 }

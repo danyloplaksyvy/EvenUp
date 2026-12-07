@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import com.dps.setry.data.expense.api.ExpenseDraftRepository
 import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.domain.account.api.Username
 import com.dps.setry.domain.participant.api.ValidateParticipantsUseCase
 import com.dps.setry.domain.social.api.ObserveFriendsUseCase
@@ -33,6 +34,7 @@ fun ChoosePeopleRoute(
     selectFriendForExpense: SelectFriendForExpenseUseCase,
     sendFriendRequest: SendFriendRequestUseCase,
     analytics: SocialAnalytics,
+    pendingExpenseFriend: PendingExpenseFriendSelection,
     onBack: () -> Boolean,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
@@ -47,6 +49,7 @@ fun ChoosePeopleRoute(
         selectFriendForExpense,
         sendFriendRequest,
         analytics,
+        pendingExpenseFriend,
     ) {
         ChoosePeoplePresenter(
             draftRepository = draftRepository,
@@ -58,6 +61,7 @@ fun ChoosePeopleRoute(
             selectFriendForExpense = selectFriendForExpense,
             sendFriendRequest = sendFriendRequest,
             analytics = analytics,
+            pendingExpenseFriend = pendingExpenseFriend,
         )
     }
     val coroutineScope = rememberCoroutineScope()

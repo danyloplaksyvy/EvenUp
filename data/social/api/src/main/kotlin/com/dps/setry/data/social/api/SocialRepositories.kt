@@ -79,3 +79,10 @@ interface PendingFriendInviteRepository {
 interface FriendInviteInstallReferrer {
     suspend fun restoreToken(): InviteToken?
 }
+
+/** In-memory handoff from Friend Profile to the next Choose People screen. */
+interface PendingExpenseFriendSelection {
+    suspend fun select(userId: UserId)
+    suspend fun consume(): UserId?
+    suspend fun clear()
+}

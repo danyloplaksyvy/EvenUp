@@ -93,6 +93,21 @@ class AuthenticatedWorkerApiClientTest {
     }
 
     @Test
+    fun `forced account get refreshes identity and app check credentials`() = runBlocking {
+        val tokens = RecordingAuthTokens()
+        val attestation = FixedAppAttestation(AppAttestationResult.Available("app-check"))
+        val delegate = RecordingWorkerClient(
+            mutableListOf(WorkerApiResult.Success(WorkerApiResponse(200, "{}"))),
+        )
+        val client = DefaultAuthenticatedWorkerApiClient(delegate, tokens, attestation)
+
+        client.get("/v2/account", forceCredentialRefresh = true)
+
+        assertEquals(listOf(true), tokens.refreshes)
+        assertEquals(listOf(true), attestation.refreshes)
+    }
+
+    @Test
     fun `v2 adapter protects only AI and receipt routes`() = runBlocking {
         val delegate = RecordingAuthenticatedClient()
         val client = AuthenticatedV2WorkerApiClient(delegate)
@@ -120,7 +135,12 @@ private class RecordingAuthTokens : AuthTokenProvider {
 private class FixedAppAttestation(
     private val result: AppAttestationResult,
 ) : AppAttestationTokenProvider {
-    override suspend fun getToken(forceRefresh: Boolean): AppAttestationResult = result
+    val refreshes = mutableListOf<Boolean>()
+
+    override suspend fun getToken(forceRefresh: Boolean): AppAttestationResult {
+        refreshes += forceRefresh
+        return result
+    }
 }
 
 private data class RecordedRequest(val path: String, val headers: Map<String, String>)
@@ -152,7 +172,7 @@ private class RecordingWorkerClient(
 private class RecordingAuthenticatedClient : com.dps.setry.core.network.api.AuthenticatedWorkerApiClient {
     val paths = mutableListOf<String>()
 
-    override suspend fun get(path: String): WorkerApiResult = error("Not used")
+    override suspend fun get(path: String, forceCredentialRefresh: Boolean): WorkerApiResult = error("Not used")
 
     override suspend fun sendJson(
         method: String,

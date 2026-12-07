@@ -24,17 +24,20 @@ Primary demo flow:
 10. Review/share guest link and four-letter passcode.
 11. Open passcode-gated guest link.
 
-## Active post-MVP Friends delivery
+## Active post-MVP Friends and Activity delivery
 
 The accepted Friends release extends the MVP without changing the anonymous manual and guest
 sharing paths. Friends implementation work must also read:
 
 - `PRD_FRIENDS.md`
 - `TASK_FRIENDS_IMPLEMENTATION.md`
+- `PRD_ACTIVITY.md`
+- `TASK_ACTIVITY_IMPLEMENTATION.md`
 - `PRODUCTION_ARCHITECTURE.md`
 
 For this delivery, Friends, requests, blocks, invitation links, linked expense participants,
-and the minimum authenticated v2 expense-save foundation are in scope. The MVP scope document
+Activity, read-only authenticated expense detail, Google avatar synchronization, and the minimum
+authenticated v2 expense-save foundation are in scope. The MVP scope document
 continues to describe the pitch-ready baseline; it is not a prohibition on this accepted
 post-MVP release.
 
@@ -149,7 +152,7 @@ Do not implement out-of-scope features:
 
 - Groups
 - In-app payments
-- Expense history screen
+- Expense history screen, except the accepted Activity feed and its read-only saved-expense detail
 - Contacts import
 - Notifications
 - Payment reminders

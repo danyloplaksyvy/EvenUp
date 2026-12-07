@@ -24,11 +24,14 @@ value class Username private constructor(val value: String) {
 enum class AccountState { Active, DeletionPending, Deleted }
 
 enum class AvatarState { None, Pending, Ready, Failed }
+enum class AvatarSource { None, Google }
 
 data class ProfileAvatar(
     val state: AvatarState,
     val available: Boolean,
     val revision: Long,
+    val googleSyncEnabled: Boolean = true,
+    val source: AvatarSource = AvatarSource.None,
 )
 
 data class Profile(
@@ -55,7 +58,19 @@ sealed interface AccountSessionState {
     data class Ready(val account: Account, val fromCache: Boolean = false) : AccountSessionState
     data class Offline(val account: Account) : AccountSessionState
     data class DeletionPending(val accountId: AccountId, val recoveryEndsAt: String?) : AccountSessionState
-    data class Failed(val retryable: Boolean) : AccountSessionState
+    data class Failed(
+        val reason: AccountSessionFailureReason,
+        val retryable: Boolean = true,
+    ) : AccountSessionState
+}
+
+/** Stable, presentation-safe reasons why an authenticated account could not be resolved. */
+enum class AccountSessionFailureReason {
+    AppAttestation,
+    Network,
+    ServiceUnavailable,
+    InvalidResponse,
+    Unknown,
 }
 
 enum class AccountActivationReason { Friends, Account }

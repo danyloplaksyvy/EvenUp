@@ -6,11 +6,32 @@ import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
 import com.dps.setry.core.datastore.api.StringDataStore
 import com.dps.setry.data.social.api.FriendInviteInstallReferrer
+import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.data.social.api.PendingFriendInviteRepository
+import com.dps.setry.core.model.UserId
 import com.dps.setry.domain.social.api.InviteToken
 import com.dps.setry.domain.social.api.parseSetryInvitationUrl
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+class InMemoryPendingExpenseFriendSelection : PendingExpenseFriendSelection {
+    private val mutex = Mutex()
+    private var selected: UserId? = null
+
+    override suspend fun select(userId: UserId) = mutex.withLock {
+        selected = userId
+    }
+
+    override suspend fun consume(): UserId? = mutex.withLock {
+        selected.also { selected = null }
+    }
+
+    override suspend fun clear() = mutex.withLock {
+        selected = null
+    }
+}
 
 class DataStorePendingFriendInviteRepository(
     private val store: StringDataStore,

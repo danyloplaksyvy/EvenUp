@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="new_expense_open_profile">Open profile</string>
     <string name="choose_people_recent_friends">Recently used friends</string>
     <string name="choose_people_other_friends">Other friends</string>
     <string name="choose_people_offline">Offline — cached friends and saved names are still available.</string>

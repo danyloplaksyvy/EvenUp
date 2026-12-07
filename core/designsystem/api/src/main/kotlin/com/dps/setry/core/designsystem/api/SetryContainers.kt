@@ -25,6 +25,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +63,7 @@ fun SetryTopBar(
     navigationIcon: ImageVector = Icons.Filled.Close,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val expenseFlowClose = LocalSetryExpenseFlowClose.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = SetryTheme.colors.background,
@@ -96,6 +98,14 @@ fun SetryTopBar(
             )
             Row(modifier = Modifier.align(Alignment.CenterEnd)) {
                 actions()
+                if (expenseFlowClose != null) {
+                    SetryIconButton(
+                        contentDescription = "Close expense",
+                        onClick = expenseFlowClose,
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = null)
+                    }
+                }
             }
         }
     }
@@ -190,3 +200,4 @@ fun SetryBottomSheet(
         }
     }
 }
+val LocalSetryExpenseFlowClose = compositionLocalOf<(() -> Unit)?> { null }

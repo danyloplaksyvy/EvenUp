@@ -544,3 +544,9 @@ Use:
 - `docs/design/stitch/validation_states/code.html`
 
 Goal: Polish empty states, validation, network errors, save failures, and loading states for the primary demo flow.
+
+### T130 - Deliver accepted Activity and transient Add flow
+
+Follow `PRD_ACTIVITY.md` and `TASK_ACTIVITY_IMPLEMENTATION.md`: implement the Friends/Add/Activity
+shell, stale-while-revalidate loading, durable Activity projection, account-scoped offline cache,
+read-only authenticated expense detail, and server-side Google-avatar synchronization.

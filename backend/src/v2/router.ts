@@ -2,6 +2,7 @@ import { AuthenticationError, verifyAppCheck, verifyFirebaseIdentity } from "./a
 import { handleAccountRequest } from "./account";
 import { handleFriendsRequest, isFriendsPath } from "../friends/routes";
 import { handleExpenseRequest, isExpensePath } from "./expense";
+import { handleActivityRequest, isActivityPath } from "./activity";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -15,6 +16,7 @@ type IdentityVerifier = typeof verifyFirebaseIdentity;
 type AccountHandler = typeof handleAccountRequest;
 type FriendsHandler = typeof handleFriendsRequest;
 type ExpenseHandler = typeof handleExpenseRequest;
+type ActivityHandler = typeof handleActivityRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
@@ -22,6 +24,7 @@ export interface V2RouterDependencies {
   handleAccountRequest?: AccountHandler;
   handleFriendsRequest?: FriendsHandler;
   handleExpenseRequest?: ExpenseHandler;
+  handleActivityRequest?: ActivityHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -39,6 +42,7 @@ export async function handleV2Request(
     handleAccountRequest,
     handleFriendsRequest,
     handleExpenseRequest,
+    handleActivityRequest,
   },
 ): Promise<Response | null> {
   const url = new URL(request.url);
@@ -49,7 +53,8 @@ export async function handleV2Request(
   const isAccountRoute = isAccountPath(url.pathname);
   const isFriendsRoute = isFriendsPath(url.pathname);
   const isExpenseRoute = isExpensePath(url.pathname);
-  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute) {
+  const isActivityRoute = isActivityPath(url.pathname);
+  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute) {
     return problem(404, "NOT_FOUND", requestId);
   }
 
@@ -70,6 +75,8 @@ export async function handleV2Request(
       response = await (dependencies.handleFriendsRequest ?? handleFriendsRequest)(request, env, identity, requestId);
     } else if (isExpenseRoute) {
       response = await (dependencies.handleExpenseRequest ?? handleExpenseRequest)(request, env, identity, requestId);
+    } else if (isActivityRoute) {
+      response = await (dependencies.handleActivityRequest ?? handleActivityRequest)(request, env, identity, requestId);
     } else {
       response = await (dependencies.handleAccountRequest ?? handleAccountRequest)(request, env, identity, requestId);
     }
@@ -171,6 +178,7 @@ function safeLogRoute(path: string): string {
   if (/^\/v2\/users\/[^/]+\/avatar$/u.test(path)) return "/v2/users/:userId/avatar";
   if (path.startsWith("/v2/friends/")) return "/v2/friends/:userId";
   if (path.startsWith("/v2/blocks/")) return "/v2/blocks/:userId";
+  if (path.startsWith("/v2/expenses/")) return "/v2/expenses/:expenseId";
   return path;
 }
 

@@ -147,7 +147,24 @@ test("request authorization, decline cooldown, exact count, and enumeration prot
     (error: unknown) => error instanceof V2HttpError && error.code === "REQUEST_COOLDOWN_ACTIVE",
   );
 
-  await sendFriendRequest(context(sql, users.charlie), mutationRequest("charlie-send-bob01"), users.bob);
+  const charlieToBob = await sendFriendRequest(
+    context(sql, users.charlie),
+    mutationRequest("charlie-send-bob01"),
+    users.bob,
+  );
+  const charlieToBobId = String(charlieToBob.body.requestId);
+  const incomingSearch = await searchExactUsername(context(sql, users.bob), "charlie");
+  const incomingResult = incomingSearch.body.result as Record<string, unknown>;
+  assert.equal(incomingResult.relationshipState, "INCOMING_REQUEST");
+  assert.equal(incomingResult.pendingRequestId, charlieToBobId);
+  const outgoingSearch = await searchExactUsername(context(sql, users.charlie), "bob");
+  const outgoingResult = outgoingSearch.body.result as Record<string, unknown>;
+  assert.equal(outgoingResult.relationshipState, "OUTGOING_REQUEST");
+  assert.equal(outgoingResult.pendingRequestId, charlieToBobId);
+  const unrelatedSearch = await searchExactUsername(context(sql, users.alice), "charlie");
+  const unrelatedResult = unrelatedSearch.body.result as Record<string, unknown>;
+  assert.equal(unrelatedResult.relationshipState, "NONE");
+  assert.equal(unrelatedResult.pendingRequestId, null);
   const [expiredRequest] = await sql`
     INSERT INTO friend_requests (requester_id, recipient_id, created_at, expires_at)
     VALUES (${users.daria}::uuid, ${users.bob}::uuid, now() - interval '31 days', now() - interval '1 day')

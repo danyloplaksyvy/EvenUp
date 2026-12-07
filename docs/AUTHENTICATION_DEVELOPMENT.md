@@ -30,7 +30,7 @@ The development defaults are:
 
 ```text
 Firebase project: `<setry-dev-firebase-project-id>`
-Worker: https://dev-api.setry.app
+Worker: https://setry-worker.danyaplaksyvy.workers.dev
 Google support email: danyloplaksyvyi@gmail.com
 ```
 
@@ -227,7 +227,7 @@ The public development values in `backend/wrangler.toml` after the verified roll
 
 ```toml
 [vars]
-PUBLIC_BASE_URL = "https://dev-api.setry.app"
+PUBLIC_BASE_URL = "https://setry-worker.danyaplaksyvy.workers.dev"
 ALLOW_ANONYMOUS_AI_RECEIPT = "false"
 APP_CHECK_ENFORCED = "true"
 FIREBASE_PROJECT_ID = "<setry-dev-firebase-project-id>"
@@ -235,14 +235,15 @@ APP_CHECK_AUDIENCE = "projects/<setry-dev-firebase-project-number>"
 APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/<setry-dev-firebase-project-number>"
 ```
 
-The Worker always needs the existing `EXPENSES_DB` D1 binding. Account routes use the existing
-`HYPERDRIVE` and `PROFILE_AVATARS` bindings. The router dispatches AI and receipt requests before
+The Worker always needs a Setry development D1 database through the `EXPENSES_DB` binding. Account
+routes use Setry development resources through the `HYPERDRIVE` and `PROFILE_AVATARS` bindings.
+Do not attach legacy EvenUp resources. The router dispatches AI and receipt requests before
 account resolution, so a missing account binding cannot break those routes.
 
-### 5.1 Prepare the existing PostgreSQL account database
+### 5.1 Prepare the Setry PostgreSQL account database
 
-Do not create a replacement database or paid service. Obtain the direct, unpooled TLS Neon URL
-for the existing `setry-dev` project from the Neon console. Keep it only in the shell or a
+Create or confirm an isolated `setry-dev` Neon project and database. Never reuse the legacy EvenUp
+database. Obtain its direct, unpooled TLS URL from the Neon console. Keep it only in the shell or a
 password manager; never add it to Gradle, `wrangler.toml`, or Git.
 
 Apply migrations in order with the migrator owner:
@@ -252,13 +253,19 @@ psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
   -f backend/postgres-migrations/0001_accounts.sql
 psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
   -f backend/postgres-migrations/0002_friends_ready_accounts.sql
+psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+  -f backend/postgres-migrations/0003_social_and_v2_expenses.sql
 ```
 
-Apply `0002` a second time to verify idempotence:
+Apply the complete chain a second time to verify idempotence in development:
 
 ```shell
 psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+  -f backend/postgres-migrations/0001_accounts.sql
+psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
   -f backend/postgres-migrations/0002_friends_ready_accounts.sql
+psql "$SETRY_DEV_MIGRATOR_URL" -v ON_ERROR_STOP=1 \
+  -f backend/postgres-migrations/0003_social_and_v2_expenses.sql
 ```
 
 Confirm the runtime role exists and has table DML but no schema-owner privileges:
@@ -278,9 +285,9 @@ TEST_DATABASE_URL="$DISPOSABLE_POSTGRES_URL" MIGRATION_TEST_ACK=1 npm test
 `MIGRATION_TEST_ACK=1` is a deliberate safety switch because the test creates and drops its own
 temporary schemas.
 
-### 5.2 Verify existing Cloudflare account bindings
+### 5.2 Verify Setry Cloudflare account bindings
 
-The development configuration reuses:
+The development configuration requires:
 
 ```text
 Hyperdrive: setry-dev-accounts
@@ -339,6 +346,16 @@ SETRY_DEV_ACCOUNT_FOUNDATION_ENABLED=true
 Then change the development Worker variable to `ACCOUNT_FOUNDATION_ENABLED = "true"` in the
 same reviewed rollout commit. Do not commit the user-level Gradle properties file.
 
+The custom development domain is not provisioned yet, so the checked-in development fallback uses
+the current Worker hostname. Override it only when validating another development deployment:
+
+```properties
+# ~/.gradle/gradle.properties
+SETRY_DEV_WORKER_BASE_URL=https://<alternate-setry-worker-subdomain>.workers.dev
+```
+
+Do not use this override for staging or production. Keep the value free of a trailing slash.
+
 Validate before deploying:
 
 ```shell
@@ -356,8 +373,8 @@ npx wrangler deploy
 Smoke-test public routing:
 
 ```shell
-curl -i https://dev-api.setry.app/health
-curl -i -X POST https://dev-api.setry.app/v2/ai/jobs \
+curl -i https://setry-worker.danyaplaksyvy.workers.dev/health
+curl -i -X POST https://setry-worker.danyaplaksyvy.workers.dev/v2/ai/jobs \
   -H 'Content-Type: application/json' \
   --data '{}'
 ```
@@ -532,6 +549,24 @@ wait for or accelerate deletion of a real tester account.
 ## 11. Current production boundary
 
 Neon, Hyperdrive, and R2 are active only for explicitly activated Setry accounts. AI/receipt,
-anonymous manual save/share, health, and guest routes remain independent. Full Friends graph,
-contacts, expense ownership, history, email links, and subscriptions remain deferred. Do not
-add paid replacement resources as part of authentication setup.
+anonymous manual save/share, health, and guest routes remain independent. Friends and linked v2
+expenses are implemented behind their dedicated rollout flags; contacts, groups, history, email
+links, and subscriptions remain deferred. Do not add paid replacement resources as part of
+authentication setup.
+
+## 12. App Check registration order for Friends QA
+
+App Check debug tokens belong to one app installation. Connected instrumentation may clear app
+data, producing a different token. Use this order for every final development pass:
+
+1. Run all connected tests on the Samsung and Google Play emulator.
+2. Install the final development APK on both targets.
+3. Trigger one protected account request on each installation.
+4. Read the new token locally without copying it into source, chat, screenshots, or QA artifacts.
+5. Register each token in the `setry-dev` Firebase Android app through the authenticated Firebase
+   console.
+6. Tap Retry in Friends. Do not sign in with Google again.
+7. Confirm the safe diagnostic changes from `APP_ATTESTATION` to a Ready or activation-required
+   account state and that `/v2/account` and `/v2/friends` return `200` for an active profile.
+
+If a later connected run rotates a token, repeat steps 2–7. Never commit or log the raw token.

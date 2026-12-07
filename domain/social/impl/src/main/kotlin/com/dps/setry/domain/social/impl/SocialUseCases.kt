@@ -192,7 +192,10 @@ class DefaultConvertLinkedParticipantsToGuestsUseCase @Inject constructor() :
         participants: List<Participant>,
         participantIds: Set<com.dps.setry.domain.participant.api.ParticipantId>,
     ): List<Participant> = participants.map { participant ->
-        if (participant.id in participantIds && participant.source == ParticipantSource.FRIEND) {
+        if (
+            participant.id in participantIds &&
+            participant.source in setOf(ParticipantSource.SELF, ParticipantSource.FRIEND)
+        ) {
             participant.copy(
                 linkedUserId = null,
                 source = ParticipantSource.REGISTERED_GUEST,

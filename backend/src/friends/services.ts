@@ -19,6 +19,7 @@ import {
   enforceFriendCapacity,
   ensureNotBlocked,
   lockPair,
+  relationshipDetails,
   relationshipState,
   requireActiveTarget,
 } from "./policies";
@@ -176,8 +177,13 @@ export async function searchExactUsername(context: SocialContext, username: stri
     LIMIT 1
   `;
   if (!row) return { status: 200, body: { result: null } };
-  const state = await relationshipState(sql, account.userId, String(row.user_id));
-  return { status: 200, body: { result: publicProfile(row as any, state) } };
+  const relationship = await relationshipDetails(sql, account.userId, String(row.user_id));
+  return {
+    status: 200,
+    body: {
+      result: publicProfile(row as any, relationship.state, relationship.pendingRequestId),
+    },
+  };
 }
 
 export async function sendFriendRequest(
@@ -252,6 +258,7 @@ export async function sendFriendRequest(
           aggregateType: "FRIENDSHIP",
           aggregateId: String(created.aggregate_id),
           eventType: "FRIENDSHIP_CREATED",
+          payload: friendshipAudience(account.userId, recipientUserId),
         });
         return { status: 200, body: { relationshipState: "FRIEND", createdAt: new Date(created.created_at).toISOString() } };
       }
@@ -352,6 +359,7 @@ export async function resolveFriendRequest(
           aggregateType: "FRIENDSHIP",
           aggregateId: String(friendship.aggregate_id),
           eventType: "FRIENDSHIP_CREATED",
+          payload: friendshipAudience(account.userId, otherUserId),
         });
         return { status: 200, body: { relationshipState: "FRIEND", createdAt: new Date(friendship.created_at).toISOString() } };
       }
@@ -381,6 +389,11 @@ export async function resolveFriendRequest(
       };
     },
   ));
+}
+
+function friendshipAudience(firstUserId: string, secondUserId: string): Record<string, unknown> {
+  const [userLowId, userHighId] = [firstUserId, secondUserId].sort();
+  return { userLowId, userHighId };
 }
 
 export async function removeFriend(

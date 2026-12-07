@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +35,7 @@ fun SetryPinnedTopBarScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val expenseFlowClose = LocalSetryExpenseFlowClose.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val isTopBarScrolled by remember(scrollBehavior) {
         derivedStateOf { scrollBehavior.state.overlappedFraction > 0.01f }
@@ -72,6 +74,16 @@ fun SetryPinnedTopBarScaffold(
                                 contentDescription = null,
                                 tint = SetryTheme.colors.textPrimary,
                             )
+                        }
+                    },
+                    actions = {
+                        if (expenseFlowClose != null) {
+                            SetryIconButton(
+                                contentDescription = "Close expense",
+                                onClick = expenseFlowClose,
+                            ) {
+                                Icon(Icons.Filled.Close, contentDescription = null)
+                            }
                         }
                     },
                     scrollBehavior = scrollBehavior,

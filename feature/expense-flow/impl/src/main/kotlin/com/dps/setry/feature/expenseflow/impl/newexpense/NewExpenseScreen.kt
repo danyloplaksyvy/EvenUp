@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,18 +45,22 @@ import androidx.compose.ui.unit.dp
 import com.dps.setry.core.designsystem.api.SetryCard
 import com.dps.setry.core.designsystem.api.SetryComposerField
 import com.dps.setry.core.designsystem.api.SetrySecondaryButton
+import com.dps.setry.core.designsystem.api.SetryProfileAvatar
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.core.designsystem.api.SetryTopBar
 import com.dps.setry.core.designsystem.api.SetryIconButton
 import com.dps.setry.core.designsystem.api.SetryValidationMessage
 import com.dps.setry.core.designsystem.api.SetryValidationSeverity
 import com.dps.setry.domain.expenseinput.api.AiExpensePhase
+import com.dps.setry.feature.expenseflow.impl.R
 
 @Composable
 fun NewExpenseScreen(
     uiState: NewExpenseUiState,
     onEvent: (NewExpenseUiEvent) -> Unit,
     modifier: Modifier = Modifier,
+    profileAvatarBytes: ByteArray? = null,
+    profileDisplayName: String? = null,
     closeEnabled: Boolean = false,
     pendingRecoveryMessage: String? = null,
     pendingRecoveryActionLabel: String? = null,
@@ -81,10 +84,14 @@ fun NewExpenseScreen(
                     navigationContentDescription = "Close new expense",
                     actions = {
                         SetryIconButton(
-                            contentDescription = "Open account",
+                            contentDescription = androidx.compose.ui.res.stringResource(R.string.new_expense_open_profile),
                             onClick = { onEvent(NewExpenseUiEvent.ProfileClick) },
                         ) {
-                            Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                            SetryProfileAvatar(
+                                avatarBytes = profileAvatarBytes,
+                                displayName = profileDisplayName,
+                                contentDescription = androidx.compose.ui.res.stringResource(R.string.new_expense_open_profile),
+                            )
                         }
                     },
                 )

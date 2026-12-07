@@ -38,7 +38,7 @@
 
                 <data
                     android:scheme="https"
-                    android:host="setry.app"
+                    android:host="${inviteHost}"
                     android:pathPrefix="/i/" />
             </intent-filter>
         </activity>

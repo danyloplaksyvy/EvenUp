@@ -160,14 +160,18 @@ Requirements:
 
 Build:
 
+- the Friends/Activity two-tab shell with independent Navigation 3 stacks and centered Add action;
 - Friends screen;
 - Requests screen with Incoming and Outgoing sections;
 - Friend Profile;
+- dedicated Invite Share screen;
 - Invitation resolution screen;
 - Blocked Users screen.
 
 Friends screen:
 
+- compact avatar/action rows with subtle dividers and minimal card use;
+- root-only bottom navigation and a Profile avatar in each root top bar;
 - immediate local filtering;
 - exact remote username lookup after 500 ms debounce;
 - cancellation and stale-response protection;
@@ -230,6 +234,10 @@ Requirements:
 - no automatic friendship;
 - safe states for self-opened, expired, consumed, invalid, and already-connected links;
 - App Link / web fallback;
+- a dedicated share-link screen with retry, copy, share, create-another, expiry, and
+  unrecoverable-idempotent-replay states;
+- a development App Link association on the configured Workers.dev host and `setry.app` association
+  for staging/production;
 - optional short recovery code only if install handoff cannot be reliable;
 - tokens never logged or persisted raw server-side.
 
@@ -326,3 +334,21 @@ Never attach:
 - Historical expense snapshots remain unchanged after profile, friendship, block, or deletion changes.
 - Android builds and backend type checks/tests pass.
 - No raw invitation token or personal search value appears in logs or analytics.
+
+## 5. Recovery and UI hardening task
+
+- Map account `401` to signed out and map App Check, network, service, invalid-response, and
+  unknown failures to typed authenticated-unavailable states.
+- Make `/v2/account` resolution single-flight and pass explicit credential refresh through the
+  authenticated network client.
+- Wait for Setry account resolution after Google succeeds before navigating to Friends or profile
+  setup.
+- Resolve on foreground and Friends entry; refresh social data only for Ready or cached Offline.
+- Replace the Material bottom bar with the reusable flush Setry navigation components and an
+  account-scoped cached incoming-request badge.
+- Apply compact list treatment to Friends, Requests, Friend Profile, Invite Share, Invitation,
+  and Blocked Users.
+- Return authorized pending request IDs from exact search and cover direct Accept, Decline, and
+  Cancel actions without exposing IDs to unrelated users.
+- Run connected tests before the final APK install and App Check debug registration, because test
+  installation may clear app data and rotate the per-install debug token.

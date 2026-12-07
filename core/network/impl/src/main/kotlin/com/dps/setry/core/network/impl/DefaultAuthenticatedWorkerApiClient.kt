@@ -22,8 +22,25 @@ class DefaultAuthenticatedWorkerApiClient(
         return if (first.isUnauthorized()) executeBinary(path, requestId, true) else first
     }
 
-    override suspend fun get(path: String): WorkerApiResult =
-        sendJson(method = "GET", path = path)
+    override suspend fun get(
+        path: String,
+        forceCredentialRefresh: Boolean,
+    ): WorkerApiResult {
+        val requestId = "android-${UUID.randomUUID()}"
+        val first = executeJson(
+            method = "GET",
+            path = path,
+            body = null,
+            requestId = requestId,
+            forceRefresh = forceCredentialRefresh,
+            additionalHeaders = emptyMap(),
+        )
+        return if (!forceCredentialRefresh && first.result.isUnauthorized()) {
+            executeJson("GET", path, null, requestId, true, emptyMap()).result
+        } else {
+            first.result
+        }
+    }
 
     override suspend fun sendJson(
         method: String,

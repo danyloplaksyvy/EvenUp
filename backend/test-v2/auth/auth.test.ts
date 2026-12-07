@@ -185,3 +185,24 @@ test("App Check enforcement rejects a missing assertion", async () => {
       error.code === "APP_CHECK_REQUIRED",
   );
 });
+
+test("App Check enforcement rejects an invalid assertion with a stable error code", async () => {
+  const rejectVerify = async () => { throw new Error("invalid"); };
+  await assert.rejects(
+    verifyAppCheck(
+      new Request("https://example.test/v2/ai/jobs", {
+        headers: { "X-Firebase-AppCheck": "invalid" },
+      }),
+      {
+        APP_CHECK_ENFORCED: "true",
+        APP_CHECK_AUDIENCE: "projects/123",
+        APP_CHECK_ISSUER: "https://firebaseappcheck.googleapis.com/123",
+      },
+      rejectVerify as never,
+    ),
+    (error: unknown) =>
+      error instanceof AuthenticationError &&
+      error.status === 403 &&
+      error.code === "INVALID_APP_CHECK_TOKEN",
+  );
+});

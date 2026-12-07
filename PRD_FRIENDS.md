@@ -91,22 +91,20 @@ If the request is accepted while the draft is open, the existing participant rem
 
 ## 5. Navigation
 
-The feature has two primary destinations:
+Friends is the default/exit destination in the `Friends · Add · Activity` application shell.
+Friends and Activity keep independent back stacks and screen state. Add is a centered action that
+opens a transient expense flow over the current Friends or Activity destination. It is never a
+selected tab. The bottom bar is hidden for the complete expense flow and focused sub-flows.
 
-```text
-Friends
-Requests
-```
-
-Additional destinations:
-
-- Friend Profile;
-- Friend Invitation;
-- Blocked Users under Privacy or Account settings.
+Friends sub-destinations are Requests, Friend Profile, Invite Share, Friend Invitation, and Blocked
+Users. Profile opens from the avatar on either root and returns to its originating tab. An incoming
+invitation App Link creates a Friends-root stack before opening Friend Invitation, so Back returns
+to Friends. Signed-out Friends shows a contextual Google sign-in gate without restricting Add.
 
 ## 6. Friends screen
 
-The Friends screen contains:
+The Friends screen uses compact, Telegram-style list density expressed with Setry typography,
+spacing, semantic colors, and accessibility behavior. It contains:
 
 - one search field;
 - friend list;
@@ -127,9 +125,12 @@ Friends are sorted by:
 
 Tapping a friend opens a lightweight profile with:
 
-- Add to new expense;
+- Create expense, seeded with the current user and friend;
 - Remove friend;
 - Block user.
+
+When an existing draft has meaningful content, Create expense offers Add to current expense,
+Start new expense, or Cancel. It must never discard that draft silently.
 
 Shared-expense history and balance statistics are out of scope.
 
@@ -247,6 +248,11 @@ Open link
 Friendship is never created automatically.
 
 Invalid, expired, consumed, self-opened, or already-connected links show a safe unavailable or already-connected state.
+
+Invitation creation opens a dedicated Invite Share screen immediately. That screen owns loading,
+retry, success, expiry, and the case where an idempotent replay can no longer return the one-time
+raw token. A successful link remains available in memory after the Android share chooser opens and
+offers Copy link, Share link, and Create another link. Raw tokens are neither logged nor persisted.
 
 ## 11. Choose People integration
 
@@ -501,3 +507,20 @@ Never record usernames, names, user IDs, request IDs, invite tokens, expense IDs
 - Blocked users cannot discover or request each other.
 - No contact permission is requested.
 - Analytics contain no direct identifiers.
+
+## 23. Authenticated recovery and exact-result actions
+
+Firebase authentication and Setry account availability are separate states. A signed-in user
+must never be sent back to Google because App Check, networking, or the account service failed.
+Friends presents resolving, signed-out, profile-activation, ready/cached-offline,
+deletion-pending, and typed unavailable states.
+
+Development builds may identify missing App Check registration using a bounded diagnostic code.
+Staging and production copy is generic. Retry refreshes the Firebase ID token, App Check token,
+and `/v2/account` state without opening Google. Concurrent foreground, Profile, and Friends
+resolution requests share one account call.
+
+Exact username results include `pendingRequestId` only when the viewer is the requester or
+recipient of that active pending request. This enables Accept/Decline for incoming results and
+Cancel for outgoing results. Unrelated users receive `null`; blocks, deleted accounts, and hidden
+profiles continue to return no result.

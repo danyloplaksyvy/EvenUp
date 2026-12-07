@@ -1,4 +1,5 @@
 name = "setry-worker"
+workers_dev = true
 main = "src/worker.ts"
 compatibility_date = "2026-06-15"
 compatibility_flags = ["nodejs_compat"]
@@ -8,21 +9,24 @@ enabled = true
 head_sampling_rate = 1
 
 [vars]
-PUBLIC_BASE_URL = "https://dev-api.setry.app"
+PUBLIC_BASE_URL = "https://setry-worker.danyaplaksyvy.workers.dev"
 RECEIPT_PARSE_AUDIT = "false"
 ALLOW_ANONYMOUS_AI_RECEIPT = "false"
 APP_CHECK_ENFORCED = "true"
-FIREBASE_PROJECT_ID = "replace-with-setry-dev-project-id"
-APP_CHECK_AUDIENCE = "projects/000000000000"
-APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/000000000000"
+FIREBASE_PROJECT_ID = "setry-dev"
+APP_CHECK_AUDIENCE = "projects/1048394137217"
+APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/1048394137217"
 ACCOUNT_FOUNDATION_ENABLED = "true"
 FRIENDS_ENABLED = "true"
 V2_EXPENSES_ENABLED = "true"
+ACTIVITY_ENABLED = "true"
 FRIEND_SAFETY_LIMIT = "2000"
 FRIEND_SEARCHES_PER_MINUTE = "30"
 FRIEND_REQUESTS_PER_DAY = "20"
 FRIEND_INVITES_PER_DAY = "10"
-PUBLIC_WEB_BASE_URL = "https://setry.app"
+PUBLIC_WEB_BASE_URL = "https://setry-worker.danyaplaksyvy.workers.dev"
+ANDROID_APP_LINKS_PACKAGE_NAME = "com.dps.setry.dev"
+ANDROID_APP_LINKS_SHA256_CERT_FINGERPRINTS = "3A:C4:B9:04:82:DA:CA:AF:87:59:4F:C0:D7:43:8B:07:BB:8C:81:DB:E1:D1:9B:A0:35:87:4C:B5:E3:41:F8:C1"
 TERMS_VERSION = "2026-07-23"
 PRIVACY_VERSION = "2026-07-23"
 
@@ -32,7 +36,7 @@ crons = ["17 * * * *"]
 [[hyperdrive]]
 binding = "HYPERDRIVE"
 # Replace after provisioning the Setry development Hyperdrive configuration.
-id = "00000000000000000000000000000000"
+id = "79389912608342d6ae63e473e3763988"
 
 [[r2_buckets]]
 binding = "PROFILE_AVATARS"
@@ -41,6 +45,6 @@ jurisdiction = "eu"
 
 [[d1_databases]]
 binding = "EXPENSES_DB"
-database_name = "setry-expenses-db"
+database_name = "setry-dev-expenses"
 # Replace after provisioning the Setry development D1 database.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "7bd1b422-8a7a-4b91-893c-66fb9ff8baf5"

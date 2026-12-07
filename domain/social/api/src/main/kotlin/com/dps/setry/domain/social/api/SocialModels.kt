@@ -18,6 +18,8 @@ data class PublicUserProfile(
     val displayName: String,
     val avatarUrl: String?,
     val relationshipState: RelationshipState,
+    /** Present only when the signed-in viewer is authorized to mutate this pending request. */
+    val pendingRequestId: FriendRequestId? = null,
 ) {
     init {
         require(displayName.isNotBlank()) { "Public display name must not be blank." }
@@ -65,9 +67,17 @@ value class InviteToken(val value: String) {
     }
 }
 
-fun parseSetryInvitationUrl(value: String?): InviteToken? {
+private val InvitationHosts = setOf(
+    "setry.app",
+    "setry-worker.danyaplaksyvy.workers.dev",
+)
+
+fun parseSetryInvitationUrl(
+    value: String?,
+    allowedHosts: Set<String> = InvitationHosts,
+): InviteToken? {
     val uri = runCatching { value?.let(java.net.URI::create) }.getOrNull() ?: return null
-    if (uri.scheme != "https" || uri.host != "setry.app" || uri.port != -1 || uri.userInfo != null) return null
+    if (uri.scheme != "https" || uri.host !in allowedHosts || uri.port != -1 || uri.userInfo != null) return null
     val segments = uri.path.split('/').filter(String::isNotEmpty)
     if (segments.size != 2 || segments[0] != "i") return null
     return InviteToken.parse(segments[1])
@@ -150,6 +160,8 @@ sealed interface SocialFailure {
     data object RequestCooldown : SocialFailure
     data object FriendLimitReached : SocialFailure
     data object InviteUnavailable : SocialFailure
+    /** The invite exists, but its one-time raw link was already returned and cannot be recovered. */
+    data object InviteLinkAlreadyCreated : SocialFailure
     data object Conflict : SocialFailure
     data object DependencyUnavailable : SocialFailure
     data class RateLimited(val retryAfterSeconds: Long?) : SocialFailure

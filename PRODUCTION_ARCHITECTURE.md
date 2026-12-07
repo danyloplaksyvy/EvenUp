@@ -296,7 +296,10 @@ The normalized rows support authorization, history, filtering, and future collab
 
 Logical tables:
 
-- `activity_events`: append-only actor, audience/subject, event type, aggregate reference, safe payload, and occurrence time.
+- `activity_events`: append-only actor, audience/subject, safe event type, aggregate reference,
+  occurrence/projection time, and no expense payload or external identity URL.
+- `activity_projection_receipts`: deterministic outbox projection deduplication and retry record.
+- `activity_feed_state`: account-scoped seen watermark and idempotent seen-operation state.
 - `outbox_events`: transactionally inserted event, payload, attempt count, next-attempt time, and published time.
 - `idempotency_records`: actor, route, key, request hash, processing state, stored response, and expiry; unique by actor/route/key.
 - `public_shares`: expense, random token hash, passcode hash/salt, expiry, revocation, and creation time.
@@ -305,7 +308,9 @@ Logical tables:
 - `usage_counters`: user, feature key, UTC billing period, atomically updated used amount, and policy version.
 - `account_deletion_requests`: user, request time, execution status, and completion time.
 
-Activity is a projection of committed domain events. It must never be required for the expense transaction to succeed, and it must be rebuildable from durable events where practical.
+Activity is a projection of committed domain events. It must never be required for the expense
+transaction to succeed, and it must be rebuildable from durable events where practical. The
+accepted first feed projects only expense-created, incoming-request, and friendship-created events.
 
 ## 9. API v2 contract
 
@@ -376,25 +381,24 @@ Expenses and history:
 
 ```http
 POST   /v2/expenses
-GET    /v2/expenses?cursor=<cursor>&role=all|owned|participant
 GET    /v2/expenses/:expenseId
-PATCH  /v2/expenses/:expenseId
-DELETE /v2/expenses/:expenseId
-POST   /v2/expenses/:expenseId/shares
-DELETE /v2/expenses/:expenseId/shares/:shareId
 ```
 
-The first production release allows only the owner to edit or delete an expense. Registered participants have read access while membership exists. Each create/update operation validates that money reconciles, participant references belong to the expense, allocations are complete, and the supplied version is current.
+The accepted Activity release is read-only after save. Owners and registered participants have
+detail access while membership exists. Create validates that money reconciles, participant
+references belong to the expense, and allocations are complete.
 
 Activity and billing:
 
 ```http
-GET  /v2/activity?cursor=<cursor>
+GET  /v2/activity?cursor=<cursor>&limit=<limit>
+POST /v2/activity/seen
 GET  /v2/entitlements
 POST /internal/webhooks/revenuecat
 ```
 
-The full activity endpoint may be released after expense history, but emitted event contracts must be introduced with the expense mutations so the feed can be built without another data-model rewrite.
+The bounded Activity endpoint is an accepted release. It returns exact unread count and opaque
+mark-seen cursor; the seen mutation advances monotonically and cannot mark later rows.
 
 AI jobs:
 
@@ -488,26 +492,31 @@ Recommended additions:
 
 :domain:account:api / :domain:account:impl
 :domain:social:api / :domain:social:impl
+:domain:activity:api / :domain:activity:impl
 :domain:entitlement:api / :domain:entitlement:impl
 
 :data:account:api / :data:account:impl
 :data:social:api / :data:social:impl
+:data:activity:api / :data:activity:impl
 :data:history:api / :data:history:impl
 :data:billing:api / :data:billing:impl
 
 :feature:account:api / :feature:account:impl
 :feature:friends:api / :feature:friends:impl
+:feature:activity:api / :feature:activity:impl
 :feature:history:api / :feature:history:impl
 :feature:subscription:api / :feature:subscription:impl
 ```
 
 Reuse the existing expense domain rather than creating a second history-specific expense model. Hilt remains the only dependency-injection framework.
 
-Room stores cached profiles, friends, history pages, entitlement display state, and sync metadata. Server responses are mapped into domain models; network DTOs and Room entities do not escape data implementations.
+Room stores cached profiles, friends, Activity pages/unread state, entitlement display state, and
+sync metadata. Server responses are mapped into domain models; network DTOs and Room entities do
+not escape data implementations.
 
 Initial offline behavior:
 
-- cached history and friends remain readable;
+- cached Activity and friends remain readable;
 - profile/social mutations require connectivity and expose retryable errors;
 - existing local expense drafts remain usable;
 - finalized server saves retry with the same idempotency key;
@@ -601,7 +610,7 @@ Never combine an irreversible schema contraction with the first code deployment 
 
 ### Phase P5 — Activity and hardening
 
-- Publish activity projections from the outbox and add the user feed if included in release scope.
+- Publish the accepted Activity projections from the outbox and expose the user feed/detail reads.
 - Run load, failure-injection, restore, privacy-deletion, and security tests.
 - Establish alerts, dashboards, incident runbooks, and migration exit criteria.
 

@@ -1,5 +1,5 @@
 <resources>
-    <string name="account_title">Account</string>
+    <string name="account_title">Profile</string>
     <string name="account_sign_in_top_bar">Sign in</string>
     <string name="account_setry_wordmark">Setry</string>
 
@@ -21,7 +21,10 @@
     <string name="account_not_signed_in">Not signed in</string>
     <string name="account_signed_in_with_google">Signed in with Google</string>
     <string name="account_signed_out_description">Create and share expenses locally. Sign in only when you use AI organization or receipt scanning.</string>
-    <string name="account_identity_privacy">Your name, email, and photo are shown from your Google-backed Firebase session. They are not copied to Setry’s Worker or D1 expense backend.</string>
+    <string name="account_identity_privacy">Your Google email remains private and is used only for authentication.</string>
+    <string name="account_public_profile_explanation">Your display name, @username, and Setry copy of your profile photo are visible to friends, exact-search results, and authenticated invitation recipients.</string>
+    <string name="account_settings">Profile settings</string>
+    <string name="account_open">Open</string>
     <string name="account_profile_photo_description">%1$s Google profile photo</string>
 
     <string name="account_features_heading">Account features</string>
@@ -62,7 +65,7 @@
     <string name="account_username_unavailable">Username is not available.</string>
     <string name="account_check_username">Check username</string>
     <string name="account_use_google_photo">Use my Google photo</string>
-    <string name="account_use_google_photo_body">Setry will copy it once to private profile storage. You can remove it later.</string>
+    <string name="account_use_google_photo_body">Setry automatically copies and keeps your Google photo in sync for your public Friends profile. You can remove it later to turn syncing off.</string>
     <string name="account_accept_legal">Accept Terms and Privacy</string>
     <string name="account_accept_legal_body">Required to create a server-backed Setry profile.</string>
     <string name="account_terms">Terms</string>
@@ -94,6 +97,8 @@
     <string name="account_error_photo">The Google photo could not be copied. Your initial will be used instead.</string>
     <string name="account_auth_friend_invite_title">Sign in to view your invitation</string>
     <string name="account_auth_friend_invite_body">Setry reveals the inviter only after authentication.</string>
+    <string name="account_auth_friends_title">Sign in to use Friends</string>
+    <string name="account_auth_friends_body">Your public Setry profile lets friends find you and join linked expenses.</string>
     <string name="account_social_heading">Friends</string>
     <string name="account_friends">Friends</string>
     <string name="account_friends_status">View and search</string>

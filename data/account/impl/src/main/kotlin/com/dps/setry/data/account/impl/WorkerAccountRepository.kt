@@ -16,9 +16,11 @@ import com.dps.setry.data.account.api.ProfileRepository
 import com.dps.setry.domain.account.api.Account
 import com.dps.setry.domain.account.api.AccountId
 import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.domain.account.api.AccountSessionFailureReason
 import com.dps.setry.domain.account.api.AccountState
 import com.dps.setry.domain.account.api.ActivateAccountCommand
 import com.dps.setry.domain.account.api.AvatarState
+import com.dps.setry.domain.account.api.AvatarSource
 import com.dps.setry.domain.account.api.Profile
 import com.dps.setry.domain.account.api.ProfileAvatar
 import com.dps.setry.domain.account.api.ProfileVersion
@@ -27,6 +29,9 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -42,6 +47,8 @@ class WorkerAccountRepository(
     private val json: Json = Json { ignoreUnknownKeys = true },
 ) : AccountRepository, ProfileRepository {
     private val mutableSession = MutableStateFlow<AccountSessionState>(AccountSessionState.Resolving)
+    private val resolutionMutex = Mutex()
+    private var inFlightResolution: CompletableDeferred<AccountSessionState>? = null
 
     override fun observeSession(): Flow<AccountSessionState> = mutableSession
 
@@ -56,16 +63,62 @@ class WorkerAccountRepository(
             return publish(AccountSessionState.SignedOut)
         }
         if (!enabled) return publish(AccountSessionState.GoogleOnly)
-        publish(AccountSessionState.Resolving)
-        return when (val result = client.get("/v2/account")) {
-            is WorkerApiResult.Success -> parseAccount(result.response.body).also { state ->
-                if (state is AccountSessionState.Ready) cache(state.account)
-                if (state is AccountSessionState.DeletionPending) cacheManager.lock()
-                publish(state)
+
+        var leader = false
+        val resolution = resolutionMutex.withLock {
+            inFlightResolution?.takeUnless { it.isCompleted } ?: CompletableDeferred<AccountSessionState>()
+                .also {
+                    inFlightResolution = it
+                    leader = true
+                }
+        }
+        if (!leader) return resolution.await()
+
+        // A foreground refresh must not replace usable account/profile content with a
+        // blocking loading state. Resolving is reserved for a genuinely cold session.
+        if (mutableSession.value !is AccountSessionState.Ready &&
+            mutableSession.value !is AccountSessionState.Offline
+        ) {
+            publish(AccountSessionState.Resolving)
+        }
+        return try {
+            val state = resolveRemote(forceRefresh)
+            resolution.complete(state)
+            state
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            resolution.cancel(cancelled)
+            throw cancelled
+        } catch (_: Throwable) {
+            val state = publish(
+                AccountSessionState.Failed(AccountSessionFailureReason.Unknown),
+            )
+            resolution.complete(state)
+            state
+        } finally {
+            resolutionMutex.withLock {
+                if (inFlightResolution === resolution) inFlightResolution = null
             }
-            is WorkerApiResult.Failure -> recoverOffline(result.error)
         }
     }
+
+    private suspend fun resolveRemote(forceRefresh: Boolean): AccountSessionState =
+        when (val result = client.get("/v2/account", forceCredentialRefresh = forceRefresh)) {
+            is WorkerApiResult.Success -> runCatching { parseAccount(result.response.body) }
+                .getOrElse {
+                    return publish(
+                        AccountSessionState.Failed(
+                            reason = AccountSessionFailureReason.InvalidResponse,
+                            retryable = false,
+                        ),
+                    )
+                }
+                .also { state ->
+                    if (state is AccountSessionState.Ready) cache(state.account)
+                    if (state is AccountSessionState.DeletionPending) cacheManager.lock()
+                    publish(state)
+                }
+            is WorkerApiResult.Failure -> recoverOffline(result.error)
+        }
 
     override suspend fun activate(command: ActivateAccountCommand): AccountSessionState {
         ensureEnabledAndSignedIn()
@@ -185,7 +238,25 @@ class WorkerAccountRepository(
                 )
             }
         }
-        return publish(AccountSessionState.Failed(retryable = true))
+        if (error is WorkerNetworkError.HttpFailure && error.statusCode == 401) {
+            cacheManager.lock()
+            return publish(AccountSessionState.SignedOut)
+        }
+        val code = (error as? WorkerNetworkError.HttpFailure)
+            ?.body
+            ?.let { ErrorCode.find(it)?.groupValues?.get(1) }
+        val reason = when {
+            isConnection -> AccountSessionFailureReason.Network
+            code == "APP_CHECK_REQUIRED" ||
+                code == "INVALID_APP_CHECK_TOKEN" ||
+                code == "APP_CHECK_TOKEN_EXPIRED" -> AccountSessionFailureReason.AppAttestation
+            code == "DATABASE_UNAVAILABLE" ||
+                code == "ACCOUNT_FOUNDATION_DISABLED" ||
+                (error as? WorkerNetworkError.HttpFailure)?.statusCode in setOf(502, 503, 504) ->
+                AccountSessionFailureReason.ServiceUnavailable
+            else -> AccountSessionFailureReason.Unknown
+        }
+        return publish(AccountSessionState.Failed(reason = reason))
     }
 
     private fun parseAccount(body: String): AccountSessionState {
@@ -247,6 +318,8 @@ class WorkerAccountRepository(
     private fun intentKey(): String = "android-${UUID.randomUUID()}"
 }
 
+private val ErrorCode = Regex("\"code\"\\s*:\\s*\"([A-Z0-9_]+)\"")
+
 private fun WorkerNetworkError.toAccountException(): AccountDataException {
     if (this !is WorkerNetworkError.HttpFailure) {
         return AccountDataException(
@@ -278,6 +351,8 @@ private fun Profile.toCache(): CachedProfileRecord = CachedProfileRecord(
     avatarState = avatar.state.name.uppercase(),
     avatarAvailable = avatar.available,
     avatarRevision = avatar.revision,
+    googleAvatarSyncEnabled = avatar.googleSyncEnabled,
+    avatarSource = avatar.source.name.uppercase(),
     version = version.value,
     updatedAt = updatedAt,
 )
@@ -292,6 +367,10 @@ private fun CachedProfileRecord.toDomain(): Profile = Profile(
             .getOrDefault(AvatarState.None),
         available = avatarAvailable,
         revision = avatarRevision,
+        googleSyncEnabled = googleAvatarSyncEnabled,
+        source = runCatching {
+            AvatarSource.valueOf(avatarSource.lowercase().replaceFirstChar(Char::uppercase))
+        }.getOrDefault(AvatarSource.None),
     ),
     updatedAt = updatedAt,
 )
@@ -343,13 +422,21 @@ private data class ProfileDto(
             },
             available = avatar.available,
             revision = avatar.revision,
+            googleSyncEnabled = avatar.googleSyncEnabled,
+            source = if (avatar.source == "GOOGLE") AvatarSource.Google else AvatarSource.None,
         ),
         updatedAt = updatedAt,
     )
 }
 
 @Serializable
-private data class AvatarDto(val state: String, val available: Boolean, val revision: Long)
+private data class AvatarDto(
+    val state: String,
+    val available: Boolean,
+    val revision: Long,
+    val googleSyncEnabled: Boolean = true,
+    val source: String = "NONE",
+)
 
 @Serializable
 private data class UsernameAvailabilityDto(val username: String, val available: Boolean)

@@ -544,6 +544,10 @@ class ReviewExpensePresenterTest {
         var savedPayload: FinalizedExpensePayload? = null
         var savedTarget: ExpenseSaveTarget? = null
 
+        override suspend fun getExpense(
+            expenseId: String,
+        ): com.dps.setry.domain.expense.api.SavedExpense = error("Not used by save-flow tests")
+
         override suspend fun saveFinalizedExpense(payload: FinalizedExpensePayload): SavedShareLink {
             if (shouldFail) error("Worker unavailable")
             savedPayload = payload

@@ -34,6 +34,8 @@ import com.dps.setry.data.account.impl.WorkerAccountRepository
 import com.dps.setry.data.social.api.SocialCacheLifecycle
 import com.dps.setry.data.social.impl.RoomSocialStore
 import com.dps.setry.data.social.impl.SocialDatabaseFactory
+import com.dps.setry.data.activity.api.ActivityCacheLifecycle
+import com.dps.setry.data.activity.impl.RoomActivityStore
 import com.dps.setry.domain.account.api.IdentitySession
 import com.dps.setry.domain.account.api.RequireAuthenticationUseCase
 import com.dps.setry.domain.account.api.ResumePendingAuthActionUseCase
@@ -55,6 +57,8 @@ import com.dps.setry.domain.account.impl.DefaultUpdateProfileUseCase
 import com.dps.setry.domain.account.impl.DefaultRequireAuthenticationUseCase
 import com.dps.setry.domain.account.impl.DefaultResumePendingAuthActionUseCase
 import com.dps.setry.domain.account.impl.DefaultSignOutUseCase
+import com.dps.setry.data.expense.api.ExpenseDraftRepository
+import com.dps.setry.domain.social.api.ConvertLinkedParticipantsToGuestsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -132,6 +136,11 @@ object AccountModule {
     fun provideRoomSocialStore(@ApplicationContext context: Context): RoomSocialStore =
         SocialDatabaseFactory.create(context)
 
+    @Provides
+    @Singleton
+    fun provideRoomActivityStore(@ApplicationContext context: Context): RoomActivityStore =
+        RoomActivityStore.create(context)
+
     @Provides fun provideAccountProfileCache(cache: RoomAccountCache): AccountProfileCache = cache
     @Provides fun provideSocialCacheLifecycle(cache: RoomSocialStore): SocialCacheLifecycle = cache
 
@@ -139,7 +148,8 @@ object AccountModule {
     fun provideAccountCacheManager(
         cache: RoomAccountCache,
         socialCache: SocialCacheLifecycle,
-    ): AccountScopedCacheManager = CompositeAccountScopedCacheManager(cache, socialCache)
+        activityCache: ActivityCacheLifecycle,
+    ): AccountScopedCacheManager = CompositeAccountScopedCacheManager(cache, socialCache, activityCache)
 
     @Provides
     @Singleton
@@ -167,7 +177,17 @@ object AccountModule {
         enabled = BuildConfig.ACCOUNT_FOUNDATION_ENABLED,
     )
 
-    @Provides fun provideAccountRepository(repository: WorkerAccountRepository): AccountRepository = repository
+    @Provides
+    @Singleton
+    fun provideAccountRepository(
+        repository: WorkerAccountRepository,
+        draftRepository: ExpenseDraftRepository,
+        convertLinkedParticipants: ConvertLinkedParticipantsToGuestsUseCase,
+    ): AccountRepository = DraftSafeAccountRepository(
+        delegate = repository,
+        draftRepository = draftRepository,
+        convertLinkedParticipants = convertLinkedParticipants,
+    )
     @Provides fun provideProfileRepository(repository: WorkerAccountRepository): ProfileRepository = repository
 
     @Provides

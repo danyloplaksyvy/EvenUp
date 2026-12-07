@@ -6,6 +6,7 @@ import android.content.Context
 import com.dps.setry.core.datastore.api.StringDataStore
 import com.dps.setry.data.social.api.FriendInviteInstallReferrer
 import com.dps.setry.data.social.api.PendingFriendInviteRepository
+import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.data.social.api.BlockedUsersRepository
 import com.dps.setry.data.social.api.FriendInvitesRepository
 import com.dps.setry.data.social.api.FriendRequestsRepository
@@ -17,6 +18,7 @@ import com.dps.setry.data.social.impl.WorkerSocialRepository
 import com.dps.setry.data.social.impl.DataStorePendingFriendInviteRepository
 import com.dps.setry.data.social.impl.FirebaseSocialAnalytics
 import com.dps.setry.data.social.impl.PlayFriendInviteInstallReferrer
+import com.dps.setry.data.social.impl.InMemoryPendingExpenseFriendSelection
 import com.dps.setry.domain.social.api.AcceptFriendInviteUseCase
 import com.dps.setry.domain.social.api.AcceptFriendRequestUseCase
 import com.dps.setry.domain.social.api.BlockUserUseCase
@@ -72,6 +74,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SocialModule {
+    @Provides
+    @Singleton
+    fun providePendingExpenseFriendSelection(): PendingExpenseFriendSelection =
+        InMemoryPendingExpenseFriendSelection()
+
     @Provides
     @Singleton
     fun providePendingFriendInviteRepository(

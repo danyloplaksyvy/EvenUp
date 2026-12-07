@@ -11,7 +11,7 @@ object DatabaseFactory {
             context.applicationContext,
             SetryDatabase::class.java,
             "setry_account_cache.db",
-        ).addMigrations(MIGRATION_1_2).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
         return RoomAccountCache(database.accountCacheDao())
     }
 
@@ -43,6 +43,17 @@ object DatabaseFactory {
             )
             database.execSQL("DROP TABLE account_profiles")
             database.execSQL("ALTER TABLE account_profiles_new RENAME TO account_profiles")
+        }
+    }
+
+    private val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                "ALTER TABLE account_profiles ADD COLUMN googleAvatarSyncEnabled INTEGER NOT NULL DEFAULT 1",
+            )
+            database.execSQL(
+                "ALTER TABLE account_profiles ADD COLUMN avatarSource TEXT NOT NULL DEFAULT 'NONE'",
+            )
         }
     }
 }

@@ -17,10 +17,14 @@ class InviteTokenTest {
     }
 
     @Test
-    fun `invitation URL accepts only the exact Setry host and path`() {
+    fun `invitation URL accepts only configured Setry hosts and the exact path`() {
         val token = "a".repeat(43)
 
         assertEquals(token, parseSetryInvitationUrl("https://setry.app/i/$token")?.value)
+        assertEquals(
+            token,
+            parseSetryInvitationUrl("https://setry-worker.danyaplaksyvy.workers.dev/i/$token")?.value,
+        )
         assertNull(parseSetryInvitationUrl("http://setry.app/i/$token"))
         assertNull(parseSetryInvitationUrl("https://evil.test/i/$token"))
         assertNull(parseSetryInvitationUrl("https://setry.app.evil.test/i/$token"))

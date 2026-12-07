@@ -9,6 +9,8 @@ data class CachedProfileRecord(
     val avatarState: String,
     val avatarAvailable: Boolean,
     val avatarRevision: Long,
+    val googleAvatarSyncEnabled: Boolean = true,
+    val avatarSource: String = "NONE",
     val version: Long,
     val updatedAt: String,
 )

@@ -1,0 +1,131 @@
+package com.dps.setry.feature.activity.impl
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.dps.setry.core.model.UserId
+import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.data.activity.api.ActivityRepository
+import com.dps.setry.data.expense.api.ExpenseRepository
+import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.domain.activity.api.ActivityFailure
+import com.dps.setry.domain.activity.api.ActivityFeed
+import com.dps.setry.domain.activity.api.ActivityResult
+import com.dps.setry.domain.expense.api.SavedExpense
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+internal enum class ActivityAccess { RESOLVING, SIGNED_OUT, ACTIVATION_REQUIRED, READY, UNAVAILABLE }
+
+internal data class ActivityUiState(
+    val access: ActivityAccess = ActivityAccess.RESOLVING,
+    val feed: ActivityFeed = ActivityFeed(),
+    val isRefreshing: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val error: ActivityFailure? = null,
+    val offline: Boolean = false,
+)
+
+internal class ActivityViewModel(
+    accounts: AccountRepository,
+    private val repository: ActivityRepository,
+) : ViewModel() {
+    private val owner = MutableStateFlow<UserId?>(null)
+    private val access = MutableStateFlow(ActivityAccess.RESOLVING)
+    private val refreshing = MutableStateFlow(false)
+    private val loadingMore = MutableStateFlow(false)
+    private val error = MutableStateFlow<ActivityFailure?>(null)
+    private val offline = MutableStateFlow(false)
+    private var lastMarkedCursorSync: Long? = null
+
+    private val feed = owner.flatMapLatest { it?.let(repository::observeFeed) ?: flowOf(ActivityFeed()) }
+    val state: StateFlow<ActivityUiState> = combine(
+        access, feed, refreshing, loadingMore, error,
+    ) { resolvedAccess, cached, isRefreshing, isLoadingMore, failure ->
+        ActivityUiState(resolvedAccess, cached, isRefreshing, isLoadingMore, failure)
+    }.combine(offline) { current, isOffline ->
+        current.copy(offline = isOffline)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
+
+    init {
+        viewModelScope.launch {
+            accounts.observeSession().collect { session ->
+                owner.value = when (session) {
+                    is AccountSessionState.Ready -> UserId(session.account.id.value)
+                    is AccountSessionState.Offline -> UserId(session.account.id.value)
+                    else -> null
+                }
+                offline.value = session is AccountSessionState.Offline
+                access.value = when (session) {
+                    AccountSessionState.Resolving -> ActivityAccess.RESOLVING
+                    AccountSessionState.SignedOut, AccountSessionState.GoogleOnly -> ActivityAccess.SIGNED_OUT
+                    AccountSessionState.ActivationRequired -> ActivityAccess.ACTIVATION_REQUIRED
+                    is AccountSessionState.Ready, is AccountSessionState.Offline -> ActivityAccess.READY
+                    else -> ActivityAccess.UNAVAILABLE
+                }
+            }
+        }
+    }
+
+    fun refresh() {
+        val active = owner.value ?: return
+        viewModelScope.launch {
+            refreshing.value = true
+            error.value = (repository.refresh(active) as? ActivityResult.Failure)?.reason
+            refreshing.value = false
+        }
+    }
+
+    fun loadMore() {
+        val active = owner.value ?: return
+        if (loadingMore.value || state.value.feed.nextCursor == null) return
+        viewModelScope.launch {
+            loadingMore.value = true
+            error.value = (repository.loadNextPage(active) as? ActivityResult.Failure)?.reason
+            loadingMore.value = false
+        }
+    }
+
+    fun firstPageDisplayed() {
+        val active = owner.value ?: return
+        val sync = state.value.feed.lastSuccessfulSyncEpochMillis ?: return
+        if (lastMarkedCursorSync == sync) return
+        lastMarkedCursorSync = sync
+        viewModelScope.launch { repository.markSeen(active) }
+    }
+}
+
+internal data class ExpenseDetailUiState(
+    val expense: SavedExpense? = null,
+    val loading: Boolean = true,
+    val failed: Boolean = false,
+)
+
+internal class ExpenseDetailViewModel(
+    expenseId: String,
+    repository: ExpenseRepository,
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(ExpenseDetailUiState())
+    val state: StateFlow<ExpenseDetailUiState> = mutableState
+
+    init {
+        viewModelScope.launch {
+            runCatching { repository.getExpense(expenseId) }.fold(
+                onSuccess = { mutableState.value = ExpenseDetailUiState(expense = it, loading = false) },
+                onFailure = { mutableState.value = ExpenseDetailUiState(loading = false, failed = true) },
+            )
+        }
+    }
+}
+
+internal inline fun <reified T : ViewModel> activityViewModelFactory(crossinline create: () -> T) =
+    object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <V : ViewModel> create(modelClass: Class<V>): V = create() as V
+    }

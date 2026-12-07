@@ -18,6 +18,7 @@ test("PostgreSQL migrations support empty and previous schemas and are idempoten
     "0001_accounts.sql",
     "0002_friends_ready_accounts.sql",
     "0003_social_and_v2_expenses.sql",
+    "0004_activity_and_google_avatar_sync.sql",
   ].map((name) => readFile(new URL(`../../postgres-migrations/${name}`, import.meta.url), "utf8")));
 
   try {
@@ -90,6 +91,27 @@ test("PostgreSQL migrations support empty and previous schemas and are idempoten
       `;
       assert.equal(foundationTables.count, 7);
 
+      const [activityTables] = await sql`
+        SELECT count(*)::int AS count
+        FROM information_schema.tables
+        WHERE table_schema = ${schema}
+          AND table_name IN (
+            'activity_events', 'activity_projection_receipts', 'activity_feed_state'
+          )
+      `;
+      assert.equal(activityTables.count, 3);
+
+      const [avatarSyncColumns] = await sql`
+        SELECT count(*)::int AS count
+        FROM information_schema.columns
+        WHERE table_schema = ${schema}
+          AND table_name = 'profiles'
+          AND column_name IN (
+            'google_avatar_sync_enabled', 'avatar_source', 'avatar_content_hash'
+          )
+      `;
+      assert.equal(avatarSyncColumns.count, 3);
+
       const [pairLock] = await sql`
         SELECT count(*)::int AS count
         FROM information_schema.routines
@@ -109,6 +131,17 @@ test("PostgreSQL migrations support empty and previous schemas and are idempoten
           total_minor: "1299",
           snapshot_schema_version: 2,
         });
+        const [backfill] = await sql`
+          SELECT count(*)::int AS events,
+                 count(*) FILTER (
+                   WHERE state.seen_event_id = activity.id
+                 )::int AS seen
+          FROM activity_events activity
+          LEFT JOIN activity_feed_state state
+            ON state.user_id = activity.audience_user_id
+          WHERE activity.event_type = 'EXPENSE_CREATED'
+        `;
+        assert.deepEqual(backfill, { events: 1, seen: 1 });
       }
     }
   } finally {

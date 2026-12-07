@@ -1,5 +1,6 @@
 package com.dps.setry.feature.expenseflow.impl.navigation
 
+import com.dps.setry.core.model.UserId
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
 import com.dps.setry.core.camera.api.ReceiptCaptureTargetFactory
@@ -15,6 +16,8 @@ import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.data.receipt.api.ReceiptRepository
 import com.dps.setry.data.account.api.PendingAuthActionRepository
 import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.data.account.api.ProfileRepository
+import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.domain.account.api.RequireAuthenticationUseCase
 import com.dps.setry.domain.account.api.ResumePendingAuthActionUseCase
 import com.dps.setry.feature.account.api.AccountDestination
@@ -96,15 +99,21 @@ object ExpenseFlowNavigationModule {
         pendingActions: PendingAuthActionRepository,
         resumePendingAction: ResumePendingAuthActionUseCase,
         accountRepository: AccountRepository,
+        profileRepository: ProfileRepository,
         observeFriends: ObserveFriendsUseCase,
         searchUserByUsername: SearchUserByUsernameUseCase,
         selectFriendForExpense: SelectFriendForExpenseUseCase,
         sendFriendRequest: SendFriendRequestUseCase,
         socialAnalytics: SocialAnalytics,
         convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase,
+        pendingExpenseFriend: PendingExpenseFriendSelection,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
-            entry<NewExpenseDestination> {
+            entry<NewExpenseDestination> { destination ->
+                androidx.compose.runtime.LaunchedEffect(destination.instanceId) {
+                    destination.preselectedFriendId?.let { pendingExpenseFriend.select(UserId(it)) }
+                        ?: pendingExpenseFriend.clear()
+                }
                 NewExpenseRoute(
                     interpreter = aiExpenseInterpreter,
                     sessionRepository = aiExpenseSessionRepository,
@@ -116,6 +125,7 @@ object ExpenseFlowNavigationModule {
                     networkStatus = networkStatus,
                     requireAuthentication = requireAuthentication,
                     pendingActions = pendingActions,
+                    profileRepository = profileRepository,
                     resumePendingAction = resumePendingAction,
                     onAuthenticationRequired = {
                         navigator.navigate(ContextualGoogleSignInDestination(it))
@@ -139,6 +149,7 @@ object ExpenseFlowNavigationModule {
                     networkStatus = networkStatus,
                     requireAuthentication = requireAuthentication,
                     pendingActions = pendingActions,
+                    profileRepository = profileRepository,
                     resumePendingAction = resumePendingAction,
                     onAuthenticationRequired = {
                         navigator.navigate(ContextualGoogleSignInDestination(it))
@@ -207,6 +218,7 @@ object ExpenseFlowNavigationModule {
                     selectFriendForExpense = selectFriendForExpense,
                     sendFriendRequest = sendFriendRequest,
                     analytics = socialAnalytics,
+                    pendingExpenseFriend = pendingExpenseFriend,
                     onBack = navigator::navigateBack,
                     onContinue = { navigator.navigate(AssignItemsDestination) },
                 )
@@ -222,6 +234,7 @@ object ExpenseFlowNavigationModule {
                     selectFriendForExpense = selectFriendForExpense,
                     sendFriendRequest = sendFriendRequest,
                     analytics = socialAnalytics,
+                    pendingExpenseFriend = pendingExpenseFriend,
                     onBack = navigator::navigateBack,
                     onContinue = { navigator.navigateBack() },
                 )
@@ -284,7 +297,11 @@ object ExpenseFlowNavigationModule {
                     onEditAssignments = { navigator.navigate(EditAssignmentsDestination) },
                     onEditFees = { navigator.navigate(EditFeesDestination) },
                     onSaved = { shareUrl, guestPasscode ->
-                        navigator.replaceAll(
+                        // The confirmation is a secondary Add destination. Replacing the
+                        // entire stack made it look like a top-level root, which exposed the
+                        // app bottom bar and gave it root Back behavior.
+                        navigator.resetExpenseFlow(NewExpenseDestination.fresh())
+                        navigator.navigate(
                             ExpenseSavedDestination(
                                 shareUrl = shareUrl,
                                 guestPasscode = guestPasscode,

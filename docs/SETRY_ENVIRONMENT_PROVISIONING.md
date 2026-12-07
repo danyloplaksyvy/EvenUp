@@ -8,12 +8,15 @@ new Setry resources before enabling authentication or deploying a Worker.
 
 | Environment | Android application ID | API origin |
 | --- | --- | --- |
-| Development | `com.dps.setry.dev` | `https://dev-api.setry.app` |
+| Development | `com.dps.setry.dev` | `https://setry-worker.danyaplaksyvy.workers.dev` |
 | Staging | `com.dps.setry.staging` | `https://staging-api.setry.app` |
 | Production | `com.dps.setry` | `https://api.setry.app` |
 
-Public guest shares use `https://setry.app/e/{shareId}`. Friends invitations will use
-`https://setry.app/i/{token}`.
+The production contract remains `https://setry.app/e/{shareId}` for guest shares and
+`https://setry.app/i/{token}` for Friends invitations. Until that domain exists, development
+shares and invitation landing pages use the Worker origin. The development Android flavor also
+associates invitation App Links with `setry-worker.danyaplaksyvy.workers.dev`; staging and
+production keep `setry.app` and are not verified until that domain exists.
 
 ## Firebase and Android
 
@@ -56,7 +59,9 @@ Worker variables for the Friends vertical slice:
 | `FRIEND_SEARCHES_PER_MINUTE` | `30` | `30` |
 | `FRIEND_REQUESTS_PER_DAY` | `20` | `20` |
 | `FRIEND_INVITES_PER_DAY` | `10` | `10` |
-| `PUBLIC_WEB_BASE_URL` | `https://setry.app` | `https://setry.app` |
+| `PUBLIC_WEB_BASE_URL` | current `workers.dev` origin until the domain exists | `https://setry.app` |
+| `ANDROID_APP_LINKS_PACKAGE_NAME` | `com.dps.setry.dev` | matching environment application ID |
+| `ANDROID_APP_LINKS_SHA256_CERT_FINGERPRINTS` | development signing SHA-256 fingerprint | release signing SHA-256 fingerprint(s) |
 
 Missing feature flags are treated as disabled. The checked-in development Wrangler file enables
 the three feature flags for local validation only; this branch does not provision or deploy any
@@ -64,10 +69,20 @@ external resource.
 
 ## Play and App Links
 
-Create the Play application for `com.dps.setry`. Before Friends invitations are enabled, serve
-`https://setry.app/.well-known/assetlinks.json` with the production application ID and release
-certificate SHA-256 fingerprint. Configure the invite landing route and Install Referrer only
-after the Friends invitation task is implemented.
+The Worker serves `/.well-known/assetlinks.json` from the two Android variables above and fails
+closed when either is missing. It never includes inviter data. Development must set the package to
+`com.dps.setry.dev`, use the certificate that signed the installed APK, deploy only the development
+Worker, and verify association with:
+
+```shell
+adb shell pm verify-app-links --re-verify com.dps.setry.dev
+adb shell pm get-app-links com.dps.setry.dev
+```
+
+Create the Play application for `com.dps.setry`. Before production Friends invitations are
+enabled, serve `https://setry.app/.well-known/assetlinks.json` with the production application ID
+and release certificate SHA-256 fingerprint. Keep staging and production unchanged until their
+domains and release signing identities are provisioned.
 
 ## Safe rollout
 

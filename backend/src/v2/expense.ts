@@ -35,7 +35,7 @@ interface ParticipantSnapshot {
 }
 
 export function isExpensePath(path: string): boolean {
-  return path === "/v2/expenses";
+  return path === "/v2/expenses" || /^\/v2\/expenses\/[0-9a-f-]{36}$/iu.test(path);
 }
 
 export async function handleExpenseRequest(
@@ -48,11 +48,38 @@ export async function handleExpenseRequest(
   try {
     requireFeature(env.ACCOUNT_FOUNDATION_ENABLED, "ACCOUNT_FOUNDATION_DISABLED");
     requireFeature(env.V2_EXPENSES_ENABLED, "V2_EXPENSES_DISABLED");
-    if (request.method !== "POST" || new URL(request.url).pathname !== "/v2/expenses") {
-      throw new V2HttpError(404, "NOT_FOUND");
-    }
+    const path = new URL(request.url).pathname;
     sql = database(env);
     const account = await requireActiveAccount(sql, identity);
+    if (request.method === "GET" && /^\/v2\/expenses\/[0-9a-f-]{36}$/iu.test(path)) {
+      const expenseId = path.split("/").at(-1)!;
+      const [saved] = await sql`
+        SELECT expense.id::text, expense.owner_user_id::text, expense.created_at, expense.payload
+        FROM account_expenses expense
+        WHERE expense.id = ${expenseId}::uuid AND expense.state = 'ACTIVE'
+          AND (
+            expense.owner_user_id = ${account.userId}::uuid OR EXISTS (
+              SELECT 1 FROM expense_participants participant
+              WHERE participant.expense_id = expense.id
+                AND participant.linked_user_id = ${account.userId}::uuid
+            )
+          )
+        LIMIT 1
+      `;
+      if (!saved) throw new V2HttpError(404, "NOT_FOUND");
+      return jsonResult({
+        status: 200,
+        body: {
+          expenseId: String(saved.id),
+          createdAt: new Date(saved.created_at).toISOString(),
+          role: String(saved.owner_user_id) === account.userId ? "OWNER" : "PARTICIPANT",
+          snapshot: safeExpenseSnapshot(saved.payload),
+        },
+      }, requestId);
+    }
+    if (request.method !== "POST" || path !== "/v2/expenses") {
+      throw new V2HttpError(404, "NOT_FOUND");
+    }
     const payload = await safeJson(request);
     const validation = validateAuthenticatedExpense(payload, account.userId);
     if (validation) throw new V2HttpError(400, "INVALID_EXPENSE_PAYLOAD", { reason: validation });
@@ -147,6 +174,20 @@ export async function handleExpenseRequest(
   } finally {
     if (sql) await sql.end();
   }
+}
+
+function safeExpenseSnapshot(value: unknown): Record<string, unknown> {
+  const snapshot = value && typeof value === "object" && !Array.isArray(value)
+    ? { ...(value as Record<string, unknown>) }
+    : typeof value === "string"
+      ? JSON.parse(value) as Record<string, unknown>
+      : {};
+  delete snapshot.guestAccess;
+  delete snapshot.guestPasscode;
+  delete snapshot.passcode;
+  delete snapshot.shareId;
+  delete snapshot.shareUrl;
+  return snapshot;
 }
 
 export function validateAuthenticatedExpense(payload: unknown, actorUserId: string): string | null {

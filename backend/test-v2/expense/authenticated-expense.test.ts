@@ -63,9 +63,9 @@ async function withExpenseFoundation(
   }
 }
 
-function identity(): VerifiedIdentity {
+function identity(principal = "firebase-owner"): VerifiedIdentity {
   return {
-    principal: "firebase-owner",
+    principal,
     issuedAt: Math.floor(Date.now() / 1000),
     authenticatedAt: Math.floor(Date.now() / 1000),
     provider: "GOOGLE",
@@ -202,6 +202,37 @@ test("v2 save reports only local participant refs for ineligible links", {
   assert.equal(body.error.code, "LINKED_PARTICIPANT_NOT_ELIGIBLE");
   assert.deepEqual(body.error.details, { participantRefs: ["participant_2"] });
   assert.equal(JSON.stringify(body).includes(users.stranger), false);
+}));
+
+test("authenticated detail allows owner and linked participant but hides share credentials", {
+  skip: skipReason,
+}, async () => withExpenseFoundation(async (_sql, env, users) => {
+  const saved = await handleExpenseRequest(
+    saveRequest(linkedPayload(users.owner, users.friend), "expense-detail-save-01"),
+    env,
+    identity("firebase-owner"),
+    "expense-detail-save",
+  );
+  const { expenseId } = await saved.json() as { expenseId: string };
+  const request = () => new Request(`https://api.setry.app/v2/expenses/${expenseId}`);
+
+  const owner = await handleExpenseRequest(request(), env, identity("firebase-owner"), "owner-read");
+  const participant = await handleExpenseRequest(request(), env, identity("firebase-friend"), "friend-read");
+  const stranger = await handleExpenseRequest(request(), env, identity("firebase-stranger"), "stranger-read");
+
+  assert.equal(owner.status, 200);
+  assert.equal(participant.status, 200);
+  assert.equal(stranger.status, 404);
+  const ownerBody = await owner.json() as Record<string, unknown>;
+  const participantBody = await participant.json() as Record<string, unknown>;
+  assert.equal(ownerBody.role, "OWNER");
+  assert.equal(participantBody.role, "PARTICIPANT");
+  for (const payload of [ownerBody, participantBody]) {
+    const serialized = JSON.stringify(payload).toLowerCase();
+    assert.equal(serialized.includes("passcode"), false);
+    assert.equal(serialized.includes("shareid"), false);
+    assert.equal(serialized.includes("guestaccess"), false);
+  }
 }));
 
 test("guest lookup falls back to anonymous D1 when PostgreSQL has no matching share", {

@@ -2,6 +2,7 @@ package com.dps.setry.di
 
 import com.dps.setry.core.database.api.AccountScopedCacheManager
 import com.dps.setry.data.social.api.SocialCacheLifecycle
+import com.dps.setry.data.activity.api.ActivityCacheLifecycle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -12,7 +13,7 @@ class CompositeAccountScopedCacheManagerTest {
     fun `account switch clears the previous social owner`() = runBlocking {
         val account = FakeAccountCache()
         val social = FakeSocialCache()
-        val manager = CompositeAccountScopedCacheManager(account, social)
+        val manager = CompositeAccountScopedCacheManager(account, social, FakeActivityCache())
 
         manager.replaceActiveAccount("account-a")
         manager.replaceActiveAccount("account-b")
@@ -26,7 +27,7 @@ class CompositeAccountScopedCacheManagerTest {
     fun `sign out locks and clears social cache`() = runBlocking {
         val account = FakeAccountCache()
         val social = FakeSocialCache()
-        val manager = CompositeAccountScopedCacheManager(account, social)
+        val manager = CompositeAccountScopedCacheManager(account, social, FakeActivityCache())
         manager.replaceActiveAccount("account-a")
 
         manager.lock()
@@ -82,5 +83,11 @@ class CompositeAccountScopedCacheManagerTest {
             if (active == accountId) active = null
             if (last == accountId) last = null
         }
+    }
+
+    private class FakeActivityCache : ActivityCacheLifecycle {
+        override suspend fun replaceActiveAccount(accountId: String) = Unit
+        override suspend fun lock() = Unit
+        override suspend fun clearAccount(accountId: String) = Unit
     }
 }

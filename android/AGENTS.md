@@ -12,6 +12,7 @@ Before Android implementation, read:
 - `ARCHITECTURE.md`
 - `MVP_SCOPE.md`
 - `PRD_FRIENDS.md` and `TASK_FRIENDS_IMPLEMENTATION.md` for Friends work
+- `PRD_ACTIVITY.md` and `TASK_ACTIVITY_IMPLEMENTATION.md` for Activity, shell, and loading work
 - `PRODUCTION_ARCHITECTURE.md` for linked participants and authenticated v2 flows
 - `CALCULATIONS.md` for domain/calculation work
 - `DESIGN_SYSTEM.md` for UI work

@@ -35,7 +35,10 @@ interface WorkerApiClient {
 }
 
 interface AuthenticatedWorkerApiClient {
-    suspend fun get(path: String): WorkerApiResult
+    suspend fun get(
+        path: String,
+        forceCredentialRefresh: Boolean = false,
+    ): WorkerApiResult
 
     suspend fun sendJson(
         method: String,

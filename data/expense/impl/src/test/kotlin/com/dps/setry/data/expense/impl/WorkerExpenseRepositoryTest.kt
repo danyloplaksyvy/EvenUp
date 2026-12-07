@@ -237,6 +237,59 @@ class WorkerExpenseRepositoryTest {
         )
     }
 
+    @Test
+    fun `authenticated detail maps exact total-only snapshot without guest credentials`() = runBlocking {
+        val authenticated = FakeAuthenticatedWorkerApiClient(
+            WorkerApiResult.Success(
+                WorkerApiResponse(
+                    200,
+                    """{
+                      "expenseId":"11111111-1111-4111-8111-111111111111",
+                      "createdAt":"2026-08-13T10:00:00Z",
+                      "role":"PARTICIPANT",
+                      "snapshot":{
+                        "schemaVersion":2,
+                        "title":"Coffee",
+                        "receipt":{
+                          "merchantName":"Coffee","transactionDate":"2026-08-13","currency":"EUR",
+                          "items":[],"fees":[],"subtotalMinor":1001,"totalMinor":1001,
+                          "pricingMode":"TOTAL_ONLY",
+                          "descriptiveItems":[{"id":"detail-1","name":"Coffee and cake","quantity":2}]
+                        },
+                        "participants":[
+                          {"id":"p1","name":"Anna","displayNameSnapshot":"Anna","linkedUserId":null,"source":"SELF","creationOrder":0,"isSavedLocalName":false},
+                          {"id":"p2","name":"Ben","displayNameSnapshot":"Ben","linkedUserId":null,"source":"FRIEND","creationOrder":1,"isSavedLocalName":false}
+                        ],
+                        "payerParticipantId":"p1","itemAssignments":[],"feeAllocations":[],
+                        "summary":{"receiptTotalMinor":1001,"participantSummaries":[
+                          {"participantId":"p1","assignedItemTotalMinor":0,"allocatedFeeTotalMinor":0,"discountCreditTotalMinor":0,"shareMinor":501,"paidMinor":1001,"netBalanceMinor":500,"baseShareMinor":501},
+                          {"participantId":"p2","assignedItemTotalMinor":0,"allocatedFeeTotalMinor":0,"discountCreditTotalMinor":0,"shareMinor":500,"paidMinor":0,"netBalanceMinor":-500,"baseShareMinor":500}
+                        ],"settlementRows":[{"fromParticipantId":"p2","toParticipantId":"p1","amountMinor":500}]},
+                        "baseAllocation":{"mode":"EQUAL","shares":[
+                          {"participantId":"p1","amountMinor":501},{"participantId":"p2","amountMinor":500}
+                        ]}
+                      }
+                    }""".trimIndent(),
+                ),
+            ),
+        )
+        val repository = WorkerExpenseRepository(
+            workerApiClient = FakeWorkerApiClient("{}"),
+            shareLinkResponseMapper = DefaultShareLinkResponseMapper(),
+            authenticatedWorkerApiClient = authenticated,
+            v2Enabled = true,
+        )
+
+        val expense = repository.getExpense("11111111-1111-4111-8111-111111111111")
+
+        assertEquals("/v2/expenses/11111111-1111-4111-8111-111111111111", authenticated.lastPath)
+        assertEquals(1_001L, expense.snapshot.total.value)
+        assertEquals(listOf(501L, 500L), expense.snapshot.baseShares.map { it.amount.value })
+        assertEquals("Coffee and cake", expense.snapshot.descriptiveItems.single().label)
+        assertEquals(501L, expense.snapshot.participantSummaries.first().baseShare.value)
+        assertEquals(500L, expense.snapshot.settlements.single().amount.value)
+    }
+
     private fun finalizedPayload(): FinalizedExpensePayload = FinalizedExpensePayload(
         draftId = ExpenseDraftId("draft-1"),
         receipt = Receipt(
@@ -338,7 +391,10 @@ class WorkerExpenseRepositoryTest {
         var lastBody: String? = null
         var lastHeaders: Map<String, String> = emptyMap()
 
-        override suspend fun get(path: String): WorkerApiResult = error("Not used.")
+        override suspend fun get(path: String, forceCredentialRefresh: Boolean): WorkerApiResult {
+            lastPath = path
+            return result
+        }
 
         override suspend fun sendJson(
             method: String,

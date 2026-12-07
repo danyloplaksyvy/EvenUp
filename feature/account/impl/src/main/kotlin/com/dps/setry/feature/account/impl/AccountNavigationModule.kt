@@ -1,6 +1,7 @@
 package com.dps.setry.feature.account.impl
 
 import android.app.Activity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -15,6 +16,7 @@ import com.dps.setry.core.auth.api.AuthenticationProvider
 import com.dps.setry.core.auth.api.ReauthenticationManager
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
+import com.dps.setry.core.navigation.api.TopLevelDestination
 import com.dps.setry.data.account.api.PendingAuthActionRepository
 import com.dps.setry.data.account.api.LegalAcceptanceRepository
 import com.dps.setry.data.account.api.ProfileRepository
@@ -28,7 +30,9 @@ import com.dps.setry.domain.account.api.ProtectedAuthActionType
 import com.dps.setry.domain.account.api.ResumePendingAuthActionUseCase
 import com.dps.setry.domain.account.api.SignOutUseCase
 import com.dps.setry.feature.account.api.AccountDestination
+import com.dps.setry.feature.account.api.AccountActivationReason
 import com.dps.setry.feature.account.api.AccountSetupDestination
+import com.dps.setry.feature.account.api.AuthenticationReason
 import com.dps.setry.feature.account.api.DeleteAccountDestination
 import com.dps.setry.feature.account.api.EditAccountProfileDestination
 import com.dps.setry.feature.account.api.ContextualGoogleSignInDestination
@@ -109,12 +113,37 @@ object AccountNavigationModule {
                     state = state,
                     reason = destination.reason,
                     onGoogle = {
-                        model.authenticate(activity) {
-                            continuePendingAction(
-                                navigator,
-                                pendingActions,
-                                resumePendingAction,
-                            )
+                        model.authenticate(activity) { accountState ->
+                            when (accountState) {
+                                AccountSessionState.ActivationRequired -> if (
+                                    destination.reason == AuthenticationReason.Friends ||
+                                    destination.reason == AuthenticationReason.FriendInvite
+                                ) {
+                                    navigator.navigate(AccountSetupDestination(AccountActivationReason.Friends))
+                                } else {
+                                    continuePendingAction(
+                                        navigator,
+                                        pendingActions,
+                                        resumePendingAction,
+                                    )
+                                }
+                                is AccountSessionState.Ready,
+                                is AccountSessionState.Offline,
+                                -> continuePendingAction(
+                                    navigator,
+                                    pendingActions,
+                                    resumePendingAction,
+                                )
+                                is AccountSessionState.Failed,
+                                is AccountSessionState.DeletionPending,
+                                AccountSessionState.GoogleOnly,
+                                AccountSessionState.SignedOut,
+                                AccountSessionState.Resolving,
+                                -> if (
+                                    destination.reason == AuthenticationReason.Friends ||
+                                    destination.reason == AuthenticationReason.FriendInvite
+                                ) navigator.navigateBack()
+                            }
                         }
                     },
                     onCancel = cancelAuthentication,
@@ -137,7 +166,11 @@ object AccountNavigationModule {
                 AccountScreen(
                     state = state,
                     onSignIn = {
-                        model.authenticate(activity) { Unit }
+                        model.authenticate(activity) { accountState ->
+                            if (accountState is AccountSessionState.ActivationRequired) {
+                                navigator.navigate(AccountSetupDestination())
+                            }
+                        }
                     },
                     onSignOut = {
                         model.signOut { Unit }
@@ -152,6 +185,8 @@ object AccountNavigationModule {
                     onFriends = { navigator.navigate(FriendsDestination) },
                     onRequests = { navigator.navigate(FriendRequestsDestination) },
                     onBlockedUsers = { navigator.navigate(BlockedUsersDestination) },
+                    termsUrl = legal.termsUrl,
+                    privacyUrl = legal.privacyUrl,
                     onBack = navigator::navigateBack,
                 )
             }
@@ -194,7 +229,7 @@ object AccountNavigationModule {
                     onConfirmationChange = model::setDeletionConfirmation,
                     onDelete = {
                         model.deleteAccount(activity) {
-                            navigator.replaceAll(NewExpenseDestination.fresh())
+                            navigator.resetExpenseFlow(NewExpenseDestination.fresh())
                         }
                     },
                     onBack = navigator::navigateBack,
@@ -214,12 +249,14 @@ private suspend fun continuePendingAction(
         ProtectedAuthActionType.OpenReceiptScan -> {
             val claimed = resumePendingAction.claim(pending.id)
             if (claimed != null) resumePendingAction.complete(claimed.id)
-            navigator.replaceAll(NewExpenseDestination.fresh())
+            navigator.resetExpenseFlow(NewExpenseDestination.fresh())
             navigator.navigate(ReceiptScanDestination)
         }
         ProtectedAuthActionType.SubmitAiDescription,
         ProtectedAuthActionType.SubmitAiClarification,
-        -> navigator.replaceAll(NewExpenseDestination.fresh())
+        -> {
+            navigator.resetExpenseFlow(NewExpenseDestination.fresh())
+        }
         null -> navigator.navigateBack()
     }
 }

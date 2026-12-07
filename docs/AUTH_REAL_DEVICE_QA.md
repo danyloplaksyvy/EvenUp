@@ -1,34 +1,34 @@
 # Practical MVP Authentication Real-Device QA
 
-**Verification date:** 29 July 2026
+**Verification date:** 3 August 2026
 
-**Branch:** `codex/feature/authentication-profile`
+**Branch:** `codex/feature/setry-friends`
 
 **Build:** `devDebug`
 
 **Device:** Samsung SM-A175F, Android 16 / API 36
 
-**Scoped verdict:** **Reliable for Google cost authorization; Friends-ready account extension
-awaits deployed-environment verification**
+**Scoped verdict:** **Friends implementation, automated gates, App Check, and the enabled account
+boundary pass; active-profile and multi-account device validation remain conditional on the
+environment gates below**
 
 ## Scope
 
-This report records the verified Google authentication pass from 29 July 2026 and the later
-Friends-ready account extension. Google authentication protects the operations that incur
+This report records the verified Google authentication pass from 29 July 2026 and the Friends
+vertical slice completed on 2 August 2026. Google authentication protects the operations that incur
 OpenAI cost independently of account activation:
 
 - AI expense interpretation and clarification.
 - Receipt image parsing.
 
-Manual entry, expense save/share, guest reads, and passcode access remain anonymous and
-D1-backed. A Google user can now explicitly activate the minimum durable profile Friends will
-need: internal UUID, display name, username, legal acceptance, and an optional consented private
-Google-photo copy. Email links, contacts, Friends graph, expense ownership, and subscriptions
-remain deferred.
+Manual entry, signed-out expense save/share, guest reads, and passcode access remain anonymous and
+D1-backed. An active Setry account can use the PostgreSQL-backed Friends graph and authenticated v2
+expense save with linked participants. Email links, contacts, groups, history, subscriptions, and
+notifications remain deferred.
 
-The account extension has automated local coverage but is not marked as passing on the Samsung
-or deployed Worker until migration, secrets, and live account smoke tests are completed. The
-historical results below remain evidence for the unchanged Google/AI/receipt boundary only.
+The historical results below remain evidence for the unchanged Google/AI/receipt boundary. The
+new Friends tables distinguish repository/automated evidence from live enabled-device evidence;
+the latter is not marked passing without the exact environment check.
 
 ## Root cause
 
@@ -58,14 +58,14 @@ report.
 | Check | Result |
 | --- | --- |
 | Neon `account_expenses` row count before detaching Hyperdrive | `0` |
-| Hyperdrive/R2 isolated to account routes | Implemented locally; live smoke pending |
-| Existing Neon, Hyperdrive, and private R2 reused | Configuration restored; live verification pending |
+| Hyperdrive/R2 isolated to account routes | Pass; enabled account lookup reached PostgreSQL only after Firebase and App Check verification |
+| Setry Neon, Hyperdrive, D1, and private R2 provisioned | Pass for development binding metadata and account lookup; no avatar write performed |
 | Hyperdrive target/runtime role | Verified: `setry_dev` / `setry_dev_worker` |
 | Private R2 | Verified in EEUR; zero objects; no account upload performed |
-| PostgreSQL migrator URL available | Blocked: not present in the local environment |
-| Firebase administrative Worker secrets | Blocked: only `OPENAI_API_KEY` is currently configured |
+| Disposable PostgreSQL integration target | Pass; schema-only Neon branch used for the test run and deleted immediately afterward |
+| Firebase administrative Worker secrets | Pass; required service-account secret names are present and values were not read |
 | Worker App Check observation smoke test | Pass |
-| Registered Samsung App Check assertion | Pass |
+| Registered Samsung App Check assertion | Pass; current installation reports `AVAILABLE` |
 | Worker App Check enforcement enabled after successful device smoke test | Pass |
 | Anonymous legacy AI/receipt endpoints closed after v2 verification | Pass |
 
@@ -112,8 +112,10 @@ from both host and device; no identity screenshots were retained.
 During the clean-install pass, the App Check debug token rotated and initially produced typed
 `MissingRegistration` plus `403 APP_CHECK_REQUIRED`. The current token was registered under
 the development Android app, then the local clipboard and temporary bridge were cleared.
-Both protected routes subsequently returned `200`. This was environment drift, not an
-authentication UI defect.
+Both protected routes subsequently returned `200`. The registration drift was environmental,
+but presenting **Continue with Google** for that state was an authentication UI defect: Firebase
+identity was still valid. The Friends recovery change now presents an authenticated App Check
+setup/error state and retries credential/account resolution without reopening Google.
 
 ## Deployed route policy
 
@@ -136,7 +138,7 @@ authentication UI defect.
 | Account feature Compose instrumentation | 7/7 pass on SM-A175F |
 | `./gradlew connectedDevDebugAndroidTest` on SM-A175F | 7/7 pass |
 | `./gradlew assembleProdRelease` without a production Firebase file | Pass; authentication compiled unconfigured |
-| `backend/npm test` | 49 legacy and 19 v2 tests pass |
+| `backend/npm test` | 49 legacy and 52 v2 tests pass; no PostgreSQL tests skipped |
 | `backend/npm run typecheck` | Pass, including Worker dry-run |
 
 The table above is the 29 July Google-auth baseline. The Friends-ready change must append fresh
@@ -152,7 +154,7 @@ Compose instrumentation, release build, Worker deployment smoke, and sanitized d
 | Account feature instrumentation on SM-A175F | 7/7 pass |
 | `./gradlew connectedDevDebugAndroidTest` on SM-A175F | 7/7 pass |
 | `./gradlew assembleProdRelease` | Pass |
-| `backend/npm test` | 49 legacy + 28 v2 pass; PostgreSQL integration test skipped safely |
+| `backend/npm test` | 49 legacy + 52 v2 pass; all 17 PostgreSQL integration tests ran against a disposable schema-only Neon branch |
 | `backend/npm run typecheck` and Worker dry-run | Pass |
 | Scoped running-process Logcat identity/token patterns | 0 |
 | Scoped running-process crashes/ANRs | 0 |
@@ -161,9 +163,36 @@ Compose instrumentation, release build, Worker deployment smoke, and sanitized d
 | Deployed unauthenticated `/v2/account` after propagation | `403 APP_CHECK_REQUIRED`, not `404` |
 | Deployed anonymous legacy AI | `401 AUTHENTICATED_V2_REQUIRED` |
 | Deployed invalid anonymous manual save | `400`, proving no authentication gate |
+| Temporary `workers.dev` `/health` after Setry resource provisioning | `200` |
+| Temporary `workers.dev` unauthenticated `/v2/account` | `403 APP_CHECK_REQUIRED` |
+| Authenticated Samsung `/v2/account` with App Check | Reached Worker feature gate and returned `503 ACCOUNT_FOUNDATION_DISABLED` |
+| Android dev build with temporary Worker URL override | Installed and launched successfully on SM-A175F |
+| Current deployed Worker bindings and development flags | Pass; Setry D1, Hyperdrive, EU R2, and all three Friends flags verified on version `fdaa2cc7-239f-4ae7-a54b-bd717f88dcbc` |
+| Full `testDevDebugUnitTest`, `assembleDevDebug`, and `assembleProdRelease` after Friends hardening | Pass |
+| `lintDevDebug` | Pass |
+| Friends feature Compose instrumentation on SM-A175F | 10/10 pass |
+| App instrumentation on SM-A175F | 7/7 pass |
+| Invitation invalid/accepted terminal token cleanup | Pass in ViewModel regression tests |
+| Account resolution during concurrent Google sign-in state change | Race reproduced, fixed, and covered by regression test |
+| Enabled Samsung `/v2/account` after current App Check registration | Pass; `200` with the expected activation-required account state |
+| Account database-client lifecycle regression | Live `500` reproduced, fixed by awaiting route work before client shutdown, deployed, and reverified as `200` |
+| Development Worker after lifecycle fix | Pass; version `7665b410-2241-4465-93e8-2eae925b7d40` |
 
-The deployed account feature remains disabled. No PostgreSQL account query, profile activation,
-avatar write, deletion, or Firebase administrative operation was attempted.
+### Disposable PostgreSQL integration — 3 August 2026
+
+| Gate | Result |
+| --- | --- |
+| Disposable target isolation | Pass; a schema-only Neon branch was created for this run |
+| Empty-schema and previous-schema migrations | Pass, including a second idempotency application |
+| Social constraint and authorization tests | Pass |
+| Duplicate, reciprocal, accept/block, and invitation-consumption races | Pass |
+| Authenticated expense persistence, eligibility, immutable snapshots, and D1 fallback | Pass |
+| Test-created schemas | Dropped by the suite |
+| Disposable Neon branch and local connection material | Deleted after the successful run |
+
+The disabled-first deployed account feature was verified before locally enabling the development
+rollout flags. No PostgreSQL account query, profile activation, avatar write, deletion, or Firebase
+administrative operation was attempted during this gate.
 
 ## Strengths retained
 
@@ -201,24 +230,48 @@ avatar write, deletion, or Firebase administrative operation was attempted.
   action unit tests. A future dedicated TalkBack exploratory pass should still validate
   spoken focus order with a human listener before store release.
 
-## Friends-ready verification still required
+## Environment validation still required
 
-- Apply `0001` then forward-only `0002` to the existing Neon database and repeat `0002`.
-- Verify the `setry_dev_worker` grants, Hyperdrive connection, and private EU R2 bucket.
-- Install the Firebase administrative secrets used by revocation/deletion checks.
-- Deploy with account setup disabled first, then enable development after smoke tests.
-- Verify activation, stable UUID, private avatar copy/removal, username reservation, conflict
-  handling, second-account cache isolation, deletion request, and cancellation on the Samsung.
-- Confirm AI/receipt still succeed with account infrastructure unavailable and manual D1
-  save/share still works signed out.
+- Activate a designated development Setry profile using an explicitly chosen public display name
+  and username, with explicit acceptance of Setry's Terms and Privacy Policy. The current signed-in
+  identity correctly reaches the activation-required state; no profile values were chosen or
+  submitted during this pass.
+- Use two active Setry accounts to exercise send, accept, decline, cancel, remove, block, unblock,
+  linked-expense save, friend-usage ordering, and cross-account cache isolation on real devices.
+- Provision `setry.app`, Digital Asset Links, and the Play listing before validating the App Link,
+  web fallback, and install-referrer invitation handoff. Until then the temporary Worker URL is
+  suitable for APIs, but it cannot prove the planned `https://setry.app/i/{token}` handoff.
+- Complete a human TalkBack/focus-order pass and the end-to-end passcode-gated linked-expense share.
 
 Do not change these items to Pass without new evidence from the named environment.
 
+## Friends recovery QA sequence — 12 August 2026
+
+Run the final pass in this order so the recorded App Check state belongs to the tested APK:
+
+1. Full connected suite on SM-A175F and `Pixel_10`.
+2. Final APK install on both targets.
+3. Protected request and per-install debug-token registration in Firebase.
+4. Retry Friends without Google; verify App Check `AVAILABLE`, `/v2/account` `200`, and
+   `/v2/friends` `200`.
+5. Verify the Workers.dev association, installed-app invite open, and generic browser fallback.
+6. Use one account per target for search, incoming/outgoing direct actions, badge, invitation,
+   replay, remove, block, and unblock.
+7. Save a linked v2 expense, verify passcode-gated guest read, and test removal-race guest
+   conversion without allocation loss.
+8. Switch accounts sequentially on the Samsung and verify profile, request, friend, and badge
+   isolation.
+9. Regression-smoke signed-out manual, text, voice, receipt, v1 save, and v1 guest sharing.
+10. Complete a human TalkBack/focus pass and normal, 1.3x, and 2x font-scale visual review.
+
+Record only request IDs, stable error codes, status codes, and boolean token availability. Do not
+retain usernames, display names, account IDs, invite tokens, expense data, or identity screenshots.
+
 ## Final assessment
 
-The polished practical MVP authentication boundary remains reliable for its verified scope: contextual
-Google sign-in, identity-only Account presentation, Firebase JWT verification, App Check
-enforcement, authenticated AI/receipt requests, one-time continuation, confirmed sign-out, and
-draft preservation. The local implementation now includes the minimum durable account foundation
-needed by Friends, but that extension remains conditionally releasable until the live checks above
-pass. It is not a Friends graph and must not be represented as one.
+The repository now contains the complete Friends vertical slice and authenticated v2 expense
+foundation, and its available automated, build, lint, route, Compose, App Check, and enabled account
+boundary gates pass. Development remains conditionally releasable—not production-ready—until an
+explicitly configured active test profile and the remaining environment checks above pass. Staging
+and production flags remain off, and no `setry.app` handoff is claimed before that domain and its
+asset links exist.

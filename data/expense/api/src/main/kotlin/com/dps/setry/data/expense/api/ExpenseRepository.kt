@@ -3,6 +3,7 @@ package com.dps.setry.data.expense.api
 import com.dps.setry.data.sharing.api.SavedShareLink
 import com.dps.setry.domain.expense.api.ExpenseDraft
 import com.dps.setry.domain.expense.api.FinalizedExpensePayload
+import com.dps.setry.domain.expense.api.SavedExpense
 import com.dps.setry.domain.participant.api.ParticipantId
 
 interface ExpenseRepository {
@@ -12,6 +13,8 @@ interface ExpenseRepository {
         payload: FinalizedExpensePayload,
         target: ExpenseSaveTarget,
     ): ExpenseSaveResult
+
+    suspend fun getExpense(expenseId: String): SavedExpense
 }
 
 enum class ExpenseSaveTarget {

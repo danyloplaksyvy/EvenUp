@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import com.dps.setry.data.expenseinput.api.AiExpenseSessionRepository
 import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.domain.expenseinput.api.PrepareAiExpenseUseCase
 import com.dps.setry.data.account.api.PendingAuthActionRepository
+import com.dps.setry.data.account.api.ProfileRepository
 import com.dps.setry.domain.account.api.PendingActionState
 import com.dps.setry.domain.account.api.PendingAuthAction
 import com.dps.setry.domain.account.api.ProtectedActionDecision
@@ -49,6 +51,7 @@ fun NewExpenseRoute(
     networkStatus: NetworkStatus,
     requireAuthentication: RequireAuthenticationUseCase,
     pendingActions: PendingAuthActionRepository,
+    profileRepository: ProfileRepository,
     resumePendingAction: ResumePendingAuthActionUseCase,
     onAuthenticationRequired: (AuthenticationReason) -> Unit,
     onProfile: () -> Unit,
@@ -59,6 +62,17 @@ fun NewExpenseRoute(
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
 ) {
+    val profile by profileRepository.observeProfile().collectAsStateWithLifecycle(initialValue = null)
+    val profileAvatarBytes by produceState<ByteArray?>(
+        initialValue = null,
+        key1 = profile?.avatar?.revision,
+    ) {
+        value = if (profile?.avatar?.available == true) {
+            runCatching { profileRepository.loadAvatar() }.getOrNull()
+        } else {
+            null
+        }
+    }
     val locale = Locale.getDefault()
     val localeCurrency = remember(locale) {
         runCatching { Currency.getInstance(locale).currencyCode }
@@ -220,6 +234,8 @@ fun NewExpenseRoute(
 
     NewExpenseScreen(
         uiState = uiState,
+        profileAvatarBytes = profileAvatarBytes,
+        profileDisplayName = profile?.displayName,
         onEvent = { event ->
             when (event) {
                 NewExpenseUiEvent.DescriptionMicClick -> startMic(MicTarget.Description)

@@ -82,6 +82,7 @@ test("account routes delegate only after authentication while preserving request
 for (const route of [
   { path: "/v2/friends", kind: "social" },
   { path: "/v2/expenses", kind: "expense", method: "POST" },
+  { path: "/v2/activity", kind: "activity" },
 ] as const) {
   test(`${route.path} delegates to its authenticated module`, async () => {
     let observed = "";
@@ -98,6 +99,10 @@ for (const route of [
         handleExpenseRequest: async () => {
           observed = "expense";
           return Response.json({ expenseId: "expense" }, { status: 201 });
+        },
+        handleActivityRequest: async () => {
+          observed = "activity";
+          return Response.json({ events: [], nextCursor: null, unreadCount: 0, markSeenCursor: null });
         },
       },
     );

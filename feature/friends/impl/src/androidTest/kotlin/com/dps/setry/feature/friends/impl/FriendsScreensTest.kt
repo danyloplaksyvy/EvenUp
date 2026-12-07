@@ -12,11 +12,14 @@ import androidx.compose.ui.unit.Density
 import com.dps.setry.core.model.UserId
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.domain.account.api.Username
+import com.dps.setry.domain.account.api.AccountSessionFailureReason
 import com.dps.setry.domain.social.api.BlockedUser
 import com.dps.setry.domain.social.api.Friend
+import com.dps.setry.domain.social.api.FriendInvite
 import com.dps.setry.domain.social.api.FriendRequest
 import com.dps.setry.domain.social.api.FriendRequestDirection
 import com.dps.setry.domain.social.api.FriendRequestId
+import com.dps.setry.domain.social.api.InviteToken
 import com.dps.setry.domain.social.api.PublicUserProfile
 import com.dps.setry.domain.social.api.RelationshipState
 import com.dps.setry.domain.social.api.ResolvedFriendInvite
@@ -34,17 +37,17 @@ class FriendsScreensTest {
         compose.setContent {
             SetryTheme {
                 FriendsScreen(
-                    state = FriendsUiState(isOffline = true),
+                    state = FriendsUiState(isOffline = true, access = FriendsAccess.Ready),
                     onQueryChange = {},
                     onRefresh = {},
                     onLoadMore = {},
                     onFriend = {},
                     onSendRequest = {},
-                    onCreateInvite = {},
-                    onShareInvite = {},
-                    onInviteShared = {},
-                    onClearInvite = {},
-                    onBack = {},
+                    onRequests = {},
+                    onInvite = {},
+                    onProfile = {},
+                    onSignIn = {},
+                    onSetUpProfile = {},
                 )
             }
         }
@@ -101,15 +104,111 @@ class FriendsScreensTest {
         compose.setContent {
             SetryTheme {
                 FriendsScreen(
-                    state = FriendsUiState(localFriends = listOf(friend())),
+                    state = FriendsUiState(
+                        localFriends = listOf(friend()),
+                        access = FriendsAccess.Ready,
+                    ),
                     onQueryChange = {}, onRefresh = {}, onLoadMore = {}, onFriend = {},
-                    onSendRequest = {}, onCreateInvite = {}, onShareInvite = {},
-                    onInviteShared = {}, onClearInvite = {}, onBack = {},
+                    onSendRequest = {}, onRequests = {}, onInvite = {}, onProfile = {},
+                    onSignIn = {}, onSetUpProfile = {},
                 )
             }
         }
 
         compose.onNodeWithContentDescription("Alice, @alice").assertIsDisplayed()
+    }
+
+    @Test
+    fun signedOutFriendsShowsContextualGate() {
+        compose.setContent {
+            SetryTheme {
+                FriendsScreen(
+                    state = FriendsUiState(access = FriendsAccess.SignedOut),
+                    onQueryChange = {}, onRefresh = {}, onLoadMore = {}, onFriend = {},
+                    onSendRequest = {}, onRequests = {}, onInvite = {}, onProfile = {},
+                    onSignIn = {}, onSetUpProfile = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Friends are ready when you are").assertIsDisplayed()
+        compose.onNodeWithText("Sign in with Google").assertIsDisplayed()
+    }
+
+    @Test
+    fun authenticatedAppCheckFailureShowsRecoveryInsteadOfGooglePrompt() {
+        compose.setContent {
+            SetryTheme {
+                FriendsScreen(
+                    state = FriendsUiState(
+                        access = FriendsAccess.Unavailable(
+                            reason = AccountSessionFailureReason.AppAttestation,
+                            retryable = true,
+                            showDevelopmentDiagnostic = true,
+                        ),
+                    ),
+                    onQueryChange = {}, onRefresh = {}, onLoadMore = {}, onFriend = {},
+                    onSendRequest = {}, onRequests = {}, onInvite = {}, onProfile = {},
+                    onSignIn = {}, onSetUpProfile = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Development App Check setup required").assertIsDisplayed()
+        compose.onNodeWithText("Diagnostic: APP_ATTESTATION").assertIsDisplayed()
+        compose.onNodeWithText("Sign in with Google").assertDoesNotExist()
+    }
+
+    @Test
+    fun exactIncomingSearchResultExposesDirectActions() {
+        var accepted = 0
+        var declined = 0
+        val incoming = profile().copy(
+            relationshipState = RelationshipState.INCOMING_PENDING,
+            pendingRequestId = FriendRequestId("request-search"),
+        )
+        compose.setContent {
+            SetryTheme {
+                FriendsScreen(
+                    state = FriendsUiState(
+                        query = "alice",
+                        remoteResult = incoming,
+                        access = FriendsAccess.Ready,
+                    ),
+                    onQueryChange = {}, onRefresh = {}, onLoadMore = {}, onFriend = {},
+                    onSendRequest = {}, onAcceptRemote = { accepted++ },
+                    onDeclineRemote = { declined++ }, onCancelRemote = {},
+                    onRequests = {}, onInvite = {}, onProfile = {}, onSignIn = {},
+                    onSetUpProfile = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Accept").performClick()
+        compose.onNodeWithText("Decline").performClick()
+        assertEquals(1, accepted)
+        assertEquals(1, declined)
+    }
+
+    @Test
+    fun exactSearchResultWithoutRelationshipShowsNeutralLabel() {
+        compose.setContent {
+            SetryTheme {
+                FriendsScreen(
+                    state = FriendsUiState(
+                        query = "alice",
+                        remoteResult = profile().copy(relationshipState = RelationshipState.NONE),
+                        access = FriendsAccess.Ready,
+                    ),
+                    onQueryChange = {}, onRefresh = {}, onLoadMore = {}, onFriend = {},
+                    onSendRequest = {}, onRequests = {}, onInvite = {}, onProfile = {},
+                    onSignIn = {}, onSetUpProfile = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Not connected").assertIsDisplayed()
+        compose.onNodeWithText("Friends are temporarily unavailable.").assertDoesNotExist()
     }
 
     @Test
@@ -167,6 +266,7 @@ class FriendsScreensTest {
             SetryTheme {
                 FriendProfileScreen(
                     state = FriendProfileUiState(friend = friend()),
+                    onCreateExpense = {},
                     onRemove = { removed++ },
                     onBlock = { blocked++ },
                     onBack = {},
@@ -234,6 +334,42 @@ class FriendsScreensTest {
 
         compose.onNodeWithText("Accept invitation").assertIsDisplayed()
         compose.onNodeWithText("Decline").assertIsDisplayed()
+    }
+
+    @Test
+    fun inviteShareKeepsCopyShareAndCreateAnotherActions() {
+        val invite = FriendInvite(
+            token = requireNotNull(InviteToken.parse("d".repeat(43))),
+            inviteUrl = "https://setry-worker.danyaplaksyvy.workers.dev/i/${"d".repeat(43)}",
+            expiresAtEpochMillis = Long.MAX_VALUE,
+        )
+        compose.setContent {
+            SetryTheme {
+                FriendInviteShareScreen(
+                    state = FriendInviteShareUiState.Ready(invite),
+                    onCopy = {}, onShare = {}, onCreateAnother = {}, onBack = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Share invitation").assertIsDisplayed()
+        compose.onNodeWithText("Copy link").assertIsDisplayed()
+        compose.onNodeWithText("Create another link").assertIsDisplayed()
+    }
+
+    @Test
+    fun inviteReplayUnavailableOffersFreshLink() {
+        compose.setContent {
+            SetryTheme {
+                FriendInviteShareScreen(
+                    state = FriendInviteShareUiState.LinkUnavailableAfterReplay,
+                    onCopy = {}, onShare = {}, onCreateAnother = {}, onBack = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("The previous link cannot be shown").assertIsDisplayed()
+        compose.onNodeWithText("Create another link").assertIsDisplayed()
     }
 
     private fun profile() = PublicUserProfile(

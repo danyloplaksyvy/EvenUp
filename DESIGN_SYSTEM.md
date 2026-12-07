@@ -199,9 +199,10 @@ and manual creation and sharing stay available without sign-in.
   action, preserve the expense draft, and return to its origin.
 - A cancelled account chooser is neutral and leaves the contextual screen available.
 
-### Account and optional Friends profile
+### Profile and Friends
 
-- Use a pinned **Account** top bar and a single-column, scrollable hierarchy.
+- Use a pinned **Profile** top bar and a single-column, scrollable hierarchy. Open it from the
+  avatar on the Add or Friends root and return to the root that opened it.
 - Before activation, the identity card shows the live Google-backed Firebase display name,
   optional email, and photo. Use **Google account** and a deterministic initial when absent.
 - A Google-signed-in user sees **Set up Setry profile**; AI and receipt access remain enabled
@@ -212,12 +213,20 @@ and manual creation and sharing stay available without sign-in.
 - Deletion uses a separate screen, typed `DELETE`, recent Google authentication, and clear
   14-day recovery copy.
 - The Google photo is presentation-only. Disable Coil memory and disk caching.
-- Follow identity with capability rows for AI organization, receipt scanning, and anonymous
-  shared links. Do not show unshipped profile or subscription placeholders.
+- A ready Profile contains only public avatar/name/username, their visibility explanation, edit
+  and photo controls, Blocked users, Terms, Privacy, Sign out, and Delete account. Do not duplicate
+  Friends or Requests navigation in Profile and do not show implementation-status rows.
 - Place the secondary **Sign out** action after the identity privacy explanation. Always show
   a confirmation dialog before signing out.
 - Signed-out Account explains that manual creation and sharing remain available and offers
   the same branded Google button. Successful sign-in updates the screen in place.
+
+- Friends follows Telegram-like information density without imitating Telegram branding: compact
+  avatar rows, subtle dividers, immediate search feedback, restrained surfaces, and direct actions.
+  Keep Setry's black/white palette, typography, shapes, semantic state colors, and TalkBack rules.
+- The root shell is `Friends · Add · Activity`. Friends and Activity use tab semantics. Center Add
+  uses button semantics, has no selected state, and opens a full-screen transient expense flow.
+  Hide the bar for the complete expense flow and other focused sub-destinations.
 
 ### Accessibility and privacy
 
@@ -525,3 +534,33 @@ For MVP:
 - Important icons require content descriptions.
 - Do not rely on color alone for errors or selection.
 - Support dynamic text reasonably where practical.
+
+## Friends, Activity, and app-shell measurements
+
+Friends uses a compact, Telegram-like list hierarchy expressed through Setry components rather
+than Material defaults:
+
+- `SetryNavigationBar` is a flush white surface with a one-pixel semantic divider, 64 dp content
+  height, and the system navigation inset below it.
+- Each of the three targets owns one third of the width and the complete 64 dp target. A selected
+  Friends or Activity tab uses a two-dp by 32-dp black top indicator, filled icon, and black label;
+  unselected items use outlined icons and secondary text.
+- The Friends item may show only the cached exact incoming-request count. Its TalkBack label must
+  include the count without exposing account data.
+- Activity may show only its cached exact unread count. Add is announced as a button, never a tab.
+- `SetrySearchField` has a 48 dp minimum height, tonal background, leading search icon, cancellable
+  progress, and a 48 dp clear target.
+- Friends and request identity rows use 48 dp avatars, 8 dp vertical padding, subtle inset
+  dividers, and no enclosing card. Profile identity may use a 72 dp avatar.
+- Requests, Invite, and friend rows are list actions. Cards are reserved for a link or another
+  value that needs a distinct boundary.
+- Social errors use slim inline banners. Successful mutations use a Snackbar and a polite
+  accessibility announcement.
+
+Activity uses a compact monochrome timeline grouped by date. Preserve rows during refresh and show
+only inline progress or a pull-refresh affordance when cached content exists. Actor avatars use the
+private Setry copy. Expense detail is read-only and visually separates saved items, fees,
+discounts, paid totals, shares, and settlements without editable controls.
+
+At large font scales rows may grow beyond these minimums. Never constrain text to preserve a
+fixed visual height, and keep every action at least 48 dp touch size.

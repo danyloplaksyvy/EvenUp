@@ -53,6 +53,8 @@ private fun ProfileEntity.toRecord(): CachedProfileRecord = CachedProfileRecord(
     avatarState = avatarState,
     avatarAvailable = avatarAvailable,
     avatarRevision = avatarRevision,
+    googleAvatarSyncEnabled = googleAvatarSyncEnabled,
+    avatarSource = avatarSource,
     version = version,
     updatedAt = updatedAt,
 )
@@ -64,6 +66,8 @@ private fun CachedProfileRecord.toEntity(): ProfileEntity = ProfileEntity(
     avatarState = avatarState,
     avatarAvailable = avatarAvailable,
     avatarRevision = avatarRevision,
+    googleAvatarSyncEnabled = googleAvatarSyncEnabled,
+    avatarSource = avatarSource,
     version = version,
     updatedAt = updatedAt,
 )

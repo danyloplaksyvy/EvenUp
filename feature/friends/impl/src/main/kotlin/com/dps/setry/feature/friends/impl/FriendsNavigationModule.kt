@@ -1,16 +1,21 @@
 package com.dps.setry.feature.friends.impl
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dps.setry.core.model.UserId
+import com.dps.setry.core.auth.api.AuthConfiguration
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
 import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.data.account.api.ProfileRepository
+import com.dps.setry.data.expense.api.ExpenseDraftRepository
+import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.data.social.api.PendingFriendInviteRepository
 import com.dps.setry.data.social.api.PublicSocialAvatarRepository
 import com.dps.setry.domain.social.api.AcceptFriendInviteUseCase
@@ -36,13 +41,17 @@ import com.dps.setry.domain.social.api.SocialAnalytics
 import com.dps.setry.domain.social.api.UnblockUserUseCase
 import com.dps.setry.domain.social.api.SocialResult
 import com.dps.setry.feature.account.api.AccountActivationReason
+import com.dps.setry.feature.account.api.AccountDestination
 import com.dps.setry.feature.account.api.AccountSetupDestination
 import com.dps.setry.feature.account.api.AuthenticationReason
 import com.dps.setry.feature.account.api.ContextualGoogleSignInDestination
 import com.dps.setry.feature.friends.api.BlockedUsersDestination
 import com.dps.setry.feature.friends.api.FriendInvitationDestination
+import com.dps.setry.feature.expenseflow.api.ChoosePeopleDestination
+import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.friends.api.FriendProfileDestination
 import com.dps.setry.feature.friends.api.FriendRequestsDestination
+import com.dps.setry.feature.friends.api.FriendInviteShareDestination
 import com.dps.setry.feature.friends.api.FriendsDestination
 import dagger.Module
 import dagger.Provides
@@ -59,6 +68,7 @@ object FriendsNavigationModule {
     fun provideFriendsEntryProviderInstaller(
         navigator: SetryNavigator,
         accounts: AccountRepository,
+        profiles: ProfileRepository,
         pendingInvite: PendingFriendInviteRepository,
         searchLocal: SearchFriendsLocallyUseCase,
         searchRemote: SearchUserByUsernameUseCase,
@@ -82,6 +92,9 @@ object FriendsNavigationModule {
         loadNextBlocked: LoadNextBlockedUsersUseCase,
         analytics: SocialAnalytics,
         avatars: PublicSocialAvatarRepository,
+        draftRepository: ExpenseDraftRepository,
+        pendingExpenseFriend: PendingExpenseFriendSelection,
+        authConfiguration: AuthConfiguration,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
             entry<FriendsDestination> {
@@ -93,15 +106,29 @@ object FriendsNavigationModule {
                             searchRemote,
                             refreshFriends,
                             sendRequest,
+                            acceptRequest,
+                            declineRequest,
+                            cancelRequest,
                             createInvite,
                             loadNextFriends,
                             analytics,
+                            observeRequests,
+                            authConfiguration.debugDiagnostics,
                         )
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
-                val context = LocalContext.current
-                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refresh() }
+                val profile by profiles.observeProfile().collectAsStateWithLifecycle(initialValue = null)
+                val profileAvatarBytes by produceState<ByteArray?>(
+                    initialValue = null,
+                    key1 = profile?.avatar?.revision,
+                ) {
+                    value = if (profile?.avatar?.available == true) {
+                        runCatching { profiles.loadAvatar() }.getOrNull()
+                    } else {
+                        null
+                    }
+                }
                 FriendsScreen(
                     state = state,
                     onQueryChange = model::setQuery,
@@ -109,21 +136,24 @@ object FriendsNavigationModule {
                     onLoadMore = model::loadMore,
                     onFriend = { navigator.navigate(FriendProfileDestination(it.profile.userId.value)) },
                     onSendRequest = model::sendRequest,
-                    onCreateInvite = model::createInvite,
-                    onShareInvite = { url ->
-                        val share = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.friends_invite_share_subject))
-                            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.friends_invite_share_text, url))
-                        }
-                        context.startActivity(Intent.createChooser(share, context.getString(R.string.friends_invite_share)))
+                    onAcceptRemote = model::acceptRemote,
+                    onDeclineRemote = model::declineRemote,
+                    onCancelRemote = model::cancelRemote,
+                    onRequests = { navigator.navigate(FriendRequestsDestination) },
+                    onInvite = { navigator.navigate(FriendInviteShareDestination) },
+                    onProfile = { navigator.navigate(AccountDestination) },
+                    onSignIn = {
+                        navigator.navigate(ContextualGoogleSignInDestination(AuthenticationReason.Friends))
                     },
-                    onInviteShared = model::inviteShared,
-                    onClearInvite = model::clearInvite,
+                    onSetUpProfile = {
+                        navigator.navigate(AccountSetupDestination(AccountActivationReason.Friends))
+                    },
+                    onRetryAccess = model::retryAccess,
+                    profileAvatarBytes = profileAvatarBytes,
+                    profileDisplayName = profile?.displayName,
                     loadAvatar = { userId ->
                         (avatars.loadAvatar(userId) as? SocialResult.Success)?.value
                     },
-                    onBack = navigator::navigateBack,
                 )
             }
             entry<FriendRequestsDestination> {
@@ -142,7 +172,6 @@ object FriendsNavigationModule {
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
-                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refresh() }
                 FriendRequestsScreen(
                     state = state,
                     onRefresh = model::refresh,
@@ -166,6 +195,8 @@ object FriendsNavigationModule {
                             observeFriends,
                             removeFriend,
                             blockUser,
+                            draftRepository,
+                            pendingExpenseFriend,
                             analytics,
                         )
                     },
@@ -173,6 +204,16 @@ object FriendsNavigationModule {
                 val state by model.state.collectAsStateWithLifecycle()
                 FriendProfileScreen(
                     state = state,
+                    onCreateExpense = { startNew ->
+                        model.prepareExpense(startNew) {
+                            if (startNew) {
+                                navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
+                            } else {
+                                navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
+                                navigator.navigate(ChoosePeopleDestination)
+                            }
+                        }
+                    },
                     onRemove = { model.remove(navigator::navigateBack) },
                     onBlock = { model.block(navigator::navigateBack) },
                     loadAvatar = { userId ->
@@ -195,7 +236,6 @@ object FriendsNavigationModule {
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
-                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refresh() }
                 BlockedUsersScreen(
                     state = state,
                     onRefresh = model::refresh,
@@ -204,6 +244,36 @@ object FriendsNavigationModule {
                     loadAvatar = { userId ->
                         (avatars.loadAvatar(userId) as? SocialResult.Success)?.value
                     },
+                    onBack = navigator::navigateBack,
+                )
+            }
+            entry<FriendInviteShareDestination> {
+                val model: FriendInviteShareViewModel = viewModel(
+                    factory = friendViewModelFactory {
+                        FriendInviteShareViewModel(createInvite, analytics)
+                    },
+                )
+                val state by model.state.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                FriendInviteShareScreen(
+                    state = state,
+                    onCopy = { url ->
+                        context.getSystemService(ClipboardManager::class.java)
+                            .setPrimaryClip(ClipData.newPlainText(context.getString(R.string.friends_invite_share_title), url))
+                        model.copied()
+                    },
+                    onShare = { url ->
+                        val share = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.friends_invite_share_subject))
+                            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.friends_invite_share_text, url))
+                        }
+                        context.startActivity(
+                            Intent.createChooser(share, context.getString(R.string.friends_invite_share)),
+                        )
+                        model.shared()
+                    },
+                    onCreateAnother = model::createLink,
                     onBack = navigator::navigateBack,
                 )
             }

@@ -1,0 +1,27 @@
+<resources>
+    <string name="activity_title">Activity</string>
+    <string name="activity_signed_out">Sign in to see your Setry activity.</string>
+    <string name="activity_sign_in">Sign in</string>
+    <string name="activity_activation_required">Set up your Setry profile to see activity.</string>
+    <string name="activity_set_up">Set up profile</string>
+    <string name="activity_unavailable">Activity is temporarily unavailable.</string>
+    <string name="activity_retry">Retry</string>
+    <string name="activity_offline">You’re offline. Showing saved activity.</string>
+    <string name="activity_refresh_failed">Couldn’t refresh. Showing saved activity.</string>
+    <string name="activity_empty">Your expense and friendship activity will appear here.</string>
+    <string name="activity_load_more">Load more</string>
+    <string name="activity_expense_created">Expense saved: %1$s</string>
+    <string name="activity_request_received">%1$s sent you a friend request</string>
+    <string name="activity_friendship_created">You and %1$s are now friends</string>
+    <string name="activity_expense_detail_title">Expense details</string>
+    <string name="activity_expense_unavailable">This expense is no longer available.</string>
+    <string name="activity_paid_by">Paid by %1$s</string>
+    <string name="activity_participants">Participants</string>
+    <string name="activity_items">Items</string>
+    <string name="activity_fees_discounts">Fees and discounts</string>
+    <string name="activity_settlements">Settlements</string>
+    <string name="activity_participant_summary">Base %1$s · Items %2$s · Fees %3$s · Discounts %4$s · Paid %5$s · Total %6$s</string>
+    <string name="activity_overall_split">Overall total split</string>
+    <string name="activity_quantity">Quantity %1$d</string>
+    <string name="activity_settlement_row">%1$s pays %2$s %3$s</string>
+</resources>

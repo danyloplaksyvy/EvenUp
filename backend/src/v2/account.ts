@@ -25,11 +25,11 @@ export async function handleAccountRequest(
   const url = new URL(request.url);
   try {
     if (url.pathname === "/v2/account" && request.method === "GET") {
-      return getAccount(sql, identity, requestId);
+      return await getAccount(sql, identity, env, requestId);
     }
     if (url.pathname === "/v2/account/bootstrap" && request.method === "POST") {
       await enforceRateLimit(sql, identity.principal, "bootstrap", 10);
-      return bootstrap(request, sql, identity, env, requestId);
+      return await bootstrap(request, sql, identity, env, requestId);
     }
     if (url.pathname.startsWith("/v2/usernames/") &&
         url.pathname.endsWith("/availability") && request.method === "GET") {
@@ -40,32 +40,34 @@ export async function handleAccountRequest(
       const [existing] = await sql`
         SELECT id::text AS user_id FROM users WHERE firebase_uid = ${identity.principal} LIMIT 1
       `;
-      return usernameAvailability(sql, username, existing ? String(existing.user_id) : null, requestId);
+      return await usernameAvailability(sql, username, existing ? String(existing.user_id) : null, requestId);
     }
 
     const account = await requireAccount(sql, identity);
     enforceInternalRevocation(account.tokenValidAfter, identity);
 
     if (url.pathname === "/v2/profile" && request.method === "GET") {
-      return getProfile(sql, account.userId, account.status, requestId);
+      return await getProfile(sql, account.userId, account.status, requestId);
     }
     if (url.pathname === "/v2/profile" && request.method === "PATCH") {
-      return patchProfile(request, sql, account.userId, account.status, requestId);
+      return await patchProfile(request, sql, account.userId, account.status, requestId);
     }
     if (url.pathname === "/v2/profile/avatar" && request.method === "GET") {
-      return getAvatar(sql, env.PROFILE_AVATARS, account.userId, account.status, requestId);
+      return await getAvatar(sql, env.PROFILE_AVATARS, account.userId, account.status, requestId);
     }
     if (url.pathname === "/v2/profile/avatar/google-import" && request.method === "POST") {
-      return requestGoogleAvatarImport(request, sql, account.userId, account.status, identity, requestId);
+      return await requestGoogleAvatarImport(
+        request, sql, env.PROFILE_AVATARS, account.userId, account.status, identity, requestId,
+      );
     }
     if (url.pathname === "/v2/profile/avatar" && request.method === "DELETE") {
-      return removeAvatar(sql, env.PROFILE_AVATARS, account.userId, account.status, requestId);
+      return await removeAvatar(sql, env.PROFILE_AVATARS, account.userId, account.status, requestId);
     }
     if (url.pathname === "/v2/account" && request.method === "DELETE") {
-      return requestDeletion(request, sql, account.userId, account.status, identity, env, requestId);
+      return await requestDeletion(request, sql, account.userId, account.status, identity, env, requestId);
     }
     if (url.pathname === "/v2/account/deletion/cancel" && request.method === "POST") {
-      return cancelDeletion(sql, account.userId, account.status, identity, env, requestId);
+      return await cancelDeletion(sql, account.userId, account.status, identity, env, requestId);
     }
     return problem(404, "NOT_FOUND", requestId);
   } catch (error) {
@@ -89,7 +91,7 @@ export async function runAccountMaintenance(env: WorkerEnv): Promise<void> {
   if (env.ACCOUNT_FOUNDATION_ENABLED !== "true" || !env.HYPERDRIVE?.connectionString) return;
   const sql = postgres(env.HYPERDRIVE.connectionString, { prepare: false, max: 1 });
   try {
-    await processAvatarImports(sql, env.PROFILE_AVATARS);
+    await scrubLegacyAvatarImports(sql);
     await processAvatarDeletes(sql, env.PROFILE_AVATARS);
     await processFirebaseRevocations(sql, env);
     await finalizeExpiredDeletions(sql, env);
@@ -103,12 +105,14 @@ export async function runAccountMaintenance(env: WorkerEnv): Promise<void> {
 async function getAccount(
   sql: Sql,
   identity: VerifiedIdentity,
+  env: WorkerEnv,
   requestId: string,
 ): Promise<Response> {
-  const rows = await sql`
+  let rows = await sql`
     SELECT u.id::text AS user_id, u.status, u.token_valid_after,
            p.username, p.display_name, p.version, p.updated_at,
            p.avatar_object_key, p.avatar_import_state, p.avatar_import_version,
+           p.google_avatar_sync_enabled, p.avatar_source, p.avatar_content_hash,
            d.recover_until
     FROM users u
     LEFT JOIN profiles p ON p.user_id = u.id
@@ -131,7 +135,29 @@ async function getAccount(
   if (row.status !== "ACTIVE" || !row.username) {
     return json({ state: "ACTIVATION_REQUIRED", profile: null }, 200, requestId);
   }
-  return json(accountPayload(row), 200, requestId);
+  if (row.google_avatar_sync_enabled && identity.photoUrl) {
+    await synchronizeGoogleAvatar(
+      sql, env.PROFILE_AVATARS, String(row.user_id), identity.photoUrl, false,
+    ).catch(async () => {
+      await sql`
+        UPDATE profiles SET avatar_import_state = 'PENDING', updated_at = now()
+        WHERE user_id = ${String(row.user_id)}::uuid AND google_avatar_sync_enabled = TRUE
+      `;
+    });
+    rows = await sql`
+      SELECT u.id::text AS user_id, u.status, u.token_valid_after,
+             p.username, p.display_name, p.version, p.updated_at,
+             p.avatar_object_key, p.avatar_import_state, p.avatar_import_version,
+             p.google_avatar_sync_enabled, p.avatar_source, p.avatar_content_hash,
+             d.recover_until
+      FROM users u
+      LEFT JOIN profiles p ON p.user_id = u.id
+      LEFT JOIN account_deletion_requests d
+        ON d.user_id = u.id AND d.cancelled_at IS NULL AND d.erased_at IS NULL
+      WHERE u.id = ${String(row.user_id)}::uuid LIMIT 1
+    `;
+  }
+  return json(accountPayload(rows[0]), 200, requestId);
 }
 
 async function bootstrap(
@@ -172,12 +198,13 @@ async function bootstrap(
       [profile] = await tx`
         INSERT INTO profiles (
           user_id, username, username_normalized, display_name,
-          default_currency, locale, avatar_url, avatar_import_state, avatar_import_version
+          default_currency, locale, avatar_url, avatar_import_state, avatar_import_version,
+          google_avatar_sync_enabled, avatar_source
         ) VALUES (
           ${String(user.id)}::uuid, ${parsed.data.username}, ${parsed.data.username},
           ${cleanDisplayName(parsed.data.displayName)}, NULL, NULL, NULL,
-          ${parsed.data.importGooglePhoto && identity.photoUrl ? "PENDING" : "NONE"},
-          ${parsed.data.importGooglePhoto && identity.photoUrl ? 1 : 0}
+          ${identity.photoUrl ? "PENDING" : "NONE"},
+          0, TRUE, 'NONE'
         ) RETURNING *
       `;
       await tx`
@@ -191,14 +218,19 @@ async function bootstrap(
         INSERT INTO outbox_events (aggregate_type, aggregate_id, event_type, payload)
         VALUES ('ACCOUNT', ${String(user.id)}::uuid, 'ACCOUNT_CREATED', '{}'::jsonb)
       `;
-      if (parsed.data.importGooglePhoto && identity.photoUrl) {
-        await insertAvatarImportEvent(tx, String(user.id), identity.photoUrl, 1);
-      }
     }
     const result = accountPayload({ ...profile, user_id: user.id, status: "ACTIVE" });
     await storeIdempotency(tx, String(user.id), "ACCOUNT_BOOTSTRAP", idempotencyKey, requestHash, 200, result);
     return result;
   });
+  if (identity.photoUrl) {
+    await synchronizeGoogleAvatar(sql, env.PROFILE_AVATARS, String(payload.accountId), identity.photoUrl, false)
+      .catch(() => undefined);
+    const [fresh] = await sql`
+      SELECT *, user_id::text FROM profiles WHERE user_id = ${String(payload.accountId)}::uuid
+    `;
+    if (fresh) return json(accountPayload({ ...fresh, status: "ACTIVE" }), 200, requestId);
+  }
   return json(payload, 200, requestId);
 }
 
@@ -305,6 +337,7 @@ async function usernameAvailability(
 async function requestGoogleAvatarImport(
   request: Request,
   sql: Sql,
+  bucket: R2BucketLike | undefined,
   userId: string,
   status: string,
   identity: VerifiedIdentity,
@@ -314,22 +347,21 @@ async function requestGoogleAvatarImport(
   if (!identity.photoUrl) return problem(409, "GOOGLE_PHOTO_UNAVAILABLE", requestId);
   const key = requireIdempotencyKey(request);
   const requestHash = await sha256("google-avatar-import");
-  const payload = await sql.begin(async (tx) => {
-    const replay = await readIdempotency(tx, userId, "GOOGLE_AVATAR_IMPORT", key, requestHash);
-    if (replay) return replay;
-    const [profile] = await tx`
-      UPDATE profiles SET avatar_import_state = 'PENDING',
-        avatar_import_version = avatar_import_version + 1, updated_at = now()
-      WHERE user_id = ${userId}::uuid
-      RETURNING avatar_import_version, avatar_import_state, avatar_object_key, version, updated_at,
-                username, display_name
-    `;
-    await insertAvatarImportEvent(tx, userId, identity.photoUrl!, Number(profile.avatar_import_version));
-    const result = profilePayload(profile);
-    await storeIdempotency(tx, userId, "GOOGLE_AVATAR_IMPORT", key, requestHash, 202, result);
-    return result;
-  });
-  return json(payload, 202, requestId);
+  const replay = await readIdempotency(sql, userId, "GOOGLE_AVATAR_IMPORT", key, requestHash);
+  if (replay) return json(replay, 200, requestId);
+  await sql`
+    UPDATE profiles SET google_avatar_sync_enabled = TRUE, avatar_import_state = 'PENDING',
+      updated_at = now() WHERE user_id = ${userId}::uuid
+  `;
+  try {
+    await synchronizeGoogleAvatar(sql, bucket, userId, identity.photoUrl, true);
+  } catch {
+    throw new AccountHttpError(503, "AVATAR_STORAGE_UNAVAILABLE");
+  }
+  const [profile] = await sql`SELECT * FROM profiles WHERE user_id = ${userId}::uuid`;
+  const payload = profilePayload(profile);
+  await storeIdempotency(sql, userId, "GOOGLE_AVATAR_IMPORT", key, requestHash, 200, payload);
+  return json(payload, 200, requestId);
 }
 
 async function getAvatar(
@@ -371,6 +403,7 @@ async function removeAvatar(
       UPDATE profiles
       SET avatar_object_key = NULL, avatar_import_state = 'NONE',
           avatar_import_version = avatar_import_version + 1,
+          google_avatar_sync_enabled = FALSE, avatar_source = 'NONE', avatar_content_hash = NULL,
           avatar_updated_at = now(), updated_at = now()
       WHERE user_id = ${userId}::uuid
       RETURNING *
@@ -465,43 +498,19 @@ async function cancelDeletion(
   return json(payload, 200, requestId);
 }
 
-async function processAvatarImports(sql: Sql, bucket: R2BucketLike | undefined): Promise<void> {
-  if (!bucket) return;
+async function scrubLegacyAvatarImports(sql: Sql): Promise<void> {
   const events = await sql`
-    SELECT id::text, aggregate_id::text AS user_id, payload
+    SELECT id::text, aggregate_id::text AS user_id
     FROM outbox_events
     WHERE event_type = 'GOOGLE_AVATAR_COPY_REQUESTED' AND processed_at IS NULL
     ORDER BY created_at LIMIT 20
   `;
   for (const event of events) {
-    const payload = objectPayload(event.payload);
-    const sourceUrl = typeof payload.sourceUrl === "string" ? payload.sourceUrl : "";
-    const version = Number(payload.version);
-    try {
-      if (!safeGooglePhoto(sourceUrl) || !Number.isSafeInteger(version)) throw new Error("invalid");
-      const response = await fetch(sourceUrl, { redirect: "error" });
-      const bytes = await readLimitedBytes(response, MAX_AVATAR_BYTES);
-      const contentType = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() ?? "";
-      if (!response.ok || bytes.byteLength < 1 || !validImage(contentType, bytes)) throw new Error("invalid");
-      const objectKey = `profiles/${String(event.user_id)}/google-${version}`;
-      await bucket.put(objectKey, bytes, { httpMetadata: { contentType } });
-      const [updated] = await sql`
-        UPDATE profiles SET avatar_object_key = ${objectKey}, avatar_import_state = 'READY',
-          avatar_updated_at = now(), updated_at = now()
-        WHERE user_id = ${String(event.user_id)}::uuid
-          AND avatar_import_state = 'PENDING' AND avatar_import_version = ${version}
-        RETURNING user_id
-      `;
-      if (!updated) await bucket.delete(objectKey);
-      await markOutboxProcessed(sql, String(event.id));
-    } catch {
-      await sql`
-        UPDATE profiles SET avatar_import_state = 'FAILED', updated_at = now()
-        WHERE user_id = ${String(event.user_id)}::uuid
-          AND avatar_import_state = 'PENDING' AND avatar_import_version = ${version}
-      `;
-      await markOutboxProcessed(sql, String(event.id));
-    }
+    await sql`
+      UPDATE profiles SET avatar_import_state = 'PENDING', updated_at = now()
+      WHERE user_id = ${String(event.user_id)}::uuid AND google_avatar_sync_enabled = TRUE
+    `;
+    await markOutboxProcessed(sql, String(event.id));
   }
 }
 
@@ -689,12 +698,58 @@ async function getFirebaseAccessToken(env: WorkerEnv): Promise<string> {
   return token.access_token;
 }
 
-async function insertAvatarImportEvent(tx: any, userId: string, sourceUrl: string, version: number) {
-  await tx`
-    INSERT INTO outbox_events (aggregate_type, aggregate_id, event_type, payload)
-    VALUES ('ACCOUNT', ${userId}::uuid, 'GOOGLE_AVATAR_COPY_REQUESTED',
-      ${tx.json({ sourceUrl, version })})
+async function synchronizeGoogleAvatar(
+  sql: Sql,
+  bucket: R2BucketLike | undefined,
+  userId: string,
+  sourceUrl: string,
+  forceEnable: boolean,
+): Promise<void> {
+  if (!bucket) throw new Error("storage-unavailable");
+  if (!isSafeGooglePhotoUrl(sourceUrl)) throw new Error("invalid-provider-photo");
+  const [current] = await sql`
+    SELECT avatar_object_key, avatar_content_hash, avatar_import_version,
+           google_avatar_sync_enabled
+    FROM profiles WHERE user_id = ${userId}::uuid
   `;
+  if (!current || (!forceEnable && !current.google_avatar_sync_enabled)) return;
+  const response = await fetch(sourceUrl, { redirect: "error" });
+  const bytes = await readLimitedBytes(response, MAX_AVATAR_BYTES);
+  const contentType = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (!response.ok || bytes.byteLength < 1 || !hasValidImageSignature(contentType, bytes)) {
+    throw new Error("invalid-provider-photo");
+  }
+  const contentHash = await sha256BytesHex(bytes);
+  if (current.avatar_object_key && String(current.avatar_content_hash ?? "") === contentHash) {
+    await sql`
+      UPDATE profiles SET avatar_import_state = 'READY', avatar_source = 'GOOGLE',
+        google_avatar_sync_enabled = TRUE, updated_at = now()
+      WHERE user_id = ${userId}::uuid
+    `;
+    return;
+  }
+  const nextVersion = Number(current.avatar_import_version ?? 0) + 1;
+  const objectKey = `profiles/${userId}/google-${nextVersion}-${contentHash.slice(0, 16)}`;
+  await bucket.put(objectKey, bytes, { httpMetadata: { contentType } });
+  const [updated] = await sql`
+    UPDATE profiles SET avatar_object_key = ${objectKey}, avatar_import_state = 'READY',
+      avatar_import_version = ${nextVersion}, avatar_source = 'GOOGLE',
+      avatar_content_hash = ${contentHash}, google_avatar_sync_enabled = TRUE,
+      avatar_updated_at = now(), updated_at = now()
+    WHERE user_id = ${userId}::uuid AND (google_avatar_sync_enabled = TRUE OR ${forceEnable})
+    RETURNING user_id
+  `;
+  if (!updated) {
+    await bucket.delete(objectKey);
+    return;
+  }
+  if (current.avatar_object_key && String(current.avatar_object_key) !== objectKey) {
+    await sql`
+      INSERT INTO outbox_events (aggregate_type, aggregate_id, event_type, payload)
+      VALUES ('ACCOUNT', ${userId}::uuid, 'AVATAR_DELETE_REQUESTED',
+        ${sql.json({ objectKey: String(current.avatar_object_key) })})
+    `;
+  }
 }
 
 async function markOutboxProcessed(sql: Sql, id: string) {
@@ -775,6 +830,8 @@ function profilePayload(row: any): Record<string, unknown> {
       state: String(row.avatar_import_state ?? "NONE"),
       available: Boolean(row.avatar_object_key),
       revision: Number(row.avatar_import_version ?? 0),
+      googleSyncEnabled: Boolean(row.google_avatar_sync_enabled),
+      source: String(row.avatar_source ?? "NONE"),
     },
     updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : new Date(0).toISOString(),
   };
@@ -807,7 +864,7 @@ function cleanDisplayName(value: string): string {
   return value.trim().replace(/[\u0000-\u001F\u007F]/gu, "").replace(/\s+/gu, " ").slice(0, 80);
 }
 
-function safeGooglePhoto(value: string): boolean {
+export function isSafeGooglePhotoUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return url.protocol === "https:" &&
@@ -817,7 +874,7 @@ function safeGooglePhoto(value: string): boolean {
   }
 }
 
-function validImage(contentType: string, bytes: Uint8Array): boolean {
+export function hasValidImageSignature(contentType: string, bytes: Uint8Array): boolean {
   if (contentType === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (contentType === "image/png") return bytes.length >= 8 && bytes.slice(0, 8).every((value, index) => value === [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a][index]);
   if (contentType === "image/webp") return bytes.length >= 12 &&
@@ -863,6 +920,11 @@ async function safeJson(request: Request): Promise<unknown> {
 async function sha256(value: string): Promise<string> {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256BytesHex(value: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(value).buffer as ArrayBuffer);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function objectPayload(value: unknown): Record<string, any> {

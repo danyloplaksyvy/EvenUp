@@ -13,11 +13,14 @@ export interface WorkerEnv {
   ACCOUNT_FOUNDATION_ENABLED?: string;
   FRIENDS_ENABLED?: string;
   V2_EXPENSES_ENABLED?: string;
+  ACTIVITY_ENABLED?: string;
   FRIEND_SAFETY_LIMIT?: string;
   FRIEND_SEARCHES_PER_MINUTE?: string;
   FRIEND_REQUESTS_PER_DAY?: string;
   FRIEND_INVITES_PER_DAY?: string;
   PUBLIC_WEB_BASE_URL?: string;
+  ANDROID_APP_LINKS_PACKAGE_NAME?: string;
+  ANDROID_APP_LINKS_SHA256_CERT_FINGERPRINTS?: string;
   HYPERDRIVE?: { connectionString?: string };
   PROFILE_AVATARS?: R2BucketLike;
   TERMS_VERSION?: string;

@@ -8,6 +8,7 @@ enum class AuthenticationReason {
     AiDescription,
     AiClarification,
     ReceiptScan,
+    Friends,
     FriendInvite,
 }
 

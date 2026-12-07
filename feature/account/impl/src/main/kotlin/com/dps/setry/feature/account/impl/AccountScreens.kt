@@ -134,11 +134,14 @@ internal fun AccountScreen(
     onFriends: () -> Unit = {},
     onRequests: () -> Unit = {},
     onBlockedUsers: () -> Unit = {},
+    termsUrl: String = "",
+    privacyUrl: String = "",
     onBack: () -> Unit,
 ) {
     var showSignOutConfirmation by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val identity = (state.session as? AuthSessionState.Authenticated)?.identity
     val profile = state.accountSession.profileOrNull()
+    val context = LocalContext.current
 
     SetryPinnedTopBarScaffold(
         title = stringResource(R.string.account_title),
@@ -171,13 +174,16 @@ internal fun AccountScreen(
             }
             AuthenticationError(state.error)
             AuthenticationProgress(state)
-            AccountFeaturesCard(signedIn = identity != null)
-            if (friendsAvailable) {
-                AccountSocialCard(
-                    incomingRequestCount = incomingRequestCount,
-                    onFriends = onFriends,
-                    onRequests = onRequests,
+            if (profile != null) {
+                Text(
+                    text = stringResource(R.string.account_public_profile_explanation),
+                    style = SetryTheme.typography.bodySmall,
+                    color = SetryTheme.colors.textSecondary,
+                )
+                ProfileSettingsCard(
                     onBlockedUsers = onBlockedUsers,
+                    onTerms = { if (termsUrl.isNotBlank()) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(termsUrl))) },
+                    onPrivacy = { if (privacyUrl.isNotBlank()) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl))) },
                 )
             }
             if (identity != null) {
@@ -273,6 +279,36 @@ internal fun AccountScreen(
 }
 
 @Composable
+private fun ProfileSettingsCard(
+    onBlockedUsers: () -> Unit,
+    onTerms: () -> Unit,
+    onPrivacy: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8)) {
+        Text(stringResource(R.string.account_settings), style = SetryTheme.typography.sectionTitle)
+        SetryCard(contentPadding = PaddingValues(horizontal = SetryTheme.spacing.space20)) {
+            AccountSocialRow(
+                label = stringResource(R.string.account_blocked_users),
+                status = stringResource(R.string.account_manage),
+                onClick = onBlockedUsers,
+            )
+            HorizontalDivider(color = SetryTheme.colors.divider)
+            AccountSocialRow(
+                label = stringResource(R.string.account_privacy),
+                status = stringResource(R.string.account_open),
+                onClick = onPrivacy,
+            )
+            HorizontalDivider(color = SetryTheme.colors.divider)
+            AccountSocialRow(
+                label = stringResource(R.string.account_terms),
+                status = stringResource(R.string.account_open),
+                onClick = onTerms,
+            )
+        }
+    }
+}
+
+@Composable
 private fun ServerProfileCard(
     identity: AuthIdentity,
     profile: Profile,
@@ -285,7 +321,13 @@ private fun ServerProfileCard(
             horizontalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space16),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PrivateProfileAvatar(avatarBytes, profile.displayName)
+            if (avatarBytes != null) {
+                PrivateProfileAvatar(avatarBytes, profile.displayName)
+            } else if (profile.avatar.googleSyncEnabled && identity.photoUrl != null) {
+                GoogleProfileAvatar(identity, profile.displayName)
+            } else {
+                PrivateProfileAvatar(null, profile.displayName)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space4)) {
                 Text(profile.displayName, style = SetryTheme.typography.sectionTitle)
                 Text("@${profile.username.value}", style = SetryTheme.typography.bodySmall, color = SetryTheme.colors.textSecondary)
@@ -392,12 +434,10 @@ internal fun AccountSetupScreen(
                 enabled = !state.isBusy,
             )
             if ((state.session as? AuthSessionState.Authenticated)?.identity?.photoUrl != null) {
-                ToggleRow(
-                    checked = state.importGooglePhoto,
-                    onCheckedChange = onImportPhotoChange,
-                    title = stringResource(R.string.account_use_google_photo),
-                    body = stringResource(R.string.account_use_google_photo_body),
-                    enabled = !state.isBusy,
+                Text(
+                    text = stringResource(R.string.account_use_google_photo_body),
+                    style = SetryTheme.typography.bodySmall,
+                    color = SetryTheme.colors.textSecondary,
                 )
             }
             ToggleRow(
@@ -888,6 +928,7 @@ private fun AuthenticationReason.titleResource(): Int = when (this) {
     AuthenticationReason.AiDescription -> R.string.account_auth_ai_description_title
     AuthenticationReason.AiClarification -> R.string.account_auth_ai_clarification_title
     AuthenticationReason.ReceiptScan -> R.string.account_auth_receipt_title
+    AuthenticationReason.Friends -> R.string.account_auth_friends_title
     AuthenticationReason.FriendInvite -> R.string.account_auth_friend_invite_title
 }
 
@@ -895,6 +936,7 @@ private fun AuthenticationReason.bodyResource(): Int = when (this) {
     AuthenticationReason.AiDescription -> R.string.account_auth_ai_description_body
     AuthenticationReason.AiClarification -> R.string.account_auth_ai_clarification_body
     AuthenticationReason.ReceiptScan -> R.string.account_auth_receipt_body
+    AuthenticationReason.Friends -> R.string.account_auth_friends_body
     AuthenticationReason.FriendInvite -> R.string.account_auth_friend_invite_body
 }
 

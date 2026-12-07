@@ -4,6 +4,7 @@ import com.dps.setry.core.model.UserId
 import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.expense.api.ExpenseDraftRepository
 import com.dps.setry.data.participant.api.SavedParticipantRepository
+import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.domain.account.api.AccountSessionState
 import com.dps.setry.domain.account.api.AccountState
 import com.dps.setry.domain.account.api.Username
@@ -44,6 +45,7 @@ class ChoosePeoplePresenter(
     private val selectFriendForExpense: SelectFriendForExpenseUseCase? = null,
     private val sendFriendRequest: SendFriendRequestUseCase? = null,
     private val analytics: SocialAnalytics? = null,
+    private val pendingExpenseFriend: PendingExpenseFriendSelection? = null,
 ) {
     suspend fun load(): ChoosePeopleUiState {
         val draft = draftRepository.getDraft() ?: return ChoosePeopleUiState(
@@ -66,7 +68,7 @@ class ChoosePeoplePresenter(
             payerId = self.id
         }
 
-        return applySocialContext(
+        var state = applySocialContext(
             state = ChoosePeopleUiState(
                 isLoading = false,
                 participants = participants,
@@ -75,6 +77,10 @@ class ChoosePeoplePresenter(
             ),
             context = context ?: ChoosePeopleSocialContext(),
         )
+        pendingExpenseFriend?.consume()?.let { selected ->
+            state = addFriend(state, selected.value)
+        }
+        return state
     }
 
     fun observeSocialContext(): Flow<ChoosePeopleSocialContext> {
