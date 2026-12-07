@@ -1,5 +1,6 @@
 package com.dps.setry.domain.expenseinput.impl
 
+import com.dps.setry.domain.expense.api.AllocateFeesUseCase
 import com.dps.setry.domain.expense.api.ExpenseBaseAllocation
 import com.dps.setry.domain.expense.api.ExpenseBaseAllocationMode
 import com.dps.setry.domain.expense.api.ExpenseBaseParticipantShare
@@ -41,6 +42,7 @@ import java.util.Currency
 import java.util.Locale
 
 class DefaultPrepareAiExpenseUseCase(
+    private val allocateFees: AllocateFeesUseCase,
     private val participantNameMatcher: ParticipantNameMatcher = DefaultParticipantNameMatcher(),
 ) : PrepareAiExpenseUseCase {
     override fun prepare(command: PrepareAiExpenseCommand): PrepareAiExpenseResult {

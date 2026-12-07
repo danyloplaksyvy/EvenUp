@@ -18,6 +18,7 @@ import org.junit.Test
 
 class DefaultAllocateFeesUseCaseTest {
     private val useCase = DefaultAllocateFeesUseCase()
+    private val payerId = ParticipantId("p1")
 
     @Test
     fun `equal allocation distributes remainder cents deterministically`() {

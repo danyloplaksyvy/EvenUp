@@ -1,6 +1,12 @@
 package com.dps.setry.domain.expenseinput.impl
 
+import com.dps.setry.domain.expense.api.AllocateFeesUseCase
 import com.dps.setry.domain.expense.api.ExpenseDraftId
+import com.dps.setry.domain.expense.api.FeeAllocation
+import com.dps.setry.domain.expense.api.FeeAllocationMode
+import com.dps.setry.domain.expense.api.FeeAllocationValidationResult
+import com.dps.setry.domain.expense.api.FeeParticipantShare
+import com.dps.setry.domain.expense.api.ItemAssignment
 import com.dps.setry.domain.expenseinput.api.AiExtractedFee
 import com.dps.setry.domain.expenseinput.api.AiExtractedAssignment
 import com.dps.setry.domain.expenseinput.api.AiExtractedShare
@@ -14,15 +20,17 @@ import com.dps.setry.domain.expenseinput.api.AiPricingMode
 import com.dps.setry.domain.expenseinput.api.ClarificationKind
 import com.dps.setry.domain.expenseinput.api.PrepareAiExpenseCommand
 import com.dps.setry.domain.expenseinput.api.PrepareAiExpenseResult
+import com.dps.setry.domain.participant.api.Participant
 import com.dps.setry.domain.receipt.api.ExpensePricingMode
 import com.dps.setry.domain.receipt.api.FeeType
+import com.dps.setry.domain.receipt.api.ReceiptFee
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DefaultPrepareAiExpenseUseCaseTest {
-    private val useCase = DefaultPrepareAiExpenseUseCase()
+    private val useCase = DefaultPrepareAiExpenseUseCase(FakeAllocateFees())
 
     @Test
     fun `clarifications follow identity payer currency total participant and split order`() {
@@ -231,4 +239,16 @@ class DefaultPrepareAiExpenseUseCaseTest {
         assertTrue(result is PrepareAiExpenseResult.NeedsClarification)
         assertEquals(kind, (result as PrepareAiExpenseResult.NeedsClarification).kind)
     }
+}
+
+/** Test fake: gives each whole fee to the first person. The real fee amounts are tested in DefaultAllocateFeesUseCaseTest. */
+private class FakeAllocateFees : AllocateFeesUseCase {
+    override fun allocateEqual(fee: ReceiptFee, participants: List<Participant>) =
+        FeeAllocation(fee.id, FeeAllocationMode.Equal, listOf(FeeParticipantShare(participants.first().id, fee.amount)))
+
+    override fun allocateProportional(fee: ReceiptFee, participants: List<Participant>, itemAssignments: List<ItemAssignment>) =
+        allocateEqual(fee, participants)
+
+    override fun validateCustom(fee: ReceiptFee, participants: List<Participant>, shares: List<FeeParticipantShare>) =
+        FeeAllocationValidationResult.Valid
 }

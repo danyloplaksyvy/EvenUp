@@ -134,8 +134,9 @@ object ReceiptDraftModule {
 
     @Provides
     fun providePrepareAiExpenseUseCase(
+        allocateFees: AllocateFeesUseCase,
         participantNameMatcher: ParticipantNameMatcher,
-    ): PrepareAiExpenseUseCase = DefaultPrepareAiExpenseUseCase(participantNameMatcher)
+    ): PrepareAiExpenseUseCase = DefaultPrepareAiExpenseUseCase(allocateFees, participantNameMatcher)
 
     @Provides
     @Singleton
