@@ -27,7 +27,7 @@ data class NewExpenseUiState(
     val isProcessing: Boolean get() = phase == AiExpensePhase.Processing
     val canSubmitDescription: Boolean get() = description.isNotBlank() && isOnline && !isProcessing
     val canSubmitAnswer: Boolean get() = answer.isNotBlank() && isOnline && !isProcessing
-    val hasUnsavedInput: Boolean get() = description.isNotBlank() || extractedSummary.isNotEmpty()
+    val hasUnsavedInput: Boolean get() = (description.isNotBlank() && !description.isDemoAiDescription()) || extractedSummary.isNotEmpty()
     val hasPartialExtraction: Boolean get() = extractedSummary.isNotEmpty()
 }
 
