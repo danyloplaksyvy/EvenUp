@@ -26,9 +26,7 @@ fun ManualReceiptEntryRoute(
         )
     }
     val coroutineScope = rememberCoroutineScope()
-    var uiState by remember {
-        mutableStateOf(if (DEMO_MANUAL_EXPENSE_ENABLED) demoManualReceiptEntryState() else ManualReceiptEntryUiState())
-    }
+    var uiState by remember { mutableStateOf(ManualReceiptEntryUiState()) }
 
     ManualReceiptEntryScreen(
         uiState = uiState,

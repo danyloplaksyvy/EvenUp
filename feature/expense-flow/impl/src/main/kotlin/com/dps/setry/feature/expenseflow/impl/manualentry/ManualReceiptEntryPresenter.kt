@@ -206,13 +206,12 @@ class ManualReceiptEntryPresenter(
             )
         }
 
-        val demoPeople = if (DEMO_MANUAL_EXPENSE_ENABLED) demoPeopleFor(receipt) else null
         val draft = ExpenseDraft(
             id = ExpenseDraftId("draft-${UUID.randomUUID()}"),
             receipt = receipt,
-            participants = demoPeople?.participants.orEmpty(),
-            payerId = demoPeople?.payerId ?: ParticipantId(PENDING_PAYER_ID),
-            itemAssignments = demoPeople?.itemAssignments.orEmpty(),
+            participants = emptyList(),
+            payerId = ParticipantId(PENDING_PAYER_ID),
+            itemAssignments = emptyList(),
             feeAllocations = emptyList(),
         )
         draftRepository.saveDraft(draft)
