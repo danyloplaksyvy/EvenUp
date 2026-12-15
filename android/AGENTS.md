@@ -16,9 +16,9 @@ Before Android implementation, read:
 - `PRODUCTION_ARCHITECTURE.md` for linked participants and authenticated v2 flows
 - `CALCULATIONS.md` for domain/calculation work
 - `DESIGN_SYSTEM.md` for UI work
-- `docs/design/STITCH_REFERENCE.md` for UI work
 
-For screen implementation, inspect the matching Stitch folder under `docs/design/stitch/`.
+For screen implementation, inspect the matching screen on the Figma `ui v2` page. Figma is the
+design source of truth.
 
 ## Architecture
 
@@ -71,9 +71,8 @@ leave manual guests and saved local participant names available offline.
 
 ## Design implementation rules
 
-The Stitch export under `docs/design/stitch/` is a visual reference only.
-Do not copy generated HTML/CSS into Compose.
-Do not implement web-specific Tailwind classes.
+Figma is the visual source of truth.
+Do not copy Figma reference code (React/Tailwind) into Compose.
 Translate layout and hierarchy into native Compose using the design system.
 
 Feature screens should use design system tokens/components, for example:

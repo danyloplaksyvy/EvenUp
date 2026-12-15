@@ -589,7 +589,7 @@ Requirements:
 - Legacy no-passcode rows remain public.
 - Mobile-friendly.
 - Read-only.
-- White/black styling.
+- Styling from the Figma design system (`docs/design/figma/tokens.md`).
 - Show everyone balances.
 - Show transparent person-level breakdown.
 

@@ -12,6 +12,7 @@ private val LocalSetryColors = staticCompositionLocalOf { SetryLightColorScheme 
 private val LocalSetryTypography = staticCompositionLocalOf { SetryDefaultTypography }
 private val LocalSetryShapes = staticCompositionLocalOf { SetryShapes() }
 private val LocalSetrySpacing = staticCompositionLocalOf { SetrySpacing() }
+private val LocalSetryElevation = staticCompositionLocalOf { SetryElevation() }
 
 @Composable
 fun SetryTheme(
@@ -19,6 +20,7 @@ fun SetryTheme(
     typography: SetryTypography = SetryDefaultTypography,
     shapes: SetryShapes = SetryShapes(),
     spacing: SetrySpacing = SetrySpacing(),
+    elevation: SetryElevation = SetryElevation(),
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
@@ -26,6 +28,7 @@ fun SetryTheme(
         LocalSetryTypography provides typography,
         LocalSetryShapes provides shapes,
         LocalSetrySpacing provides spacing,
+        LocalSetryElevation provides elevation,
     ) {
         MaterialTheme(
             colorScheme = colors.toMaterialColorScheme(),
@@ -55,24 +58,39 @@ object SetryTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalSetrySpacing.current
+
+    val elevation: SetryElevation
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalSetryElevation.current
 }
 
 private fun SetryColorScheme.toMaterialColorScheme(): ColorScheme {
     return lightColorScheme(
-        primary = primary,
-        onPrimary = onPrimary,
+        primary = actionPrimary,
+        onPrimary = textInverse,
+        primaryContainer = bgBrandSoft,
+        onPrimaryContainer = actionPrimary,
         secondary = textSecondary,
-        onSecondary = onPrimary,
-        background = background,
+        onSecondary = textInverse,
+        secondaryContainer = actionSecondary,
+        onSecondaryContainer = textPrimary,
+        background = bgCanvas,
         onBackground = textPrimary,
-        surface = surfaceElevated,
+        surface = bgSurface,
         onSurface = textPrimary,
-        surfaceVariant = surface,
+        surfaceVariant = bgSubtle,
         onSurfaceVariant = textSecondary,
-        outline = border,
-        error = error,
-        errorContainer = errorContainer,
-        onError = onPrimary,
-        onErrorContainer = error,
+        surfaceContainer = bgSurface,
+        surfaceContainerLow = bgCanvas,
+        surfaceContainerHigh = bgSurface,
+        inverseSurface = bgInverse,
+        inverseOnSurface = textInverse,
+        outline = borderStrong,
+        outlineVariant = borderSubtle,
+        error = statusDanger,
+        errorContainer = statusDangerBg,
+        onError = textInverse,
+        onErrorContainer = statusDanger,
     )
 }

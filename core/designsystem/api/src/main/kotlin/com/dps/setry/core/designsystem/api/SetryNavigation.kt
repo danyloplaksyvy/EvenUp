@@ -1,6 +1,7 @@
 package com.dps.setry.core.designsystem.api
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,14 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -168,7 +165,7 @@ fun RowScope.SetryNavigationBarAction(
     }
 }
 
-/** Compact tonal search control used by dense list screens. */
+/** Figma `Search`: 48 dp pill on the surface color with a subtle border. */
 @Composable
 fun SetrySearchField(
     value: String,
@@ -185,8 +182,9 @@ fun SetrySearchField(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(SetryTheme.shapes.input)
-            .background(SetryTheme.colors.surface),
+            .clip(CircleShape)
+            .background(SetryTheme.colors.bgSurface)
+            .border(1.dp, SetryTheme.colors.borderSubtle, CircleShape),
         singleLine = true,
         textStyle = SetryTheme.typography.body.copy(color = SetryTheme.colors.textPrimary),
         cursorBrush = SolidColor(SetryTheme.colors.primary),
@@ -197,10 +195,10 @@ fun SetrySearchField(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Search,
+                SetryIconImage(
+                    icon = SetryIcon.Search,
                     contentDescription = null,
-                    modifier = Modifier.padding(start = 14.dp).size(20.dp),
+                    modifier = Modifier.padding(start = 16.dp).size(20.dp),
                     tint = SetryTheme.colors.textSecondary,
                 )
                 Box(
@@ -211,7 +209,7 @@ fun SetrySearchField(
                         Text(
                             text = placeholder,
                             style = SetryTheme.typography.body,
-                            color = SetryTheme.colors.textTertiary,
+                            color = SetryTheme.colors.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -231,8 +229,8 @@ fun SetrySearchField(
                             .semantics { contentDescription = clearContentDescription },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
+                        SetryIconImage(
+                            icon = SetryIcon.X,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                             tint = SetryTheme.colors.textSecondary,

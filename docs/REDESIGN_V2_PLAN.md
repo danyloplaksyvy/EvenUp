@@ -1,0 +1,116 @@
+# Redesign v2 plan (draft for approval)
+
+Source: Figma SPLIT PAY, pages `ux v2` (flows, `docs/design/figma/ux-v2-structure.xml`),
+`ui v2` (29 screens, `ui-v2-structure.xml`), and `design system` (`tokens.md`).
+
+Status: **draft**. Nothing below is implemented. Each phase is its own set of small tasks and
+needs approval before it starts.
+
+## What v2 changes
+
+| Area | Today | v2 |
+|---|---|---|
+| Entry | New Expense with AI composer, scan, manual | Home with overall balance; center **+** on every tab |
+| Navigation | Friends · Add · Activity | Home · Groups · **+** · Friends · Activity; Profile from the Home avatar |
+| Add expense | Describe/scan/manual → review → people → payer → assign → fees → review → save → share | **Amount** (keypad, group, name, date) → **Split** (Paid by; Equal / Amount / % / Items) → Save → back in the group |
+| Receipt scan | Free, signed-in | PRO branch from Amount; "type the items instead" fallback |
+| Balances | Per expense only | Overall, per group, per friend, across expenses |
+| Settling | Guest link + passcode | **Settle up**: record a cash/bank payment; friend gets a note; Undo |
+| Groups | Out of scope | Groups list, new group (name, type, people), Expenses and Balances tabs |
+| Account | Contextual Google sign-in | First run: splash → 3 onboarding scenes → log in or sign up (email code or Google) → pick character → Home |
+| Avatars | Google photo / initials | Mascot character |
+| Activity | Timeline | Timeline with chips and one filter sheet (when, who, category) |
+| PRO | None | PRO screen; receipt scan is PRO |
+
+## Decisions (2026-12-15)
+
+- **AI text/voice input:** kept as an extra entry. A "Describe it" action on the Amount screen
+  fills amount, name, items, and split through the existing AI flow and clarification.
+- **Guest link + passcode:** kept. After saving, "Share with someone not on Split Pay" creates
+  the link and four-letter passcode; the guest web page is restyled to v2.
+- **Sign-in:** v2 screens with Google first. Email + 6-digit code is a separate later task
+  (new backend auth path).
+- **Scope:** Groups, balances across expenses with Settle up (recorded payments, no money
+  moves), notifications, contacts import, and PRO all come into scope.
+
+Before Phase 0 starts, `AGENTS.md` and `MVP_SCOPE.md` move these from out of scope to in
+scope: Groups, multi-expense settlement, notifications, contacts import, and PRO. In-app
+payments and payment reminders stay out of scope.
+
+## Phases
+
+Each phase ships on its own branch, keeps the app working, and keeps calculation rules
+(integer minor units, deterministic rounding, stable participant order) with domain tests.
+
+### Phase 0 — Design system foundation (no product change)
+
+- Tokens in `:core:designsystem` from `tokens.md`: colors, Rubik/Lato typography, spacing,
+  radius, elevation.
+- Components from the `design system` page: buttons, icon button, inputs, code cell, keypad,
+  chips, segmented control, checkbox/radio/switch, status pill, category tile, person/expense/
+  activity/setting rows, avatar stack, nav bar, tab bar, sheet header, toast, section header.
+- Assets: 33 icons as vector drawables, 8 characters × poses, avatars, scenes, logo.
+- Restyle existing screens onto the new components so the whole app adopts the look.
+
+### Phase 1 — App shell and Home
+
+- Tab bar Home · Groups · + · Friends · Activity; Profile from the Home avatar.
+- Home: overall balance, You get back / You owe, groups, "Settle up next"; first-open empty
+  state.
+- Depends on the balance read model from Phase 3 for real numbers; ships first with the
+  empty state and per-friend data that exists today.
+
+### Phase 2 — Add expense v2
+
+- Amount screen: keypad, group preselected, name, date, "Scan receipt" entry.
+- Split screen: Paid by + Change; Equal / Amount / % / Items in one segmented control; running
+  totals; Save.
+- Split by items: tap + to assign people per item; running per-person totals.
+- Scan receipt: reading state, items found, "Type the items instead".
+- "Describe it": the existing AI text/voice input and clarification, restyled, feeding the
+  Split screen.
+- After Save: "Share with someone not on Split Pay" creates the guest link and passcode;
+  restyle the guest web page with the v2 tokens.
+- Reuses the existing domain split engine. Fees, tax, tip, and discounts need a place in v2
+  (not in the Figma screens yet).
+
+### Phase 3 — Balances and Settle up (backend + domain)
+
+- Domain: balances across expenses per friend and per group, with tests.
+- Backend: balance queries; payment records (method: cash, bank transfer); undo.
+- Friends v2: first open (invite link, contacts), list with All / Owe you / You owe / Settled
+  chips, friend detail with You owe / Owes you states.
+- Settle up: amount prefilled, method, Record payment; All square celebration with Undo.
+- Notifications: the friend gets a note to confirm a recorded payment (push setup is its own
+  task). Contacts import for "Find from contacts".
+
+### Phase 4 — Groups (backend + domain + UI)
+
+- Postgres schema and v2 endpoints for groups, membership, group expenses.
+- Groups list with your balance per row; New group (name, type, members); group Expenses and
+  Balances tabs; Settle up from a group.
+
+### Phase 5 — Activity and Profile
+
+- Activity chips (All, You paid, Settled) and filter sheet (when, who, category).
+- Profile: character, currency, notifications, appearance, PRO entry.
+
+### Phase 6 — First run and sign-in
+
+- Splash, three onboarding scenes with Skip, log in or sign up with Google, pick your
+  character, first-open Home.
+- Later task: email + 6-digit code sign-in and the wrong-code state (new backend auth path;
+  today only Google via Firebase).
+
+### Phase 7 — PRO
+
+- PRO screen and gating of receipt scan. Billing is a separate decision.
+
+## Figma references
+
+- All 29 `ui v2` screens are exported at 2x in `docs/design/figma/ui-v2/` (`NN_screen_name.png`),
+  with section overviews in `docs/design/figma/ui-v2/sections/`.
+- The frames are drawn on an iPhone canvas (9:41 status bar, home indicator). On Android use
+  the system status and navigation bars with edge-to-edge insets instead of drawing them.
+- About 15 Figma MCP calls remain this month. Use them only for exact measurements on dense
+  screens (`get_design_context`), never to re-read what the PNGs already show.

@@ -1,22 +1,16 @@
 package com.dps.setry.core.designsystem.api
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
+/** Full-width page action. Delegates to the v2 [SetryButton] (Primary, L). */
 @Composable
 fun SetryPrimaryButton(
     text: String,
@@ -24,28 +18,16 @@ fun SetryPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    Button(
+    SetryButton(
+        text = text,
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 56.dp),
+        modifier = modifier.fillMaxWidth(),
+        style = SetryButtonStyle.Primary,
         enabled = enabled,
-        shape = SetryTheme.shapes.button,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = SetryTheme.colors.primary,
-            contentColor = SetryTheme.colors.onPrimary,
-            disabledContainerColor = SetryTheme.colors.surface,
-            disabledContentColor = SetryTheme.colors.textTertiary,
-        ),
-        contentPadding = PaddingValues(
-            horizontal = SetryTheme.spacing.space20,
-            vertical = SetryTheme.spacing.space16,
-        ),
-    ) {
-        Text(text = text, style = SetryTheme.typography.button)
-    }
+    )
 }
 
+/** Full-width secondary action. Delegates to the v2 [SetryButton] (Secondary, L). */
 @Composable
 fun SetrySecondaryButton(
     text: String,
@@ -53,29 +35,16 @@ fun SetrySecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    OutlinedButton(
+    SetryButton(
+        text = text,
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 56.dp),
+        modifier = modifier.fillMaxWidth(),
+        style = SetryButtonStyle.Secondary,
         enabled = enabled,
-        shape = SetryTheme.shapes.button,
-        border = ButtonDefaults.outlinedButtonBorder(enabled = enabled),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = SetryTheme.colors.surfaceElevated,
-            contentColor = SetryTheme.colors.textPrimary,
-            disabledContainerColor = SetryTheme.colors.surface,
-            disabledContentColor = SetryTheme.colors.textTertiary,
-        ),
-        contentPadding = PaddingValues(
-            horizontal = SetryTheme.spacing.space20,
-            vertical = SetryTheme.spacing.space16,
-        ),
-    ) {
-        Text(text = text, style = SetryTheme.typography.button)
-    }
+    )
 }
 
+/** Low-emphasis action. Delegates to the v2 [SetryButton] (Text, M). */
 @Composable
 fun SetryTextButton(
     text: String,
@@ -83,22 +52,14 @@ fun SetryTextButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    TextButton(
+    SetryButton(
+        text = text,
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = 44.dp),
+        modifier = modifier,
+        style = SetryButtonStyle.Text,
+        size = SetryButtonSize.M,
         enabled = enabled,
-        shape = SetryTheme.shapes.button,
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = SetryTheme.colors.textPrimary,
-            disabledContentColor = SetryTheme.colors.textTertiary,
-        ),
-        contentPadding = PaddingValues(
-            horizontal = SetryTheme.spacing.space16,
-            vertical = SetryTheme.spacing.space12,
-        ),
-    ) {
-        Text(text = text, style = SetryTheme.typography.button)
-    }
+    )
 }
 
 @Composable

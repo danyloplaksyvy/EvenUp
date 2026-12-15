@@ -14,7 +14,7 @@ Before backend implementation, read:
 - `PRD_FRIENDS.md` and `TASK_FRIENDS_IMPLEMENTATION.md` for social work
 - `PRD_ACTIVITY.md` and `TASK_ACTIVITY_IMPLEMENTATION.md` for Activity and avatar-sync work
 - `PRODUCTION_ARCHITECTURE.md` for PostgreSQL-backed v2 work
-- `docs/design/STITCH_REFERENCE.md` only when rendering the guest web page
+- `DESIGN_SYSTEM.md` and the Figma `ui v2` guest screens only when rendering the guest web page
 
 ## Backend responsibilities
 
@@ -53,10 +53,9 @@ authorization.
 
 For `GET /e/:shareId`, use the guest view reference:
 
-- `docs/design/stitch/guest_view_web/screen.png`
-- `docs/design/stitch/guest_view_web/code.html`
+- Figma `ui v2`: guest view web screen
 
-The guest page must be mobile-first, read-only, white/black, and visually consistent with the Android app. It does not need to use the Android design system, but it should preserve the same product hierarchy and tone.
+The guest page must be mobile-first, read-only, uses the Figma design tokens (`docs/design/figma/tokens.md`), and is visually consistent with the Android app. It does not need to use the Android design system, but it should preserve the same product hierarchy and tone.
 
 For protected shares, first render a simple four-letter passcode gate. After access is verified, render a person-first breakdown where expanding a participant shows their items or total-only base split, unpriced descriptive items, split methods, fee allocations, discounts, paid amount, total share, and settlement result.
 

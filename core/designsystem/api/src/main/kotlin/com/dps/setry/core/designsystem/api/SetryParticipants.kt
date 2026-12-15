@@ -31,7 +31,7 @@ fun SetryParticipantAvatar(
     colorIndex: Int = 0,
     selected: Boolean = false,
 ) {
-    val palette = SetryTheme.colors.avatarPalette
+    val palette = SetryTheme.colors.characterTints
     val avatarColor = palette[colorIndex.mod(palette.size)]
     val borderColor = if (selected) SetryTheme.colors.primary else Color.Transparent
 
@@ -52,7 +52,7 @@ fun SetryParticipantAvatar(
         Text(
             text = name.initials(),
             style = SetryTheme.typography.caption,
-            color = SetryTheme.colors.onPrimary,
+            color = SetryTheme.colors.textPrimary,
         )
     }
 }

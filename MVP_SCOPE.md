@@ -60,17 +60,15 @@ Setry reduces money conflicts by making shared expenses transparent: describe or
 
 The following remain outside the pitch-ready MVP baseline. Friends, linked participants, and the
 bounded Activity feed/read-only detail are accepted post-MVP deliveries governed by
-`PRD_FRIENDS.md` and `PRD_ACTIVITY.md`. They are intentionally not part of this deferred list.
+`PRD_FRIENDS.md` and `PRD_ACTIVITY.md`. Groups, balances across expenses with Settle up,
+notifications, contacts import, PRO, and the Activity filter are accepted for Redesign v2
+(`docs/REDESIGN_V2_PLAN.md`). None of these are part of this deferred list.
 
-- Groups
-- In-app payments
-- A separate searchable or filterable expense history browser
-- Contacts import
-- Notifications
+- In-app payments (moving money)
+- A separate searchable expense history browser beyond the Redesign v2 Activity filter
 - Payment reminders
-- Multi-expense settlement
 - Editing finalized expense after save
-- Email-link sign-in
+- Email-link or email-code sign-in (until its separate Redesign v2 task is approved)
 - User-uploaded profile avatars
 - Provider linking or non-Google recovery
 - Server-backed history beyond the accepted Activity projection and immutable detail read
@@ -141,12 +139,7 @@ everything else listed as out of scope remains deferred.
 
 ## Design reference package
 
-The generated Stitch design is included under:
+The Figma file **SPLIT PAY** (`design system`, `ui v2`, and `ux v2` pages) is the design source
+of truth. `DESIGN_SYSTEM.md` summarizes it.
 
-```text
-docs/design/stitch/
-```
-
-Use `docs/design/STITCH_REFERENCE.md` to map screens to implementation tasks.
-
-The Stitch design is the visual reference for the MVP screens, while this file remains the product scope source of truth. If any generated design includes out-of-scope UI, do not implement that out-of-scope UI.
+The Figma design is the visual reference for the MVP screens, while this file remains the product scope source of truth. If any generated design includes out-of-scope UI, do not implement that out-of-scope UI.

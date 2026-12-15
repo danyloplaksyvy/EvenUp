@@ -51,13 +51,11 @@ Before making implementation decisions, read:
 - `API_CONTRACT.md`
 - `DESIGN_SYSTEM.md`
 - `TASKS.md`
-- `docs/design/STITCH_REFERENCE.md`
 
-For UI work, also inspect the relevant folder under:
-
-- `docs/design/stitch/`
-
-The Stitch HTML and PNG files are design references only. Do not copy the HTML directly into production Android code. Implement native Jetpack Compose screens using project design system components.
+For UI work, the Figma file **SPLIT PAY** (`3PRXWpVbe3JStiSAfcODyc`) is the design source of
+truth: the `design system`, `ui v2`, and `ux v2` pages. Token snapshots live in
+`docs/design/figma/`. Figma reference code is never production code. Implement native Jetpack
+Compose screens using project design system components.
 
 ## Architecture rules
 
@@ -146,18 +144,29 @@ Use percentage basis points for percentage splits.
 2500 basis points = 25 percent
 ```
 
+## Active Redesign v2 delivery
+
+The accepted Redesign v2 (`docs/REDESIGN_V2_PLAN.md`) follows the Figma `ux v2` / `ui v2` flow and
+brings these into scope, phase by phase:
+
+- Groups
+- Balances across expenses and Settle up by recording a cash or bank payment (no money moves)
+- Notifications (for example, a note asking a friend to confirm a recorded payment)
+- Contacts import for finding friends
+- PRO screen and gating (billing is a separate decision)
+- Activity chips and filter sheet
+
+The AI text/voice input and the passcode-gated guest share link stay, as described in the plan.
+Work only on the phase that has been approved.
+
 ## Product scope rules
 
 Do not implement out-of-scope features:
 
-- Groups
-- In-app payments
-- Expense history screen, except the accepted Activity feed and its read-only saved-expense detail
-- Contacts import
-- Notifications
+- In-app payments (moving money)
 - Payment reminders
-- Multi-expense settlement
 - Editing finalized expenses after save
+- Email-code sign-in until its separate task is approved
 
 Expense participants may be linked only to the authenticated user or an active mutual friend.
 Manual guests and saved local reusable names remain supported and must never be auto-linked by
@@ -165,15 +174,15 @@ matching text.
 
 ## UI rules
 
-Use `DESIGN_SYSTEM.md` and `docs/design/STITCH_REFERENCE.md` as the design source of truth.
+Figma (`design system`, `ui v2`, `ux v2` pages) is the design source of truth; `DESIGN_SYSTEM.md`
+summarizes it and holds the behavior rules.
 Use the project design system components.
-Do not hardcode colors inside feature screens.
-Use a white/black premium fintech visual direction.
-Use subtle green only for success states.
+Do not hardcode colors, sizes, or fonts inside feature screens; use design system tokens.
+Follow the Figma visual direction: green brand, near-white canvas, Rubik and Lato, mascot cast.
 Use bottom sheets for complex item split configuration.
 Keep screens focused on one task.
 
-The generated Stitch export is a reference, not production source. Use it to match layout, hierarchy, spacing, tone, and screen states. Implement the UI in native Compose.
+Match Figma layout, hierarchy, spacing, tone, and screen states. Implement the UI in native Compose.
 
 Saved/share UI must show the generated four-letter guest passcode near the share link and use share text that includes both values separately.
 Guest web UI must be read-only, passcode-gated for new shares, and person-first: selecting or expanding a participant shows their item shares, fee shares, discount credits, paid amount, total share, and settlement result.

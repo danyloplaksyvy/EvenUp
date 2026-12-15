@@ -14,14 +14,13 @@ Read these files first:
 - CALCULATIONS.md
 - API_CONTRACT.md
 - DESIGN_SYSTEM.md
-- docs/design/STITCH_REFERENCE.md
 
 Confirm you understand:
 
 1. The architecture boundaries.
 2. The MVP scope and out-of-scope features.
 3. The money calculation rules.
-4. The design source of truth and Stitch reference usage.
+4. The design source of truth: the Figma SPLIT PAY file, summarized in DESIGN_SYSTEM.md.
 5. The current task order.
 
 Do not modify files yet.
@@ -170,15 +169,14 @@ Done when:
 ## Backend guest web prompt
 
 ```md
-Read AGENTS.md, backend/AGENTS.md, API_CONTRACT.md, DESIGN_SYSTEM.md, and docs/design/STITCH_REFERENCE.md.
+Read AGENTS.md, backend/AGENTS.md, API_CONTRACT.md, and DESIGN_SYSTEM.md (Figma is the design source of truth).
 
 Task:
 Implement the guest web view for GET /e/:shareId and POST /e/:shareId/access.
 
 Use these design references:
-- docs/design/stitch/guest_view_web/screen.png
-- docs/design/stitch/guest_view_web/code.html
-- docs/design/stitch/validation_states/screen.png for error states
+- Figma `ui v2`: guest view web screen
+- Figma `ui v2`: validation states screen
 
 Scope:
 You may edit:
@@ -194,7 +192,7 @@ Requirements:
 - No login.
 - No payment UI.
 - Mobile-first.
-- White/black premium style.
+- Visual style from the Figma design system and `ui v2` page.
 - Show settlement summary and person-level transparent breakdown.
 - Expanding a participant shows their items, split methods, fee allocations, discounts, paid amount, total share, and settlement result.
 - Remember successful passcode entry with a secure cookie.
@@ -215,7 +213,7 @@ Done when:
 ## UI task prompt
 
 ```md
-Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md, docs/design/STITCH_REFERENCE.md, ARCHITECTURE.md, and TASKS.md.
+Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md (Figma is the design source of truth), ARCHITECTURE.md, and TASKS.md.
 
 Task:
 [UI task id]
@@ -224,8 +222,7 @@ Goal:
 Implement [screen/component].
 
 Use these design references:
-- docs/design/stitch/[screen_folder]/screen.png
-- docs/design/stitch/[screen_folder]/code.html
+- Figma `ui v2`: [screen name] screen
 
 Scope:
 You may edit:
@@ -239,7 +236,7 @@ Do not edit:
 - backend
 
 Rules:
-- Do not copy Stitch HTML directly.
+- Do not copy Figma reference code directly.
 - Implement native Jetpack Compose.
 - Use design system components and tokens.
 - Do not hardcode colors in feature screens.
@@ -260,7 +257,7 @@ Done when:
 ## Design system task prompt
 
 ```md
-Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md, docs/design/STITCH_REFERENCE.md, and TASKS.md.
+Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md (Figma is the design source of truth), and TASKS.md.
 
 Task:
 [design system task id]
@@ -270,11 +267,11 @@ Implement reusable design system components for Setry.
 
 Context:
 Use these references:
-- docs/design/stitch/new_expense/screen.png
-- docs/design/stitch/choose_people/screen.png
-- docs/design/stitch/assign_items/screen.png
-- docs/design/stitch/review_expense/screen.png
-- docs/design/stitch/expense_saved/screen.png
+- Figma `ui v2`: new expense screen
+- Figma `ui v2`: choose people screen
+- Figma `ui v2`: assign items screen
+- Figma `ui v2`: review expense screen
+- Figma `ui v2`: expense saved screen
 
 Scope:
 You may edit:
@@ -290,7 +287,7 @@ Do not edit:
 Rules:
 - Expose semantic components and tokens.
 - Do not tie reusable components to one screen's business model.
-- Keep styling consistent with white/black premium fintech direction.
+- Keep styling consistent with the Figma design system.
 
 Validation:
 Run:
@@ -302,19 +299,18 @@ Done when:
 - Feature screens can consume components via design system API.
 ```
 
-## Stitch-informed screen prompt examples
+## Screen prompt examples
 
 ### New Expense screen
 
 ```md
-Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md, docs/design/STITCH_REFERENCE.md, and TASKS.md.
+Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md (Figma is the design source of truth), and TASKS.md.
 
 Task:
 T070 - Implement New Expense screen.
 
 Use these design references:
-- docs/design/stitch/new_expense/screen.png
-- docs/design/stitch/new_expense/code.html
+- Figma `ui v2`: new expense screen
 
 Goal:
 Implement the Setry entry screen in native Compose.
@@ -345,15 +341,14 @@ Run:
 ### Assign Items screen
 
 ```md
-Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md, docs/design/STITCH_REFERENCE.md, CALCULATIONS.md, and TASKS.md.
+Read AGENTS.md, android/AGENTS.md, DESIGN_SYSTEM.md (Figma is the design source of truth), CALCULATIONS.md, and TASKS.md.
 
 Task:
 T090 - Implement Assign Items screen skeleton.
 
 Use these design references:
-- docs/design/stitch/assign_items/screen.png
-- docs/design/stitch/assign_items/code.html
-- docs/design/stitch/item_split/screen.png for future bottom-sheet behavior context
+- Figma `ui v2`: assign items screen
+- Figma `ui v2`: item split sheet, for future bottom-sheet behavior context
 
 Goal:
 Implement participant selector, receipt item rows, assignment progress, and disabled Continue CTA.
@@ -389,7 +384,7 @@ Check specifically:
 3. No money calculation uses Float or Double.
 4. No out-of-scope features were added.
 5. Feature screens use design system components/tokens.
-6. UI implementation follows relevant docs/design/stitch references.
+6. UI implementation follows the relevant Figma `ui v2` screens.
 7. Relevant tests or compile commands were run.
 8. Changes are limited to the requested task.
 
@@ -408,7 +403,7 @@ Agent 2:
 Review domain calculation and money rules.
 
 Agent 3:
-Review UI/design implementation against DESIGN_SYSTEM.md and docs/design/STITCH_REFERENCE.md.
+Review UI/design implementation against DESIGN_SYSTEM.md and the Figma `ui v2` page.
 
 Agent 4:
 Review backend API/security if backend changed.

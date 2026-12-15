@@ -1,566 +1,146 @@
 # Setry Design System
 
-## Purpose
+## Source of truth
 
-This file defines the normalized implementation design system for Setry.
+The Figma file **SPLIT PAY** is the design source of truth:
 
-The generated Stitch output under `docs/design/stitch/` is a visual reference. This file is the implementation contract that should guide native Android Compose components.
+- File key: `3PRXWpVbe3JStiSAfcODyc`
+- `design system` page (`2001:7256`): foundations, controls, rows and cards, navigation and
+  surfaces, icons, cast and illustrations.
+- `ui v2` page: screen designs.
+- `ux v2` page: flows and screen states.
+
+The pages `ux`, `ui`, `app flow`, and `dump` are outdated and must not be used.
+
+Snapshots pulled from Figma live in `docs/design/figma/`:
+
+- `tokens.md`: every token value (colors, typography, spacing, radius, elevation).
+- `design-system-structure.xml`: component and frame map of the `design system` page.
+- `ui-v2/`: every `ui v2` screen as a 2x PNG (`NN_screen_name.png`), plus section overviews.
+- `ui-v2-structure.xml`, `ux-v2-structure.xml`: layer maps of the `ui v2` and `ux v2` pages.
+
+When the Figma file and these snapshots disagree, Figma wins; refresh the snapshot.
+Figma reference code is never production code. Implement native Jetpack Compose components in
+`:core:designsystem` and use them from feature screens.
 
 ## Visual direction
 
-Setry should feel like a premium, minimal fintech product.
+A friendly, warm fintech product: near-white canvas, white surfaces, deep-green text, a green
+brand, soft tints, and a cast of mascot characters for empty states, onboarding, and celebration.
 
-Use:
+- Green is the brand and primary-action color, not only a success color.
+- Money direction is semantic: `status-owed` (green) when others owe you, `status-owe` (orange)
+  when you owe, `status-danger` (red) for errors and destructive actions.
+- Character tints and stage colors are for avatars, illustrations, and onboarding only. Never use
+  them to signal state.
+- Feature screens never hardcode colors, sizes, or font values. Use design system tokens.
 
-- White background
-- Near-black text
-- Black primary actions
-- Light gray cards and inputs
-- Subtle borders
-- Rounded cards and bottom sheets
-- Green only for success states
-- Red only for errors
-- Amber only for warnings
-- Minimal purple only as an optional tiny brand accent
+## Tokens
 
-Avoid:
-
-- Heavy purple surfaces
-- Overly colorful UI
-- Dense tables
-- Skeuomorphic receipt styling
-- Payment-provider UI
-- Gamified social feeds, group imagery, or decorative friend-network visuals
-
-## Design references
-
-Primary design reference:
-
-```text
-docs/design/STITCH_REFERENCE.md
-docs/design/stitch/
-```
-
-Original references:
-
-```text
-docs/design/original_refs/functionality_flow_reference.png
-docs/design/original_refs/premium_ui_reference.png
-```
-
-The Stitch HTML files are not production code. Translate them into native Compose.
-
-## Design tokens
+Exact values: `docs/design/figma/tokens.md`. Kotlin token names mirror the Figma names in
+camelCase (for example `bg-brand-soft` → `bgBrandSoft`, `Heading/M` → `headingM`).
 
 ### Color roles
 
-Use semantic tokens. Do not hardcode raw colors inside feature screens.
+| Group | Tokens |
+|---|---|
+| Background | `bg-canvas`, `bg-surface`, `bg-subtle`, `bg-brand`, `bg-brand-soft`, `bg-inverse` |
+| Text | `text-primary`, `text-secondary`, `text-disabled`, `text-inverse`, `text-link` |
+| Action | `action-primary`, `action-primary-pressed`, `action-secondary`, `action-disabled` |
+| Border | `border-subtle`, `border-strong`, `border-focus` |
+| Status | `status-owed(-bg)`, `status-owe(-bg)`, `status-danger(-bg)`, `status-pro` |
+| Character tints | `tint-blue`, `tint-pink`, `tint-red`, `tint-yellow`, `tint-sky`, `tint-orange`, `tint-green`, `tint-purple` |
+| Onboarding stages | `stage-yellow`, `stage-blue`, `stage-pink` |
 
-Recommended token names:
+The design defines a light theme only.
 
-```kotlin
-SetryColors.background
-SetryColors.surface
-SetryColors.surfaceElevated
-SetryColors.primary
-SetryColors.onPrimary
-SetryColors.textPrimary
-SetryColors.textSecondary
-SetryColors.textTertiary
-SetryColors.border
-SetryColors.divider
-SetryColors.success
-SetryColors.successContainer
-SetryColors.error
-SetryColors.errorContainer
-SetryColors.warning
-SetryColors.warningContainer
-SetryColors.avatarPalette
-```
+### Typography
 
-Suggested visual values:
+Two bundled font families (Google Fonts, SIL OFL; licenses in `core/designsystem/api/src/main/assets/licenses/`): **Rubik** (display: titles, headings, amounts, button labels) and
+**Lato** (body, captions, tab labels). Bundle the font files under `res/font`; do not use
+downloadable fonts.
 
-```text
-background: #FFFFFF
-surface: #F7F7F5
-surfaceElevated: #FFFFFF
-primary: #111111
-onPrimary: #FFFFFF
-textPrimary: #111111
-textSecondary: #666666
-textTertiary: #999999
-border: #E6E6E2
-divider: #EEEEEA
-success: #1F7A4D
-successContainer: #EAF7EF
-error: #B42318
-errorContainer: #FDECEC
-warning: #A15C07
-warningContainer: #FFF4E5
-```
+Styles: `Display/Amount`, `Display/Title`, `Heading/L`, `Heading/M`, `Heading/S`, `Amount/M`,
+`Body/L`, `Body/L Strong`, `Body/M`, `Body/M Strong`, `Caption/Regular`, `Caption/Strong`,
+`Label/Button`, `Label/Button S`, `Label/Tab`.
 
-These values may be adjusted during implementation, but feature screens must use token names rather than raw colors.
+Use `Display/Amount` and `Amount/M` for money. Use `sp` for font sizes so text scales.
 
-### Typography roles
+### Spacing, radius, elevation
 
-Recommended roles:
+- Spacing: 4, 8, 16, 20, 24, 32, 40, 48 dp.
+- Radius: `sm` 12, `md` 16, `lg` 24, `xl` 32, `full`.
+- Elevation: `Card`, `Float`, `Sheet` shadows tinted with `text-primary`.
 
-```text
-DisplayLargeTotal
-ScreenTitle
-SectionTitle
-CardTitle
-Body
-BodyStrong
-BodySmall
-Caption
-Button
-MoneyValue
-ReceiptItemName
-ReceiptItemMeta
-```
+## Components
 
-Priorities:
+Build each component in `:core:designsystem` before using it in a feature. Match the variants
+and states defined in Figma (`Style`, `Size`, `State` properties).
 
-- Large totals must be easy to read.
-- Settlement rows must be scan-friendly.
-- Receipt rows should be compact but readable.
-- Labels should use secondary text color.
-- Four-letter passcodes should use clear, spaced, high-legibility text.
+| Figma frame | Components |
+|---|---|
+| Controls | Button (Primary, Secondary, Inverse, Text; sizes; Default, Pressed, Disabled), Icon button, Checkbox, Radio, Switch, Chip, Segment, Segmented control, Status pill, Category tile, Input, Code cell, Search |
+| Rows and cards | Person row, Expense row, Avatar stack, Activity row, Setting row, Group card, Group row, Plan card |
+| Navigation and surfaces | Status bar, Nav bar, Tab bar, Keypad, Sheet header, Toast, Section header |
+| Icons | 42 icons, shipped as vector drawables |
+| Cast and illustrations | 8 characters (Boo, Puff, Rosie, Nova, Tri, Lovey, Clover, Gum) in Wave and Cheer poses, character avatars in S/M/L, scenes, logo |
 
-### Shape roles
+Code lives in `:core:designsystem:api`: `SetryControls.kt` (controls, keypad), `SetryRows.kt`
+(rows and cards), `SetrySurfaces.kt` (nav bar, tab bar, sheet header, toast, section header),
+`SetryAssets.kt` (`SetryIcon`, `SetryCharacter`, `SetryLogo`, `SetryScene`) and `SetryShadow.kt`.
+`SetryDesignSystemGallery` shows every component; in debug builds open it with
+`adb shell am start -n com.dps.setry.dev/com.dps.setry.debug.DesignSystemGalleryActivity`.
 
-Recommended shapes:
+Icons and illustrations are exported from Figma as assets (SVG → vector drawable for icons;
+SVG or WebP for illustrations). Never redraw them in code.
 
-```text
-ScreenCard: 24dp
-Input: 16dp
-Button: 16dp to 999dp depending on component
-BottomSheet: 28dp top corners
-Avatar: circle
-Chip: 999dp
-```
+## Behavior rules
 
-### Spacing roles
+These rules are product behavior and apply regardless of visual design.
 
-Use consistent spacing tokens:
+### Screens and interaction
 
-```text
-space4 = 4dp
-space8 = 8dp
-space12 = 12dp
-space16 = 16dp
-space20 = 20dp
-space24 = 24dp
-space32 = 32dp
-space40 = 40dp
-```
+- Each screen has one dominant task and an obvious, reachable primary action.
+- Validation is inline and immediate; users always understand what remains incomplete.
+- Complex item split and fee configuration use bottom sheets.
+- Avoid dialogs unless a confirmation is truly required (for example sign-out or discarding a
+  draft).
+- No payment UI anywhere.
 
-## Core components
+### Saved and share
 
-Build reusable components in `:core:designsystem` before implementing feature-specific UI.
+- Show the four-letter guest passcode near the share link, visually separate from it.
+- The share message includes the link and the passcode as separate values.
 
-Required P0 components:
+### Guest web view
 
-- `SetryTheme`
-- `SetryPrimaryButton`
-- `SetrySecondaryButton`
-- `SetryTextButton`
-- `SetryIconButton`
-- `SetryTextField`
-- `SetryMoneyField`
-- `SetryComposerField`
-- `SetryCard`
-- `SetryTopBar`
-- `SetryBottomActionBar`
-- `SetryBottomSheet`
-- `SetryParticipantAvatar`
-- `SetryParticipantChip`
-- `SetryReceiptItemRow`
-- `SetrySettlementRow`
+- Read-only and passcode-gated for new shares; legacy no-passcode rows open directly.
+- Safe states for a missing link, wrong passcode, and rate limiting.
+- Person-first: expanding a participant shows item shares, fee shares, discount credits, paid
+  amount, total share, and settlement result, with full names and split/allocation method
+  labels.
+- The payer's own share is shown separately from money others owe the payer.
 
-## Authentication and Account
+### Authentication and account
 
-Authentication is contextual, not an onboarding wall. New Expense remains the app entry point,
-and manual creation and sharing stay available without sign-in.
-
-### Contextual Google sign-in
-
-- Use a pinned **Sign in** top bar with back navigation.
-- Lead with the protected capability: organizing a description, continuing an AI
-  clarification, or scanning a receipt.
-- Use the standard-color Google `G` and the label **Continue with Google** in a light outlined
-  button. Google brand colors are the only approved feature-local color exception.
-- Keep the privacy statement visible: **Google verifies your sign-in. Setry does not send
-  your expense details to Google.**
-- Show progress inline, disable all duplicate actions while busy, and announce progress
-  politely and errors assertively.
-- Back, system back, and **Cancel** have identical behavior: cancel the pending protected
-  action, preserve the expense draft, and return to its origin.
-- A cancelled account chooser is neutral and leaves the contextual screen available.
-
-### Profile and Friends
-
-- Use a pinned **Profile** top bar and a single-column, scrollable hierarchy. Open it from the
-  avatar on the Add or Friends root and return to the root that opened it.
-- Before activation, the identity card shows the live Google-backed Firebase display name,
-  optional email, and photo. Use **Google account** and a deterministic initial when absent.
-- A Google-signed-in user sees **Set up Setry profile**; AI and receipt access remain enabled
-  without taking this action.
-- Profile setup uses one focused form: editable display name, exact username, optional
-  **Use my Google photo**, explicit Terms/Privacy acceptance, and one Create action.
-- A ready profile shows display name and `@username`; editing uses optimistic conflict recovery.
-- Deletion uses a separate screen, typed `DELETE`, recent Google authentication, and clear
-  14-day recovery copy.
-- The Google photo is presentation-only. Disable Coil memory and disk caching.
-- A ready Profile contains only public avatar/name/username, their visibility explanation, edit
-  and photo controls, Blocked users, Terms, Privacy, Sign out, and Delete account. Do not duplicate
-  Friends or Requests navigation in Profile and do not show implementation-status rows.
-- Place the secondary **Sign out** action after the identity privacy explanation. Always show
-  a confirmation dialog before signing out.
-- Signed-out Account explains that manual creation and sharing remain available and offers
-  the same branded Google button. Successful sign-in updates the screen in place.
-
-- Friends follows Telegram-like information density without imitating Telegram branding: compact
-  avatar rows, subtle dividers, immediate search feedback, restrained surfaces, and direct actions.
-  Keep Setry's black/white palette, typography, shapes, semantic state colors, and TalkBack rules.
-- The root shell is `Friends · Add · Activity`. Friends and Activity use tab semantics. Center Add
-  uses button semantics, has no selected state, and opens a full-screen transient expense flow.
-  Hide the bar for the complete expense flow and other focused sub-destinations.
+- Sign-in is contextual, not an onboarding wall. Manual creation and sharing work without
+  sign-in.
+- Google sign-in uses the standard Google `G` and **Continue with Google**. Google brand colors
+  are the only approved feature-local color exception.
+- Keep the privacy statement visible: Google verifies the sign-in and Setry does not send expense
+  details to Google.
+- Back, system back, and Cancel on a contextual sign-in all cancel the protected action, keep
+  the draft, and return to its origin.
+- Sign-out always asks for confirmation. Account deletion uses a separate screen, typed
+  `DELETE`, recent Google authentication, and clear 14-day recovery copy.
+- The Google photo is presentation-only; disable Coil memory and disk caching for it.
 
 ### Accessibility and privacy
 
 - All copy comes from string resources.
-- Names and emails wrap naturally and must not clip at large font scales.
-- Merge each feature label and status into one TalkBack announcement.
-- Give the top-bar navigation action and Google photo meaningful semantics; keep decorative
-  Google branding silent.
+- Every action has at least a 48 dp touch target. At large font scales rows grow; never clip text
+  to keep a fixed height.
+- Important icons have content descriptions; decorative illustrations and characters are silent.
+- Do not rely on color alone for errors, selection, or money direction.
+- Merge a row's label and status into one TalkBack announcement.
 - Never persist, log, analyze, or screenshot the live email or external Google photo URL.
-  Profile activation sends only user-confirmed name/username, legal versions, and consent;
-  the Worker obtains the photo claim from the verified token.
-- `SetrySummaryCard`
-- `SetryValidationMessage`
-- `SetryLoadingState`
-- `SetryErrorState`
-- `SetrySuccessState`
-
-## Screen-level patterns
-
-### Primary screen layout
-
-Use this general structure:
-
-```text
-Top area:
-- optional back affordance
-- title
-- short helper text
-
-Content:
-- cards/lists/forms
-- immediate validation where needed
-
-Bottom action:
-- fixed or sticky primary CTA
-- optional secondary action
-```
-
-### Bottom action bars
-
-Use bottom CTAs for forward progress:
-
-- Continue
-- Save expense
-- Share link
-- Add another expense
-
-Buttons should be large, high contrast, and easy to tap.
-
-### Cards
-
-Use cards for:
-
-- Receipt summary
-- Participant groups
-- Fee allocation
-- Settlement summary
-- Share link
-- Guest passcode
-
-Cards should have light surface color, rounded corners, and subtle border/shadow.
-
-### Bottom sheets
-
-Use bottom sheets for:
-
-- Item edit
-- Complex item split configuration
-- Custom fee allocation if needed
-
-Bottom sheets should include:
-
-- Clear title
-- Item/fee summary
-- Inputs
-- Validation message
-- Save CTA
-
-## Screen references and requirements
-
-### New Expense
-
-Reference:
-
-```text
-docs/design/stitch/new_expense/
-```
-
-Use:
-
-- Premium hero layout
-- Multiline AI expense composer as the primary action
-- Pure white composer container with a subtle idle outline, 2dp black focus outline, four-line writing area, footer utilities, and a solid-black circular send action
-- Clear send, recording, stop, cancel, processing, retry, clarification, error, and offline states
-- A small editable `Defaults: name · currency` action below the composer
-- Receipt scan and manual entry as visible fallback actions below the composer
-- Keep the original description visible while showing a separate clarification answer composer
-- Show processing as a blocking root overlay that does not resize the underlying content
-- Do not show example chips or the “Secure & private” card
-- Do not show history, groups, contacts, or unrelated social UI on New Expense; Friends has its
-  own focused surfaces defined by `PRD_FRIENDS.md`
-
-### AI extracted details
-
-Use a full-screen, button-first review hub for title, date, currency, total, pricing mode, payer, participants, items, fees/discounts, and split intent. Match Manual Entry and Receipt Review with a pinned top bar, section cards, tappable rows with chevrons, and a sticky contextual CTA. All values are edited in typed bottom sheets; Apply commits local sheet state and dismissal discards it. Do not place an extracted-details card inline on New Expense.
-
-### Review Expense
-
-AI-created expenses expand the existing Review screen rather than introducing another final-preview visual language. Show editable sections for the original description, expense facts, payer/participants, item or total-only allocation, fees/discounts, and per-person settlement. Derived/defaulted title, date, and currency appear normally and remain editable. Reserve amber review treatment for actionable ambiguity or inconsistency and use section-level user-facing notices, never internal field paths.
-
-### Receipt Scan
-
-Reference:
-
-```text
-docs/design/stitch/receipt_scan/
-```
-
-Known export issue:
-
-- `screen.png` may be invalid. Use `code.html`, this design system, and original references if needed.
-
-Use:
-
-- Camera/gallery options
-- Loading state
-- Error state
-- Manual fallback
-
-### Receipt Review and Manual Entry
-
-References:
-
-```text
-docs/design/stitch/receipt_review/
-docs/design/stitch/manual_entry/
-```
-
-Use:
-
-- Receipt-like card structure
-- Editable item rows
-- Fees section
-- Total summary
-- Continue CTA
-
-### Choose People
-
-Reference:
-
-```text
-docs/design/stitch/choose_people/
-```
-
-Use:
-
-- Participant name input
-- Avatar chips/cards
-- Saved suggestions
-- Delete affordance
-- Payer selector
-
-### Assign Items
-
-Reference:
-
-```text
-docs/design/stitch/assign_items/
-```
-
-Use:
-
-- Participant selector row
-- Tap-person-then-tap-item behavior
-- Assignment progress card
-- Receipt item states
-- Continue disabled until all assigned
-
-### Item Split Bottom Sheet
-
-Reference:
-
-```text
-docs/design/stitch/item_split/
-```
-
-Use:
-
-- Segmented mode selector: Units, Shared, Custom, Percent
-- Steppers for units
-- Amount inputs for custom
-- Percentage inputs for percent mode
-- Remaining quantity/amount validation
-
-### Fees Allocation
-
-Reference:
-
-```text
-docs/design/stitch/fees_allocation/
-```
-
-Use:
-
-- Fee cards
-- Equal/proportional/custom mode selection
-- Participant previews
-- Default equal allocation
-
-### Review Expense
-
-Reference:
-
-```text
-docs/design/stitch/review_expense/
-```
-
-Use:
-
-- Large settlement summary
-- Payer and total
-- Expandable calculation details
-- Save CTA
-- No payment button
-
-### Expense Saved / Share
-
-Reference:
-
-```text
-docs/design/stitch/expense_saved/
-```
-
-Use:
-
-- Success state
-- Share link card
-- Four-letter passcode card or row near the share link
-- Share link CTA
-- Copy link CTA if available
-- Share message CTA that includes both the link and passcode
-- Add another expense CTA
-
-Keep the link and passcode visually separate. The share-sheet text may include both values in one message.
-
-### Guest Web View
-
-Reference:
-
-```text
-docs/design/stitch/guest_view_web/
-```
-
-Use for backend-rendered guest page.
-
-Guest page states:
-
-- Passcode gate for new protected shares.
-- Legacy direct page for no-passcode rows.
-- Remembered-access page after a successful passcode entry.
-- Safe missing-link, wrong-passcode, and rate-limited states.
-
-Guest page content:
-
-- Person-level participant list is the primary interaction.
-- Participant rows expand to show item shares, fee shares, discount credits, paid amount, total share, and settlement result.
-- Full participant names are shown, not initials-only labels.
-- Item and fee rows include split/allocation method labels when available.
-- Payer's own share is shown separately from money others owe the payer.
-- Keep the page read-only and avoid payment affordances.
-
-### Validation States
-
-Reference:
-
-```text
-docs/design/stitch/validation_states/
-```
-
-Use for:
-
-- Empty participant state
-- Unassigned item warning
-- Invalid custom split warning
-- Receipt parse error
-- Save error with retry
-- No internet error
-- Loading while saving
-
-## Interaction rules
-
-- Primary action should be obvious and reachable.
-- Each screen should have one dominant task.
-- Validation should be inline and immediate where possible.
-- Complex split editing belongs in bottom sheets.
-- Users must always understand what remains incomplete.
-- Avoid dialogs unless confirmation is truly required.
-
-## Accessibility basics
-
-For MVP:
-
-- Use sufficient contrast.
-- Buttons and rows must have accessible tap targets.
-- Important icons require content descriptions.
-- Do not rely on color alone for errors or selection.
-- Support dynamic text reasonably where practical.
-
-## Friends, Activity, and app-shell measurements
-
-Friends uses a compact, Telegram-like list hierarchy expressed through Setry components rather
-than Material defaults:
-
-- `SetryNavigationBar` is a flush white surface with a one-pixel semantic divider, 64 dp content
-  height, and the system navigation inset below it.
-- Each of the three targets owns one third of the width and the complete 64 dp target. A selected
-  Friends or Activity tab uses a two-dp by 32-dp black top indicator, filled icon, and black label;
-  unselected items use outlined icons and secondary text.
-- The Friends item may show only the cached exact incoming-request count. Its TalkBack label must
-  include the count without exposing account data.
-- Activity may show only its cached exact unread count. Add is announced as a button, never a tab.
-- `SetrySearchField` has a 48 dp minimum height, tonal background, leading search icon, cancellable
-  progress, and a 48 dp clear target.
-- Friends and request identity rows use 48 dp avatars, 8 dp vertical padding, subtle inset
-  dividers, and no enclosing card. Profile identity may use a 72 dp avatar.
-- Requests, Invite, and friend rows are list actions. Cards are reserved for a link or another
-  value that needs a distinct boundary.
-- Social errors use slim inline banners. Successful mutations use a Snackbar and a polite
-  accessibility announcement.
-
-Activity uses a compact monochrome timeline grouped by date. Preserve rows during refresh and show
-only inline progress or a pull-refresh affordance when cached content exists. Actor avatars use the
-private Setry copy. Expense detail is read-only and visually separates saved items, fees,
-discounts, paid totals, shares, and settlements without editable controls.
-
-At large font scales rows may grow beyond these minimums. Never constrain text to preserve a
-fixed visual height, and keep every action at least 48 dp touch size.

@@ -322,16 +322,14 @@ After the pitch, split it into:
 The design reference files live in:
 
 ```text
-docs/design/STITCH_REFERENCE.md
-docs/design/stitch/
-docs/design/original_refs/
+docs/design/figma/
 ```
 
 Architecture rule:
 
 - Design reference files are documentation only.
 - Feature modules must not import or depend on files from `docs/`.
-- Stitch HTML must not be copied into production Android code.
+- Figma reference code must not be copied into production Android code.
 - Implement native Compose screens using `:core:designsystem` components.
 
 For UI implementation, use this dependency direction:
