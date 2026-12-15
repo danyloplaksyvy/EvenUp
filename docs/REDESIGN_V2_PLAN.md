@@ -188,7 +188,8 @@ Steps (one commit each, checked on the emulator and with backend tests):
   `/confirm`, `/not-received`; block and friendship rules apply; payment activity projected
   for both people. API_CONTRACT.md updated. Pure-function tests for balance and conversion
   math; route tests with the existing fakes.
-- 3d Android data and domain: balance and payment repositories (Room cache per
+- 3d (done 2026-12-15) Android data and domain (`:domain:balance`, `:data:balance`; balances are
+  cached in memory per account for now, not in Room): balance and payment repositories (Room cache per
   PRODUCTION_ARCHITECTURE), domain use cases for overall totals, friend list filters
   (All / Owe you / You owe / Settled), the "What it's for / Earlier" split, settle-up amount
   rules (default full balance, partial allowed, never more than owed), with unit tests.
