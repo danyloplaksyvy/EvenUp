@@ -36,6 +36,7 @@ import com.dps.setry.feature.account.api.AuthenticationReason
 import com.dps.setry.feature.account.api.DeleteAccountDestination
 import com.dps.setry.feature.account.api.EditAccountProfileDestination
 import com.dps.setry.feature.account.api.ContextualGoogleSignInDestination
+import com.dps.setry.feature.expenseflow.api.DescribeExpenseDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptScanDestination
 import com.dps.setry.core.model.UserId
@@ -255,7 +256,9 @@ private suspend fun continuePendingAction(
         ProtectedAuthActionType.SubmitAiDescription,
         ProtectedAuthActionType.SubmitAiClarification,
         -> {
+            // Describe it resumes the pending request; it sits on top of the Amount screen.
             navigator.resetExpenseFlow(NewExpenseDestination.fresh())
+            navigator.navigate(DescribeExpenseDestination)
         }
         null -> navigator.navigateBack()
     }

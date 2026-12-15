@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
@@ -80,8 +81,10 @@ fun NewExpenseScreen(
             ) {
                 SetryTopBar(
                     title = "Setry",
+                    // Describe it is pushed on top of Amount or Review, so its leading action goes back.
                     onNavigationClick = if (closeEnabled) ({ onEvent(NewExpenseUiEvent.CloseClick) }) else null,
-                    navigationContentDescription = "Close new expense",
+                    navigationContentDescription = "Back",
+                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
                     actions = {
                         SetryIconButton(
                             contentDescription = androidx.compose.ui.res.stringResource(R.string.new_expense_open_profile),

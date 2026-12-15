@@ -43,12 +43,15 @@ import androidx.compose.ui.unit.dp
 /** Leading action of [SetryNavBar]: Back for pushed screens, Close for modal flows. */
 enum class SetryNavBarType(val icon: SetryIcon) { Back(SetryIcon.ArrowLeft), Modal(SetryIcon.X) }
 
-/** Top nav bar, 60 dp: subtle circular leading button, centered title, optional trailing action. */
+/**
+ * Top nav bar, 60 dp: subtle circular leading button, centered title, optional trailing action.
+ * Pass a null [onNavigate] to hide the leading button.
+ */
 @Composable
 fun SetryNavBar(
     title: String,
     navigationContentDescription: String,
-    onNavigate: () -> Unit,
+    onNavigate: (() -> Unit)?,
     modifier: Modifier = Modifier,
     type: SetryNavBarType = SetryNavBarType.Back,
     action: (@Composable () -> Unit)? = null,
@@ -60,12 +63,14 @@ fun SetryNavBar(
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.align(Alignment.CenterStart)) {
-            SetryIconButton(
-                icon = type.icon,
-                contentDescription = navigationContentDescription,
-                onClick = onNavigate,
-            )
+        if (onNavigate != null) {
+            Box(Modifier.align(Alignment.CenterStart)) {
+                SetryIconButton(
+                    icon = type.icon,
+                    contentDescription = navigationContentDescription,
+                    onClick = onNavigate,
+                )
+            }
         }
         Text(
             text = title,

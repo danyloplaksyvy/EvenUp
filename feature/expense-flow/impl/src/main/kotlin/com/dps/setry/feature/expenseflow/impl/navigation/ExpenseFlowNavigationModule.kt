@@ -40,6 +40,7 @@ import com.dps.setry.domain.social.api.SocialAnalytics
 import com.dps.setry.feature.expenseflow.api.AssignItemsDestination
 import com.dps.setry.feature.expenseflow.api.AiExtractedDetailsDestination
 import com.dps.setry.feature.expenseflow.api.ChoosePeopleDestination
+import com.dps.setry.feature.expenseflow.api.DescribeExpenseDestination
 import com.dps.setry.feature.expenseflow.api.ExpenseSavedDestination
 import com.dps.setry.feature.expenseflow.api.EditAiDescriptionDestination
 import com.dps.setry.feature.expenseflow.api.EditAssignmentsDestination
@@ -51,6 +52,7 @@ import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptReviewDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptScanDestination
 import com.dps.setry.feature.expenseflow.api.ReviewExpenseDestination
+import com.dps.setry.feature.expenseflow.impl.amount.AmountRoute
 import com.dps.setry.feature.expenseflow.impl.assignitems.AssignItemsRoute
 import com.dps.setry.feature.expenseflow.impl.aidetails.AiExtractedDetailsRoute
 import com.dps.setry.feature.expenseflow.impl.choosepeople.ChoosePeopleRoute
@@ -114,6 +116,17 @@ object ExpenseFlowNavigationModule {
                     destination.preselectedFriendId?.let { pendingExpenseFriend.select(UserId(it)) }
                         ?: pendingExpenseFriend.clear()
                 }
+                AmountRoute(
+                    draftRepository = draftRepository,
+                    validateReceipt = validateReceipt,
+                    preferencesRepository = aiExpensePreferencesRepository,
+                    onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
+                    onDescribe = { navigator.navigate(DescribeExpenseDestination) },
+                    // The Split screen replaces the people, assign and review steps in step 2c.
+                    onContinue = { navigator.navigate(ChoosePeopleDestination) },
+                )
+            }
+            entry<DescribeExpenseDestination> {
                 NewExpenseRoute(
                     interpreter = aiExpenseInterpreter,
                     sessionRepository = aiExpenseSessionRepository,
@@ -135,6 +148,7 @@ object ExpenseFlowNavigationModule {
                     onEnterManually = { navigator.navigate(ManualEntryDestination) },
                     onReviewExpense = { navigator.navigate(ReviewExpenseDestination) },
                     onReviewAllDetails = { navigator.navigate(AiExtractedDetailsDestination()) },
+                    onClose = { navigator.navigateBack() },
                 )
             }
             entry<EditAiDescriptionDestination> {

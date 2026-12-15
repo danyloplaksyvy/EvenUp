@@ -97,7 +97,10 @@ Phase 2 steps (one commit each, checked on the emulator):
 
 - 2a (done 2026-12-15) Domain: split a total Equal / Amount / Percent into item shares with live "left to
   assign" and validation; tests for remainder cents, payer-first order, basis points.
-- 2b Amount screen: keypad, currency chip, name, date, Scan receipt and Describe it entries.
+- 2b (done 2026-12-15) Amount screen: keypad, currency chip, name, date, Scan receipt and
+  Describe it entries. **+** opens Amount; Describe it is its own destination on top of it.
+  Until 2c, "Choose who pays what" continues to the old people step. The chips wrap onto a
+  second line on narrow screens, since Describe it is not in the Figma row.
 - 2c Split screen: Paid by + Change sheet, segmented control, people rows, Add people sheet,
   footer totals, Save; Items mode with per-item assign sheet; receipt fee line.
 - 2d Scan, items found, type-the-items, and Describe it screens restyled into Split.

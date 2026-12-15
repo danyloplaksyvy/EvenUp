@@ -89,6 +89,11 @@ fun SetryDesignSystemGallery(modifier: Modifier = Modifier) {
             }
             SetrySegmentedControl(listOf("Equally", "Amount", "Percent", "Items"), segment, { segment = it })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SetryActionChip("Scan receipt", onClick = {}, leadingIcon = SetryIcon.Scan)
+                SetryActionChip("Today", onClick = {}, leadingIcon = SetryIcon.Calendar)
+                SetryActionChip("USD", onClick = {}, trailingIcon = SetryIcon.ChevronDown)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SetryStatusPill("Owes you", SetryStatus.Owed)
                 SetryStatusPill("You owe", SetryStatus.Owe)
                 SetryStatusPill("Settled", SetryStatus.Settled)
@@ -100,6 +105,8 @@ fun SetryDesignSystemGallery(modifier: Modifier = Modifier) {
             }
 
             SetrySectionHeader("Fields")
+            SetryAmountDisplay("$84.00")
+            SetryIconField("", {}, icon = SetryIcon.Receipt, placeholder = "What was it for?", accessibilityLabel = "Expense name")
             SetryInput(input, { input = it }, label = "Name", placeholder = "Dinner at Bistro Paul", helper = "Shown to everyone in the split")
             SetryInput("12,4", {}, label = "Amount", error = "Use a dot for cents, like 12.40")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

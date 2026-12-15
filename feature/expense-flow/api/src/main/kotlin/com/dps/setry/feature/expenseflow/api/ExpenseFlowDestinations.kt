@@ -17,6 +17,10 @@ data class NewExpenseDestination(
     }
 }
 
+/** "Describe it": the AI text and voice input, opened from the Amount screen. */
+@Serializable
+data object DescribeExpenseDestination : NavKey
+
 @Serializable
 data object ReceiptScanDestination : NavKey
 
