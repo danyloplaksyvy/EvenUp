@@ -4,6 +4,7 @@ import { runAccountMaintenance } from "./v2/account";
 import { publicInviteLanding, runFriendsMaintenance } from "./friends/routes";
 import { runActivityProjection } from "./v2/activity";
 import { runExchangeRateRefresh } from "./v2/rates";
+import { database } from "./v2/platform";
 import type { WorkerEnv } from "./v2/types";
 
 export default {
@@ -17,6 +18,7 @@ export default {
     if (appLinks) return appLinks;
     const inviteLanding = publicInviteLanding(request);
     if (inviteLanding) return inviteLanding;
+    if (url.pathname === "/health/deep" && request.method === "GET") return deepHealth(env);
     const v2Response = await handleV2Request(request, env, handleLegacyRequest);
     if (v2Response) {
       if (v2Response.ok && context && shouldProjectAfterMutation(request)) {
@@ -64,6 +66,50 @@ function shouldProjectAfterMutation(request: Request): boolean {
     /^\/v2\/payments\/[0-9a-f-]{36}\/(undo|confirm|not-received)$/iu.test(path) ||
     /^\/v2\/friend-requests\/[0-9a-f-]{36}\/accept$/iu.test(path) ||
     /^\/v2\/friend-invites\/[A-Za-z0-9_-]{43}\/accept$/u.test(path);
+}
+
+const HEALTH_TIMEOUT_MS = 2_000;
+
+/**
+ * Uptime check that touches both databases, each with a short timeout. Returns 503 when a
+ * configured database does not answer, so an external monitor catches outages quickly.
+ */
+export async function deepHealth(env: WorkerEnv): Promise<Response> {
+  const checks: Record<string, "ok" | "unavailable" | "not_configured"> = {};
+  const withTimeout = <T>(work: Promise<T>) => Promise.race([
+    work,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), HEALTH_TIMEOUT_MS)),
+  ]);
+  if (env.HYPERDRIVE?.connectionString) {
+    let sql: ReturnType<typeof database> | undefined;
+    try {
+      sql = database(env, 1);
+      await withTimeout(sql`SELECT 1`);
+      checks.postgres = "ok";
+    } catch {
+      checks.postgres = "unavailable";
+    } finally {
+      if (sql) await sql.end({ timeout: 1 }).catch(() => undefined);
+    }
+  } else {
+    checks.postgres = "not_configured";
+  }
+  const d1 = env.EXPENSES_DB as { prepare?: (query: string) => { first: () => Promise<unknown> } } | undefined;
+  if (d1?.prepare) {
+    try {
+      await withTimeout(d1.prepare("SELECT 1").first());
+      checks.d1 = "ok";
+    } catch {
+      checks.d1 = "unavailable";
+    }
+  } else {
+    checks.d1 = "not_configured";
+  }
+  const healthy = !Object.values(checks).includes("unavailable");
+  return new Response(JSON.stringify({ status: healthy ? "ok" : "degraded", checks }), {
+    status: healthy ? 200 : 503,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
 }
 
 export function androidAssetLinks(request: Request, env: WorkerEnv): Response | null {

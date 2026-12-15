@@ -47,12 +47,8 @@ export async function handleActivityRequest(
     const path = new URL(request.url).pathname;
 
     if (request.method === "GET" && path === "/v2/activity") {
-      // Projection is also attempted on reads so a successful mutation becomes visible
-      // promptly. Failure is isolated and scheduled maintenance retries it later.
-      await projectActivityEvents(sql).catch((error) => {
-        console.error(JSON.stringify({ event: "activity_projection_retry_scheduled", requestId, code: "PROJECTION_FAILED" }));
-        void error;
-      });
+      // Reads never project: mutations project right after they commit (waitUntil) and the
+      // cron retries, so the feed read stays a single indexed query.
       return json(await readFeed(sql, account.userId, new URL(request.url)), 200, requestId);
     }
 
@@ -281,8 +277,7 @@ export async function projectActivityEvents(sql: Sql): Promise<void> {
       SELECT outbox.id::text, outbox.actor_user_id::text, outbox.aggregate_id::text,
              outbox.event_type, outbox.payload, outbox.created_at
       FROM outbox_events outbox
-      LEFT JOIN activity_projection_receipts receipt ON receipt.outbox_event_id = outbox.id
-      WHERE receipt.outbox_event_id IS NULL
+      WHERE outbox.activity_projected_at IS NULL
         AND outbox.event_type IN (
           'EXPENSE_CREATED', 'FRIEND_REQUEST_CREATED', 'FRIENDSHIP_CREATED',
           'PAYMENT_RECORDED', 'PAYMENT_CONFIRMED', 'PAYMENT_UNDONE', 'PAYMENT_NOT_RECEIVED'
@@ -366,6 +361,7 @@ export async function projectActivityEvents(sql: Sql): Promise<void> {
         VALUES (${event.id}::uuid)
         ON CONFLICT (outbox_event_id) DO NOTHING
       `;
+      await tx`UPDATE outbox_events SET activity_projected_at = now() WHERE id = ${event.id}::uuid`;
     }
   });
 }

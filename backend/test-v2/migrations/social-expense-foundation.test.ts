@@ -18,6 +18,7 @@ async function migrationSql(): Promise<string[]> {
     "0003_social_and_v2_expenses.sql",
     "0004_activity_and_google_avatar_sync.sql",
     "0005_balances_payments_rates.sql",
+    "0006_outbox_projection_and_lookups.sql",
   ].map((name) => readFile(new URL(`../../postgres-migrations/${name}`, import.meta.url), "utf8")));
 }
 

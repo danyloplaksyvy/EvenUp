@@ -56,7 +56,9 @@ export async function handleExpenseRequest(
       const [saved] = await sql`
         SELECT expense.id::text, expense.owner_user_id::text, expense.created_at, expense.payload
         FROM account_expenses expense
-        WHERE expense.id = ${expenseId}::uuid AND expense.state = 'ACTIVE'
+        -- A save returns legacy_expense_id; Activity links use id. Both open the same expense.
+        WHERE (expense.id = ${expenseId}::uuid OR expense.legacy_expense_id = ${expenseId})
+          AND expense.state = 'ACTIVE'
           AND (
             expense.owner_user_id = ${account.userId}::uuid OR EXISTS (
               SELECT 1 FROM expense_participants participant

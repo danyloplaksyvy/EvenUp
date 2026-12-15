@@ -31,6 +31,9 @@ export function database(env: WorkerEnv, maximumConnections = 2): Sql {
   return postgres(env.HYPERDRIVE.connectionString, {
     prepare: false,
     max: maximumConnections,
+    // Fail fast when the database is unreachable instead of holding the request for 30 s.
+    connect_timeout: 5,
+    idle_timeout: 20,
   });
 }
 
