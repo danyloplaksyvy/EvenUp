@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Scan receipt (v2) -->
+    <string name="scan_close">Close scanner</string>
+    <string name="scan_hint">Fit the whole receipt inside the corners.</string>
+    <string name="scan_reading">Got it. Reading the items…</string>
+    <string name="scan_capture">Take photo of receipt</string>
+    <string name="scan_type_items">Type the items instead</string>
+    <string name="scan_choose_photo">Choose a photo</string>
     <!-- Split (v2 Add expense, second step) -->
     <string name="split_title">Split %1$s</string>
     <string name="split_back">Back</string>

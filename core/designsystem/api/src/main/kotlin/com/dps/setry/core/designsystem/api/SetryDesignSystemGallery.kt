@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -125,6 +126,18 @@ fun SetryDesignSystemGallery(modifier: Modifier = Modifier) {
                 SetryShareField("40", {}, accessibilityLabel = "Percent for You", suffix = "%")
                 SetryShareField("", {}, accessibilityLabel = "Amount for Ana", prefix = "$")
                 SetryPersonTotal(SetryCharacter.Clover, "$31.00", accessibilityLabel = "You, $31.00")
+            }
+
+            SetrySectionHeader("Scan")
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .background(SetryTheme.colors.bgInverse),
+                contentAlignment = Alignment.Center,
+            ) {
+                SetryScanViewfinder(Modifier.size(width = 200.dp, height = 160.dp), showScanLine = true)
+                SetryShutterButton(onClick = {}, contentDescription = "Take photo", modifier = Modifier.align(Alignment.BottomCenter))
             }
 
             SetrySectionHeader("Rows and cards", actionLabel = "See all", onAction = {})

@@ -76,7 +76,7 @@ fun ReceiptReviewScreen(
     modifier: Modifier = Modifier,
 ) {
     SetryPinnedTopBarScaffold(
-        title = "Receipt review",
+        title = "Items found",
         onNavigationClick = { onEvent(ReceiptReviewUiEvent.BackClick) },
         modifier = modifier.fillMaxSize(),
         bottomBar = {

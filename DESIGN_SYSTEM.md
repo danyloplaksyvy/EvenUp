@@ -95,6 +95,7 @@ Setry colors; later days can be blocked).
 `SetrySplitComponents.kt` holds the Split screen pieces from `ui v2` › 11–14: payer card, the
 editable share field for amounts and percents, the item row with its + assign button, and the
 per-person total under the Items split. `SetryIconSize` gives the S (20 dp) and M (24 dp) icon sizes.
+`SetryScanComponents.kt` holds the scan viewfinder corners and the shutter button (`ui v2` › 13).
 `SetryCountBadge` has no Figma component yet; it uses `status-danger` with inverse text.
 Screens with a brand-colored top call `SetryLightStatusBarIcons()`.
 `SetryDesignSystemGallery` shows every component; in debug builds open it with

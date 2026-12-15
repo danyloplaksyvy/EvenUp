@@ -181,7 +181,7 @@ data class ReceiptReviewUiState(
             blockingIssues.isEmpty() -> ReceiptReviewFooterState(
                 label = "Continue",
                 action = ReceiptReviewFooterAction.Continue,
-                accessibilityLabel = "Continue to choose people",
+                accessibilityLabel = "Continue to choose who pays what",
             )
             blockingIssues.size > 1 -> ReceiptReviewFooterState(
                 label = "Review issues",

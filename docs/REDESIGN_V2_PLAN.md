@@ -115,7 +115,13 @@ Phase 2 steps (one commit each, checked on the emulator):
   discounts included) and each person pays exactly their share. Each line's sheet splits it
   equally, by units, by amount or by percent; the fee sheet adds custom amounts per fee.
   A draft that already has a split opens with it.
-- 2d Scan, items found, type-the-items, and Describe it screens restyled into Split.
+- 2d (done 2026-12-15) Scan, items found, type-the-items, and Describe it into Split. Scan is
+  rebuilt to Figma 13 (dark viewfinder, yellow corners, shutter, "Type the items instead",
+  plus "Choose a photo"); the PRO pill waits for Phase 7. Scan from Amount now asks for
+  sign-in first, as the old entry did. Receipt review is titled "Items found" and manual entry
+  "Type the items"; their layouts are unchanged. Describe it and its details screen continue
+  to Split. A total-only AI draft becomes one priced line on Split; an everyone-equal split
+  saves it back as total-only so its descriptive items are kept.
 - 2e Saved screen with "Share with someone not on Setry" (link + passcode); remove the
   replaced screens.
 - 2f Guest web page restyled with v2 tokens.

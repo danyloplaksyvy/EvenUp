@@ -2,10 +2,7 @@ package com.dps.setry.feature.expenseflow.impl.receiptscan
 
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,32 +13,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.dps.setry.core.designsystem.api.SetryButton
+import com.dps.setry.core.designsystem.api.SetryButtonSize
+import com.dps.setry.core.designsystem.api.SetryButtonStyle
 import com.dps.setry.core.designsystem.api.SetryCard
+import com.dps.setry.core.designsystem.api.SetryIcon
+import com.dps.setry.core.designsystem.api.SetryIconButton
+import com.dps.setry.core.designsystem.api.SetryIconButtonStyle
+import com.dps.setry.core.designsystem.api.SetryLightStatusBarIcons
 import com.dps.setry.core.designsystem.api.SetryPrimaryButton
+import com.dps.setry.core.designsystem.api.SetryScanViewfinder
+import com.dps.setry.core.designsystem.api.SetryShutterButton
 import com.dps.setry.core.designsystem.api.SetryTextButton
 import com.dps.setry.core.designsystem.api.SetryTheme
-import com.dps.setry.core.designsystem.api.SetryTopBar
 import com.dps.setry.core.designsystem.api.SetryValidationMessage
+import com.dps.setry.feature.expenseflow.impl.R
 
+/** Figma: ui v2 › 13 Scan receipt. The PRO pill waits for Phase 7. */
 @Composable
 fun ReceiptScanScreen(
     uiState: ReceiptScanUiState,
@@ -49,51 +48,87 @@ fun ReceiptScanScreen(
     onEvent: (ReceiptScanUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    val c = SetryTheme.colors
+    val spacing = SetryTheme.spacing
+    SetryLightStatusBarIcons()
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SetryTheme.colors.background),
+            .background(c.bgInverse),
     ) {
-        SetryTopBar(
-            title = "Scan receipt",
-            onNavigationClick = { onEvent(ReceiptScanUiEvent.BackClick) },
-            navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-        )
-        Box(
+        ReceiptCameraPreview(cameraController = cameraController, modifier = Modifier.fillMaxSize())
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ReceiptCameraPreview(
-                cameraController = cameraController,
-                modifier = Modifier.fillMaxSize(),
-            )
-            ReceiptFrameOverlay(
+            Row(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = SetryTheme.spacing.space24),
-            )
-            uiState.errorMessage?.let { message ->
-                ReceiptScanErrorOverlay(
-                    message = message,
-                    primaryActionLabel = uiState.errorPrimaryActionLabel,
-                    onTryAgain = { onEvent(ReceiptScanUiEvent.TryAgainClick) },
-                    onManualFallback = { onEvent(ReceiptScanUiEvent.ManualFallbackClick) },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(SetryTheme.spacing.space16),
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.space20, vertical = spacing.space8),
+            ) {
+                SetryIconButton(
+                    icon = SetryIcon.X,
+                    contentDescription = stringResource(R.string.scan_close),
+                    onClick = { onEvent(ReceiptScanUiEvent.BackClick) },
+                    style = SetryIconButtonStyle.Surface,
                 )
             }
-            if (uiState.isParsing) {
-                ReceiptScanLoadingOverlay(modifier = Modifier.fillMaxSize())
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.space40, vertical = spacing.space24),
+            ) {
+                SetryScanViewfinder(modifier = Modifier.fillMaxSize(), showScanLine = uiState.isParsing)
             }
+            Text(
+                text = stringResource(if (uiState.isParsing) R.string.scan_reading else R.string.scan_hint),
+                style = SetryTheme.typography.bodyLStrong,
+                color = c.textInverse,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(horizontal = spacing.space24)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            Spacer(Modifier.height(spacing.space24))
+            SetryShutterButton(
+                onClick = { onEvent(ReceiptScanUiEvent.CaptureClick) },
+                contentDescription = stringResource(R.string.scan_capture),
+                enabled = uiState.captureEnabled,
+            )
+            Spacer(Modifier.height(spacing.space24))
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.space8)) {
+                SetryButton(
+                    text = stringResource(R.string.scan_type_items),
+                    onClick = { onEvent(ReceiptScanUiEvent.ManualFallbackClick) },
+                    style = SetryButtonStyle.Inverse,
+                    size = SetryButtonSize.M,
+                )
+                SetryButton(
+                    text = stringResource(R.string.scan_choose_photo),
+                    onClick = { onEvent(ReceiptScanUiEvent.GalleryClick) },
+                    style = SetryButtonStyle.Inverse,
+                    size = SetryButtonSize.M,
+                    enabled = uiState.galleryEnabled,
+                )
+            }
+            Spacer(Modifier.height(spacing.space8))
         }
-        ReceiptScanActions(
-            captureEnabled = uiState.captureEnabled,
-            galleryEnabled = uiState.galleryEnabled,
-            onCapture = { onEvent(ReceiptScanUiEvent.CaptureClick) },
-            onGallery = { onEvent(ReceiptScanUiEvent.GalleryClick) },
-        )
+        uiState.errorMessage?.let { message ->
+            ReceiptScanErrorOverlay(
+                message = message,
+                primaryActionLabel = uiState.errorPrimaryActionLabel,
+                onTryAgain = { onEvent(ReceiptScanUiEvent.TryAgainClick) },
+                onManualFallback = { onEvent(ReceiptScanUiEvent.ManualFallbackClick) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(spacing.space16),
+            )
+        }
     }
 }
 
@@ -103,7 +138,7 @@ private fun ReceiptCameraPreview(
     modifier: Modifier = Modifier,
 ) {
     AndroidView(
-        modifier = modifier.background(SetryTheme.colors.primary),
+        modifier = modifier.background(SetryTheme.colors.bgInverse),
         factory = { context ->
             PreviewView(context).apply {
                 scaleType = PreviewView.ScaleType.FILL_CENTER
@@ -111,136 +146,6 @@ private fun ReceiptCameraPreview(
             }
         },
     )
-}
-
-@Composable
-private fun ReceiptFrameOverlay(
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space16),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(360.dp)
-                .border(
-                    border = BorderStroke(2.dp, SetryTheme.colors.onPrimary),
-                    shape = SetryTheme.shapes.screenCard,
-                ),
-        )
-        Surface(
-            color = SetryTheme.colors.primary.copy(alpha = 0.72f),
-            contentColor = SetryTheme.colors.onPrimary,
-            shape = SetryTheme.shapes.input,
-        ) {
-            Text(
-                text = "Align receipt within the frame",
-                modifier = Modifier.padding(
-                    horizontal = SetryTheme.spacing.space16,
-                    vertical = SetryTheme.spacing.space8,
-                ),
-                style = SetryTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ReceiptScanActions(
-    captureEnabled: Boolean,
-    galleryEnabled: Boolean,
-    onCapture: () -> Unit,
-    onGallery: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = SetryTheme.colors.background,
-        contentColor = SetryTheme.colors.textPrimary,
-        border = BorderStroke(1.dp, SetryTheme.colors.divider),
-    ) {
-        Column(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(SetryTheme.spacing.space16),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space12),
-        ) {
-            Surface(
-                modifier = Modifier
-                    .size(76.dp)
-                    .clip(CircleShape)
-                    .clickable(enabled = captureEnabled, onClick = onCapture),
-                shape = CircleShape,
-                color = if (captureEnabled) SetryTheme.colors.primary else SetryTheme.colors.surface,
-                contentColor = if (captureEnabled) SetryTheme.colors.onPrimary else SetryTheme.colors.textTertiary,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Filled.CameraAlt,
-                        contentDescription = "Capture receipt",
-                        modifier = Modifier.size(32.dp),
-                    )
-                }
-            }
-            OutlinedButton(
-                onClick = onGallery,
-                enabled = galleryEnabled,
-                modifier = Modifier.fillMaxWidth(),
-                shape = SetryTheme.shapes.button,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = SetryTheme.colors.surfaceElevated,
-                    contentColor = SetryTheme.colors.textPrimary,
-                    disabledContainerColor = SetryTheme.colors.surface,
-                    disabledContentColor = SetryTheme.colors.textTertiary,
-                ),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.PhotoLibrary,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(text = "Choose from gallery", style = SetryTheme.typography.button)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReceiptScanLoadingOverlay(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.background(SetryTheme.colors.primary.copy(alpha = 0.72f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            color = SetryTheme.colors.background,
-            contentColor = SetryTheme.colors.textPrimary,
-            shape = SetryTheme.shapes.screenCard,
-        ) {
-            Column(
-                modifier = Modifier.padding(SetryTheme.spacing.space24),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space16),
-            ) {
-                CircularProgressIndicator(color = SetryTheme.colors.primary)
-                Text(
-                    text = "Reading receipt...",
-                    style = SetryTheme.typography.body,
-                    color = SetryTheme.colors.textSecondary,
-                )
-            }
-        }
-    }
 }
 
 @Composable

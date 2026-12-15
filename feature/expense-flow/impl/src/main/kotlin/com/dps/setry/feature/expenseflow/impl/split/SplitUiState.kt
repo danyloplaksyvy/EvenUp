@@ -42,6 +42,8 @@ data class SplitUiState(
     val missingDraft: Boolean = false,
     /** The draft's receipt; the split is rebuilt from it on every change. */
     val receipt: Receipt? = null,
+    /** The AI's total-only receipt, kept so an everyone-equal split saves as it came. */
+    val totalOnlyReceipt: Receipt? = null,
     val currencyCode: String = "USD",
     val totalMinor: Long = 0,
     val lines: List<SplitLine> = emptyList(),

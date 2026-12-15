@@ -67,7 +67,7 @@ fun ManualReceiptEntryScreen(
     modifier: Modifier = Modifier,
 ) {
     SetryPinnedTopBarScaffold(
-        title = "Manual entry",
+        title = "Type the items",
         onNavigationClick = { onEvent(ManualReceiptEntryUiEvent.BackClick) },
         modifier = modifier.fillMaxSize(),
         bottomBar = {

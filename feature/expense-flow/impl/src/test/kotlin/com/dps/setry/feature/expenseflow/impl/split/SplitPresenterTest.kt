@@ -5,6 +5,7 @@ import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.domain.expense.api.BuildExpenseSplitUseCase
 import com.dps.setry.domain.expense.api.ExpenseDraft
 import com.dps.setry.domain.expense.api.ExpenseDraftId
+import com.dps.setry.domain.expense.api.ExpenseBaseAllocationMode
 import com.dps.setry.domain.expense.api.ExpenseSplitError
 import com.dps.setry.domain.expense.api.ExpenseSplitMethod
 import com.dps.setry.domain.expense.api.ExpenseSplitRequest
@@ -22,6 +23,8 @@ import com.dps.setry.domain.participant.api.ParticipantValidationResult
 import com.dps.setry.domain.participant.api.SavedParticipantName
 import com.dps.setry.domain.participant.api.ValidateParticipantsUseCase
 import com.dps.setry.domain.receipt.api.CurrencyCode
+import com.dps.setry.domain.receipt.api.DescriptiveExpenseItem
+import com.dps.setry.domain.receipt.api.ExpensePricingMode
 import com.dps.setry.domain.receipt.api.FeeId
 import com.dps.setry.domain.receipt.api.FeeType
 import com.dps.setry.domain.receipt.api.ReceiptFee
@@ -176,6 +179,43 @@ class SplitPresenterTest {
     }
 
     @Test
+    fun `a total-only draft from Describe it becomes one priced line`() = runBlocking {
+        val state = Fixture(totalOnlyDraft()).presenter.load()
+
+        assertEquals(listOf(SplitLine("total", "Dinner: pizza, beer", 1, 7_500)), state.lines)
+        assertEquals(ExpensePricingMode.Itemized, state.receipt?.pricingMode)
+        assertEquals(8_000L, state.totalMinor)
+    }
+
+    @Test
+    fun `an everyone-equal split of a total-only draft saves as total-only`() = runBlocking {
+        val fixture = Fixture(totalOnlyDraft())
+        fixture.build.totals = mapOf(ana.id to 3_750, ben.id to 3_750)
+
+        fixture.presenter.writeDraft(fixture.presenter.load())
+
+        val saved = requireNotNull(fixture.drafts.draft)
+        assertEquals(ExpensePricingMode.TotalOnly, saved.receipt.pricingMode)
+        assertEquals(listOf("pizza", "beer"), saved.receipt.descriptiveItems.map { it.name })
+        assertEquals(ExpenseBaseAllocationMode.Equal, saved.baseAllocation?.mode)
+        assertTrue(saved.itemAssignments.isEmpty())
+    }
+
+    @Test
+    fun `any other split of a total-only draft saves the priced line`() = runBlocking {
+        val fixture = Fixture(totalOnlyDraft())
+        fixture.build.totals = mapOf(ana.id to 7_500)
+        val state = fixture.presenter.reduce(fixture.presenter.load(), SplitUiEvent.IncludedToggled("ben"))
+
+        fixture.presenter.writeDraft(state)
+
+        val saved = requireNotNull(fixture.drafts.draft)
+        assertEquals(ExpensePricingMode.Itemized, saved.receipt.pricingMode)
+        assertNull(saved.baseAllocation)
+        assertEquals(1, saved.itemAssignments.size)
+    }
+
+    @Test
     fun `removing a person clears their inputs`() = runBlocking {
         val fixture = Fixture(draft(lines = listOf(line("total", 8_400))))
         var state = fixture.presenter.reduce(fixture.presenter.load(), SplitUiEvent.AmountChanged("cleo", "10"))
@@ -254,6 +294,26 @@ class SplitPresenterTest {
         feeAllocations = emptyList(),
     )
 
+    private fun totalOnlyDraft(): ExpenseDraft = ExpenseDraft(
+        id = ExpenseDraftId("ai"),
+        receipt = Receipt(
+            merchantName = "Dinner",
+            currencyCode = CurrencyCode("USD"),
+            items = emptyList(),
+            fees = listOf(fee("tip", FeeType.Tip, 500)),
+            total = MoneyMinor(8_000),
+            pricingMode = ExpensePricingMode.TotalOnly,
+            descriptiveItems = listOf(
+                DescriptiveExpenseItem(ReceiptItemId("d1"), "pizza"),
+                DescriptiveExpenseItem(ReceiptItemId("d2"), "beer"),
+            ),
+        ),
+        participants = listOf(ana, ben),
+        payerId = ana.id,
+        itemAssignments = emptyList(),
+        feeAllocations = emptyList(),
+    )
+
     private fun line(id: String, price: Long, quantity: Int = 1) =
         ReceiptItem(ReceiptItemId(id), id, Quantity(quantity), MoneyMinor(price / quantity), MoneyMinor(price))
 
@@ -267,8 +327,15 @@ class SplitPresenterTest {
 
         override fun build(request: ExpenseSplitRequest): ExpenseSplitResult {
             last = request
+            val amounts = request.participants.associate { it.id to (totals[it.id] ?: if (totals.isEmpty()) 1L else 0L) }
             return ExpenseSplitResult(
-                itemAssignments = emptyList(),
+                itemAssignments = request.receipt.items.map { item ->
+                    ItemAssignment(
+                        item.id,
+                        ItemAssignmentMode.SharedEqual,
+                        amounts.filterValues { it > 0 }.map { (id, amount) -> ItemParticipantShare(id, MoneyMinor(amount)) },
+                    )
+                },
                 feeAllocations = emptyList(),
                 totals = request.participants.map { ParticipantSplitTotal(it.id, MoneyMinor(totals[it.id] ?: if (totals.isEmpty()) 1 else 0)) },
                 leftToAssign = MoneyMinor.Zero,

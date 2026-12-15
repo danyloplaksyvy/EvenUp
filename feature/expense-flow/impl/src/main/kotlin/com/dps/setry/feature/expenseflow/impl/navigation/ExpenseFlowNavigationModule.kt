@@ -157,6 +157,8 @@ object ExpenseFlowNavigationModule {
                     draftRepository = draftRepository,
                     validateReceipt = validateReceipt,
                     preferencesRepository = aiExpensePreferencesRepository,
+                    requireAuthentication = requireAuthentication,
+                    onAuthenticationRequired = { navigator.navigate(ContextualGoogleSignInDestination(it)) },
                     onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
                     onDescribe = { navigator.navigate(DescribeExpenseDestination) },
                     onContinue = { navigator.navigate(SplitDestination) },
@@ -182,7 +184,7 @@ object ExpenseFlowNavigationModule {
                     onProfile = { navigator.navigate(AccountDestination) },
                     onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
                     onEnterManually = { navigator.navigate(ManualEntryDestination) },
-                    onReviewExpense = { navigator.navigate(ReviewExpenseDestination) },
+                    onReviewExpense = { navigator.navigate(SplitDestination) },
                     onReviewAllDetails = { navigator.navigate(AiExtractedDetailsDestination()) },
                     onClose = { navigator.navigateBack() },
                 )
@@ -223,7 +225,7 @@ object ExpenseFlowNavigationModule {
                     onBack = { navigator.navigateBack() },
                     onReady = {
                         navigator.navigateBack()
-                        if (!destination.fromReview) navigator.navigate(ReviewExpenseDestination)
+                        if (!destination.fromReview) navigator.navigate(SplitDestination)
                     },
                 )
             }

@@ -102,7 +102,7 @@ data class ManualReceiptEntryUiState(
         return ManualReceiptFooterState(
             label = "Continue",
             action = ManualReceiptFooterAction.Continue,
-            accessibilityLabel = "Continue to choose people",
+            accessibilityLabel = "Continue to choose who pays what",
         )
     }
 

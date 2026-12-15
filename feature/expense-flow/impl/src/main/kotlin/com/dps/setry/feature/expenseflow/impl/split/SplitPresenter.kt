@@ -4,6 +4,9 @@ import com.dps.setry.core.model.UserId
 import com.dps.setry.data.expense.api.ExpenseDraftRepository
 import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.domain.expense.api.BuildExpenseSplitUseCase
+import com.dps.setry.domain.expense.api.ExpenseBaseAllocation
+import com.dps.setry.domain.expense.api.ExpenseBaseAllocationMode
+import com.dps.setry.domain.expense.api.ExpenseBaseParticipantShare
 import com.dps.setry.domain.expense.api.ExpenseSplitError
 import com.dps.setry.domain.expense.api.ExpenseSplitMethod
 import com.dps.setry.domain.expense.api.ExpenseSplitRequest
@@ -17,7 +20,11 @@ import com.dps.setry.domain.participant.api.Participant
 import com.dps.setry.domain.participant.api.ParticipantId
 import com.dps.setry.domain.participant.api.ParticipantSource
 import com.dps.setry.domain.participant.api.SavedParticipantName
+import com.dps.setry.domain.receipt.api.ExpensePricingMode
 import com.dps.setry.domain.receipt.api.FeeId
+import com.dps.setry.domain.receipt.api.Quantity
+import com.dps.setry.domain.receipt.api.Receipt
+import com.dps.setry.domain.receipt.api.ReceiptItem
 import com.dps.setry.domain.receipt.api.MoneyMinor
 import com.dps.setry.domain.receipt.api.ReceiptItemId
 import com.dps.setry.feature.expenseflow.impl.amount.AmountInput
@@ -37,7 +44,8 @@ internal class SplitPresenter(
 ) {
     suspend fun load(): SplitUiState {
         val draft = draftRepository.getDraft() ?: return SplitUiState(isLoading = false, missingDraft = true)
-        val receipt = draft.receipt
+        val totalOnly = draft.receipt.takeIf { it.pricingMode == ExpensePricingMode.TotalOnly }
+        val receipt = totalOnly?.asPricedLine() ?: draft.receipt
         val digits = AmountInput.fractionDigits(receipt.currencyCode.value)
         val lines = receipt.items.map { item ->
             SplitLine(item.id.value, item.name, item.quantity.value, item.totalPrice.value)
@@ -46,6 +54,7 @@ internal class SplitPresenter(
         var state = SplitUiState(
             isLoading = false,
             receipt = receipt,
+            totalOnlyReceipt = totalOnly,
             currencyCode = receipt.currencyCode.value,
             totalMinor = receipt.total.value,
             lines = lines,
@@ -221,14 +230,36 @@ internal class SplitPresenter(
         val draft = draftRepository.getDraft() ?: return false
         val result = state.result ?: return false
         val kept = keptParticipants(state)
+        val payer = payerId(state.people) ?: return false
+        val totalOnly = state.totalOnlyReceipt
+        // Total-only allows only an equal split of everyone, so anyone left out means a priced line.
+        val everyoneEqual = state.mode == SplitMode.Equally &&
+            state.people.participants.all { state.isIncluded(it.id) } &&
+            kept.size == state.people.participants.size
         draftRepository.saveDraft(
-            draft.copy(
-                participants = kept,
-                payerId = payerId(state.people) ?: return false,
-                itemAssignments = result.itemAssignments,
-                feeAllocations = result.feeAllocations,
-                baseAllocation = null,
-            ),
+            if (totalOnly != null && everyoneEqual) {
+                // Keeps the AI's descriptive items: the equal base share is the one priced line's split.
+                draft.copy(
+                    receipt = totalOnly,
+                    participants = kept,
+                    payerId = payer,
+                    itemAssignments = emptyList(),
+                    feeAllocations = result.feeAllocations,
+                    baseAllocation = ExpenseBaseAllocation(
+                        mode = ExpenseBaseAllocationMode.Equal,
+                        shares = result.itemAssignments.single().shares.map { ExpenseBaseParticipantShare(it.participantId, it.amount) },
+                    ),
+                )
+            } else {
+                draft.copy(
+                    receipt = state.receipt ?: draft.receipt,
+                    participants = kept,
+                    payerId = payer,
+                    itemAssignments = result.itemAssignments,
+                    feeAllocations = result.feeAllocations,
+                    baseAllocation = null,
+                )
+            },
         )
         kept.filter { it.source == ParticipantSource.MANUAL_GUEST || it.source == ParticipantSource.SAVED_LOCAL_NAME }
             .forEach { savedParticipantRepository.addSavedParticipantName(SavedParticipantName(it.name)) }
@@ -239,6 +270,22 @@ internal class SplitPresenter(
     private fun keptParticipants(state: SplitUiState): List<Participant> {
         val payer = payerId(state.people)
         return participants(state.people).filter { it.id == payer || state.totalFor(it.id.value) != 0L }
+    }
+
+    /**
+     * A total-only receipt (from Describe it) as one priced line named after the expense, so
+     * every split mode works on it. Its descriptive items are folded into the line's name.
+     */
+    private fun Receipt.asPricedLine(): Receipt {
+        val base = MoneyMinor(total.value - fees.sumOf { it.amount.value })
+        val described = descriptiveItems.joinToString { it.name }
+        val name = (if (described.isBlank()) merchantName else "$merchantName: $described").take(MAX_LINE_NAME_LENGTH)
+        return copy(
+            items = listOf(ReceiptItem(ReceiptItemId(TOTAL_LINE_ID), name, Quantity(1), base, base)),
+            subtotal = base,
+            pricingMode = ExpensePricingMode.Itemized,
+            descriptiveItems = emptyList(),
+        )
     }
 
     private fun SplitUiState.updateLine(lineId: String, change: (LineSplitInput) -> LineSplitInput): SplitUiState =
@@ -286,6 +333,8 @@ internal class SplitPresenter(
     companion object {
         private const val MAX_WHOLE_DIGITS = 7
         private const val MAX_UNIT_DIGITS = 4
+        private const val MAX_LINE_NAME_LENGTH = 80
+        private const val TOTAL_LINE_ID = "total"
 
         /** "12.50" for 1250 minor units with 2 decimals; the shape the amount fields use. */
         fun minorToInput(minor: Long, digits: Int): String =
