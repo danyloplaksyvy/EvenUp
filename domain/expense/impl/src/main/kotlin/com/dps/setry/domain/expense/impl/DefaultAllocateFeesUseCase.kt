@@ -16,12 +16,13 @@ class DefaultAllocateFeesUseCase : AllocateFeesUseCase {
     override fun allocateEqual(
         fee: ReceiptFee,
         participants: List<Participant>,
+        payerId: ParticipantId,
     ): FeeAllocation {
         val orderedParticipants = participants.sortedBy { it.creationOrder }
         val sign = if (fee.amount.value < 0L) -1L else 1L
         val amounts = DeterministicSplitRounding.splitEvenly(
             MoneyMinor(kotlin.math.abs(fee.amount.value)),
-            orderedParticipants.map { it.id },
+            participants.inRemainderOrder(payerId).map { it.id },
         )
         return FeeAllocation(
             feeId = fee.id,
@@ -36,13 +37,14 @@ class DefaultAllocateFeesUseCase : AllocateFeesUseCase {
         fee: ReceiptFee,
         participants: List<Participant>,
         itemAssignments: List<ItemAssignment>,
+        payerId: ParticipantId,
     ): FeeAllocation {
         val subtotals = itemSubtotals(participants, itemAssignments)
         val totalSubtotal = subtotals.values.sumOf { it.value }
         val shares = if (totalSubtotal == 0L) {
-            allocateEqual(fee, participants).shares
+            allocateEqual(fee, participants, payerId).shares
         } else {
-            allocateByWeights(fee.amount, participants, subtotals, totalSubtotal)
+            allocateByWeights(fee.amount, participants, payerId, subtotals, totalSubtotal)
         }
 
         return FeeAllocation(
@@ -83,7 +85,7 @@ class DefaultAllocateFeesUseCase : AllocateFeesUseCase {
         itemAssignments: List<ItemAssignment>,
     ): Map<ParticipantId, MoneyMinor> {
         val initial = participants.associate { it.id to MoneyMinor.Zero }.toMutableMap()
-        itemAssignments.flatMap { it.shares }.forEach { share ->
+        itemAssignments.flatMap { it.shares }.filter { it.participantId in initial }.forEach { share ->
             initial[share.participantId] = initial.getOrDefault(share.participantId, MoneyMinor.Zero) + share.amount
         }
         return initial
@@ -92,10 +94,11 @@ class DefaultAllocateFeesUseCase : AllocateFeesUseCase {
     private fun allocateByWeights(
         total: MoneyMinor,
         participants: List<Participant>,
+        payerId: ParticipantId,
         subtotals: Map<ParticipantId, MoneyMinor>,
         totalSubtotal: Long,
     ): List<FeeParticipantShare> {
-        val ordered = participants.sortedBy { it.creationOrder }
+        val ordered = participants.inRemainderOrder(payerId)
         val sign = if (total.value < 0L) -1L else 1L
         val absoluteTotal = kotlin.math.abs(total.value)
         val rawShares = ordered.map { participant ->
@@ -114,4 +117,6 @@ class DefaultAllocateFeesUseCase : AllocateFeesUseCase {
             FeeParticipantShare(participantId, MoneyMinor((amount + extra) * sign))
         }
     }
+    private fun List<Participant>.inRemainderOrder(payerId: ParticipantId) =
+        sortedBy { if (it.id == payerId) -1 else it.creationOrder}
 }

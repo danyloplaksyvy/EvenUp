@@ -21,6 +21,7 @@ import com.dps.setry.domain.expenseinput.api.ClarificationKind
 import com.dps.setry.domain.expenseinput.api.PrepareAiExpenseCommand
 import com.dps.setry.domain.expenseinput.api.PrepareAiExpenseResult
 import com.dps.setry.domain.participant.api.Participant
+import com.dps.setry.domain.participant.api.ParticipantId
 import com.dps.setry.domain.receipt.api.ExpensePricingMode
 import com.dps.setry.domain.receipt.api.FeeType
 import com.dps.setry.domain.receipt.api.ReceiptFee
@@ -243,11 +244,20 @@ class DefaultPrepareAiExpenseUseCaseTest {
 
 /** Test fake: gives each whole fee to the first person. The real fee amounts are tested in DefaultAllocateFeesUseCaseTest. */
 private class FakeAllocateFees : AllocateFeesUseCase {
-    override fun allocateEqual(fee: ReceiptFee, participants: List<Participant>) =
+    override fun allocateEqual(
+        fee: ReceiptFee,
+        participants: List<Participant>,
+        payerId: ParticipantId
+    ) =
         FeeAllocation(fee.id, FeeAllocationMode.Equal, listOf(FeeParticipantShare(participants.first().id, fee.amount)))
 
-    override fun allocateProportional(fee: ReceiptFee, participants: List<Participant>, itemAssignments: List<ItemAssignment>) =
-        allocateEqual(fee, participants)
+    override fun allocateProportional(
+        fee: ReceiptFee,
+        participants: List<Participant>,
+        itemAssignments: List<ItemAssignment>,
+        payerId: ParticipantId
+    ) =
+        allocateEqual(fee, participants, payerId)
 
     override fun validateCustom(fee: ReceiptFee, participants: List<Participant>, shares: List<FeeParticipantShare>) =
         FeeAllocationValidationResult.Valid

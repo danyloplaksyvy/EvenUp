@@ -494,6 +494,7 @@ class FeesAllocationPresenterTest {
         override fun allocateEqual(
             fee: ReceiptFee,
             participants: List<Participant>,
+            payerId: ParticipantId,
         ): FeeAllocation {
             val shares = splitEvenly(fee.amount.value, participants.sortedBy { participant -> participant.creationOrder })
             return FeeAllocation(fee.id, FeeAllocationMode.Equal, shares)
@@ -503,6 +504,7 @@ class FeesAllocationPresenterTest {
             fee: ReceiptFee,
             participants: List<Participant>,
             itemAssignments: List<ItemAssignment>,
+            payerId: ParticipantId,
         ): FeeAllocation {
             val subtotals = participants.associate { participant ->
                 participant.id to itemAssignments

@@ -216,18 +216,16 @@ class DefaultPrepareAiExpenseUseCase(
             val ids = refs.map { ref -> participantIdsByRef.getValue(ref) }
                 .also { values -> require(values.distinct().size == values.size) { "Fee participants must be unique." } }
                 .sortedBy { id -> stableParticipantIds.indexOf(id) }
+            val feeParticipants = participants.filter { it.id in ids }
             val unsignedShares = when (extractedFee.allocationMode ?: AiFeeAllocationMode.Equal) {
                 AiFeeAllocationMode.Custom -> extractedFee.shares.map { share ->
                     val amount = requireNotNull(share.amountMinor) { "Custom fee shares need amounts." }
                     participantIdsByRef.getValue(share.participantRef) to kotlin.math.abs(amount)
                 }.also(::requireUniqueRecipients).sortedByStableOrder(stableParticipantIds)
-                AiFeeAllocationMode.Proportional -> {
-                    val itemTotals = itemPairs.flatMap { pair -> pair.second.shares }
-                        .groupBy { share -> share.participantId }
-                        .mapValues { (_, shares) -> shares.sumOf { it.amount.value } }
-                    splitWeighted(kotlin.math.abs(fee.amount.value), ids.map { id -> id to itemTotals.getOrDefault(id, 0L).coerceAtLeast(1L) })
-                }
-                AiFeeAllocationMode.Equal -> splitWeighted(kotlin.math.abs(fee.amount.value), ids.map { id -> id to 1L })
+                AiFeeAllocationMode.Proportional -> allocateFees.allocateProportional(fee, feeParticipants, itemPairs.map { it.second }, payerId)
+                    .shares.map { it.participantId to it.amount.value }
+                AiFeeAllocationMode.Equal -> allocateFees.allocateEqual(fee, feeParticipants, payerId)
+                    .shares.map { it.participantId to it.amount.value }
             }
             val shares = unsignedShares.map { (id, amount) ->
                 id to if (fee.type == FeeType.Discount) -kotlin.math.abs(amount) else kotlin.math.abs(amount)

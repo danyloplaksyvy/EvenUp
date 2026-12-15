@@ -1,18 +1,21 @@
 package com.dps.setry.domain.expense.api
 
 import com.dps.setry.domain.participant.api.Participant
+import com.dps.setry.domain.participant.api.ParticipantId
 import com.dps.setry.domain.receipt.api.ReceiptFee
 
 interface AllocateFeesUseCase {
     fun allocateEqual(
         fee: ReceiptFee,
         participants: List<Participant>,
+        payerId: ParticipantId,
     ): FeeAllocation
 
     fun allocateProportional(
         fee: ReceiptFee,
         participants: List<Participant>,
         itemAssignments: List<ItemAssignment>,
+        payerId: ParticipantId,
     ): FeeAllocation
 
     fun validateCustom(

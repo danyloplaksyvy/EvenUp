@@ -271,10 +271,10 @@ class FeesAllocationPresenter(
         val positiveFeeIds = positiveFees.map { fee -> fee.id }.toSet()
         return when (mode) {
             FeesAllocationModeUiState.Equal -> positiveFees.map { fee ->
-                allocateFees.allocateEqual(fee, participants)
+                allocateFees.allocateEqual(fee, participants, payerId)
             }
             FeesAllocationModeUiState.Proportional -> positiveFees.map { fee ->
-                allocateFees.allocateProportional(fee, participants, itemAssignments)
+                allocateFees.allocateProportional(fee, participants, itemAssignments, payerId)
             }
             FeesAllocationModeUiState.Custom -> {
                 val existingCustom = fallbackState?.toAllocations(this).orEmpty()
@@ -285,7 +285,7 @@ class FeesAllocationPresenter(
                         .filter { allocation -> allocation.feeId in positiveFeeIds }
                         .takeIf { allocations -> allocations.isNotEmpty() }
                     ?: positiveFees.map { fee ->
-                        allocateFees.allocateEqual(fee, participants).copy(mode = FeeAllocationMode.Custom)
+                        allocateFees.allocateEqual(fee, participants, payerId).copy(mode = FeeAllocationMode.Custom)
                     }
             }
         }
@@ -295,10 +295,15 @@ class FeesAllocationPresenter(
         val positiveFees = draft.positiveFees()
         return when (mode) {
             FeesAllocationModeUiState.Equal -> positiveFees.map { fee ->
-                allocateFees.allocateEqual(fee, draft.participants)
+                allocateFees.allocateEqual(fee, draft.participants, draft.payerId)
             }
             FeesAllocationModeUiState.Proportional -> positiveFees.map { fee ->
-                allocateFees.allocateProportional(fee, draft.participants, draft.itemAssignments)
+                allocateFees.allocateProportional(
+                    fee,
+                    draft.participants,
+                    draft.itemAssignments,
+                    draft.payerId
+                )
             }
             FeesAllocationModeUiState.Custom -> feeCards.map { feeCard ->
                 FeeAllocation(
