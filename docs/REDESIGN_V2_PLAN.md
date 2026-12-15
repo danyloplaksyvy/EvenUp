@@ -77,6 +77,34 @@ Each phase ships on its own branch, keeps the app working, and keeps calculation
 - Reuses the existing domain split engine. Fees, tax, tip, and discounts need a place in v2
   (not in the Figma screens yet).
 
+Decided 2026-12-15 for Phase 2:
+
+- People: Split starts with You; an "Add people" row opens a sheet with friends search, recent
+  names, and a new-name (guest) field. Groups replace this source in Phase 4.
+- Fees, tax, tip, discounts: a typed amount is the total and has no fees. Fees found on a
+  receipt (scan or typed items) are split by what each person ordered, shown as one line on
+  Split with Change (the fee screen, restyled, as a sheet).
+- Rollout: **+** opens Amount. Scan and "Describe it" keep their review step (items found,
+  AI details), restyled, then land on Split. The old people, assign, and final review screens
+  are removed once Split covers them.
+- A typed total is saved as one priced line named after the expense, so Amount and Percent
+  splits use the existing item modes (custom amount, percentage basis points) and the
+  existing `/v1/expenses` contract. No backend change.
+- Hidden until their phase: the group chip (Phase 4) and the PRO pill (Phase 7). Figma's
+  category icon on the name field has no data model yet; the field uses the receipt icon.
+
+Phase 2 steps (one commit each, checked on the emulator):
+
+- 2a (done 2026-12-15) Domain: split a total Equal / Amount / Percent into item shares with live "left to
+  assign" and validation; tests for remainder cents, payer-first order, basis points.
+- 2b Amount screen: keypad, currency chip, name, date, Scan receipt and Describe it entries.
+- 2c Split screen: Paid by + Change sheet, segmented control, people rows, Add people sheet,
+  footer totals, Save; Items mode with per-item assign sheet; receipt fee line.
+- 2d Scan, items found, type-the-items, and Describe it screens restyled into Split.
+- 2e Saved screen with "Share with someone not on Setry" (link + passcode); remove the
+  replaced screens.
+- 2f Guest web page restyled with v2 tokens.
+
 ### Phase 3 — Balances and Settle up (backend + domain)
 
 - Domain: balances across expenses per friend and per group, with tests.

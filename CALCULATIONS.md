@@ -225,6 +225,21 @@ Rules:
 - A fee or discount with a separate stated allocation must use that allocation.
 - Total-only base shares plus signed fee/discount effects must equal the receipt total exactly.
 
+## Typed total on the Split screen (v2)
+
+A total typed on the Amount screen is saved as one priced line named after the expense, with
+no fees, so it uses the item assignment modes above (`SplitTotalUseCase`):
+
+- **Equally:** `SHARED_EQUAL` across the chosen people (`FULL` when only one person gets
+  money). Remainder cents go payer first if included, then by creation order.
+- **Amount:** `CUSTOM_AMOUNT`. `left_to_assign = total - sum(amounts)`, negative when over;
+  save is blocked until it is zero. People with zero are left out of the saved assignment.
+- **Percent:** `PERCENTAGE` in basis points. `left = 10000 - sum(basisPoints)`; save is
+  blocked until it is zero. Each amount is `floor(total * basisPoints / 10000)`; once the
+  percentages add up to 10000, remainder cents go payer first if they have a share, then by
+  creation order. A person with a percentage stays in the saved assignment even if their
+  amount rounds to zero.
+
 ## Final settlement example
 
 Receipt total:
