@@ -60,7 +60,7 @@ test("GET /e/:shareId renders read-only guest page", async () => {
   assert.match(html, /Bella Roma/);
   assert.match(html, /15 Jun 2026/);
   assert.doesNotMatch(html, /2026-06-15/);
-  assert.match(html, /Settlement Summary/);
+  assert.match(html, /Settlement summary/);
   assert.match(html, /Breakdown by person/);
   assert.doesNotMatch(html, /Who pays for what/);
   assert.match(html, /Paid by<\/span><strong>Dana/);

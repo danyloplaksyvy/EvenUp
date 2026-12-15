@@ -128,7 +128,11 @@ Phase 2 steps (one commit each, checked on the emulator):
   both. "Done" closes the flow. Choose people, assign items, fees allocation and the final
   review are removed; the save logic moved to `ExpenseSaver` with its tests, and the people
   rules stay in `ChoosePeoplePresenter`, which Split uses.
-- 2f Guest web page restyled with v2 tokens.
+- 2f (done 2026-12-15) Guest web page restyled with v2 tokens: Rubik and Lato from Google
+  Fonts, the Figma colors, radii and card shadow as CSS variables, a green header, and
+  sentence-case headings. Structure, passcode gate and breakdown are unchanged. The Figma
+  logo exports read "SPLIT PAY", so the page keeps the current Setry logo until the name is
+  decided.
 
 ### Phase 3 — Balances and Settle up (backend + domain)
 

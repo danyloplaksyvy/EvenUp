@@ -1712,20 +1712,23 @@ function renderGuestExpensePage(expense) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(expense.title || "Setry Expense")}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Rubik:wght@500;600;700&display=swap">
   <style>${guestCss()}</style>
 </head>
 <body>
   ${renderGuestBrandHeader()}
   <main>
     <section class="hero">
-      <div class="eyebrow">Shared Expense</div>
+      <div class="eyebrow">Shared expense</div>
       <h1>${escapeHtml(formatMerchantName(receipt.merchantName || expense.title || "Shared expense"))}</h1>
       <div class="total">${formatMoney(totalMinor, currency)}</div>
       <p>${escapeHtml(formatDate(receipt.transactionDate || receipt.date))}</p>
       <div class="paid"><span>Paid by</span><strong>${escapeHtml(participantName(expense.payerParticipantId, participants))}</strong></div>
     </section>
     <section class="panel">
-      <h2>Settlement Summary</h2>
+      <h2>Settlement summary</h2>
       ${renderSettlementRows(settlementRows, participants, currency)}
     </section>
     <section class="panel">
@@ -1746,13 +1749,16 @@ function renderGuestPasscodePage(shareId, errorMessage = "") {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Enter passcode - Setry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Rubik:wght@500;600;700&display=swap">
   <style>${guestCss()}</style>
 </head>
 <body>
   ${renderGuestBrandHeader()}
   <main>
     <section class="hero compact">
-      <div class="eyebrow">Shared Expense</div>
+      <div class="eyebrow">Shared expense</div>
       <h1>Enter guest code</h1>
       <p class="muted">Use the four-letter code from the share message to view this expense.</p>
     </section>
@@ -1777,6 +1783,9 @@ function renderGuestErrorPage(title, message) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} - Setry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Rubik:wght@500;600;700&display=swap">
   <style>${guestCss()}</style>
 </head>
 <body>
@@ -2394,56 +2403,72 @@ function escapeHtml(value) {
   });
 }
 
+// Figma SPLIT PAY design tokens (docs/design/figma/tokens.md), matching the Android v2 app.
 function guestCss() {
   return `
-    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f9f9f9; color: #1a1c1c; }
+    :root {
+      color-scheme: light;
+      --bg-canvas: #F5F8F6; --bg-surface: #FFFFFF; --bg-subtle: #ECF1EE; --bg-brand: #00AA66; --bg-brand-soft: #E9F9F1; --bg-inverse: #0B2B20;
+      --text-primary: #0B2B20; --text-secondary: #5B6F66; --text-disabled: #8FA39A; --text-inverse: #FFFFFF; --text-link: #007A4A;
+      --action-primary: #007A4A; --action-primary-pressed: #00613B;
+      --border-subtle: #DCE5E0; --border-strong: #C3D0C9; --border-focus: #007A4A;
+      --status-owed: #007A4A; --status-owed-bg: #E9F9F1; --status-owe: #B54A00; --status-owe-bg: #FFF3E6; --status-danger: #C42B24; --status-danger-bg: #FFEDEB;
+      --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px; --radius-full: 999px;
+      --shadow-card: 0 2px 8px rgba(11, 43, 32, 0.05);
+      --font-display: Rubik, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-body: Lato, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: var(--font-body); background: var(--bg-canvas); color: var(--text-primary);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #f9f9f9; }
-    .topbar { height: 64px; display: grid; place-items: center; border-bottom: 1px solid #e2e2e2; background: #f9f9f9; }
-    .brand-lockup { display: inline-flex; align-items: center; justify-content: center; color: #111; }
-    .brand-logo { width: 44px; height: 44px; display: block; object-fit: contain; }
+    body { margin: 0; min-height: 100vh; background: var(--bg-canvas); font-size: 17px; line-height: 24px; }
+    .topbar { height: 64px; display: grid; place-items: center; background: var(--bg-brand); }
+    .brand-lockup { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-full); background: var(--bg-surface); }
+    .brand-logo { width: 32px; height: 32px; display: block; object-fit: contain; }
     main { width: min(100%, 480px); margin: 0 auto; padding: 24px 20px 32px; }
     .hero { text-align: center; padding: 12px 0 8px; }
-    .eyebrow { display: inline-flex; border: 1px solid #e2e2e2; border-radius: 999px; padding: 6px 12px; color: #5f5e5e; font-size: 12px; font-weight: 700; text-transform: uppercase; }
-    h1 { margin: 14px auto 8px; max-width: 18ch; font-size: 30px; line-height: 36px; letter-spacing: 0; overflow-wrap: anywhere; }
-    h2 { margin: 0 0 12px; font-size: 16px; line-height: 22px; }
-    h3 { margin: 0 0 8px; font-size: 13px; line-height: 18px; text-transform: uppercase; letter-spacing: 0.04em; color: #5f5e5e; }
-    .total { font-size: 42px; line-height: 48px; font-weight: 900; }
-    .paid { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-top: 16px; padding: 9px 14px; border: 1px solid #e2e2e2; border-radius: 999px; background: #fff; }
-    .paid strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .panel, .error-card { margin-top: 24px; border: 1px solid #e2e2e2; border-radius: 18px; background: #fff; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.04); }
-    .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #eeeeee; }
+    .eyebrow { display: inline-flex; border-radius: var(--radius-full); padding: 4px 12px; background: var(--bg-brand-soft); color: var(--status-owed); font-size: 13px; line-height: 18px; font-weight: 700; }
+    h1, h2, .total, .strong, .passcode-form input, .passcode-form button { font-family: var(--font-display); }
+    h1 { margin: 12px auto 8px; max-width: 18ch; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -1px; overflow-wrap: anywhere; }
+    h2 { margin: 0 0 12px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.5px; }
+    h3 { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--text-secondary); }
+    .total { font-size: 64px; line-height: 68px; font-weight: 600; letter-spacing: -2px; }
+    .paid { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 16px; padding: 8px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-secondary); }
+    .paid strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+    .panel, .error-card { margin-top: 24px; border-radius: var(--radius-lg); background: var(--bg-surface); padding: 20px; box-shadow: var(--shadow-card); }
+    .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-subtle); }
     .row:first-of-type { border-top: 0; }
-    .strong { font-size: 18px; font-weight: 700; }
-    .muted { color: #5f5e5e; }
+    .strong { font-size: 17px; line-height: 24px; font-weight: 500; }
+    .muted { color: var(--text-secondary); }
     .compact { padding-top: 36px; }
-    .fees { margin-top: 12px; border-top: 1px solid #000; }
+    .fees { margin-top: 12px; border-top: 1px solid var(--border-strong); }
     .passcode-form { display: grid; gap: 12px; }
-    .passcode-form label { color: #5f5e5e; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-    .passcode-form input { width: 100%; border: 1px solid #cfcfcf; border-radius: 14px; padding: 14px 16px; font-size: 28px; line-height: 36px; font-weight: 800; letter-spacing: 0.32em; text-align: center; text-transform: uppercase; }
-    .passcode-form button { border: 0; border-radius: 999px; padding: 14px 18px; background: #111; color: #fff; font-weight: 800; font-size: 15px; }
-    .error-text { margin: 0; color: #93000a; font-weight: 700; font-size: 14px; }
-    .person { border-top: 1px solid #eeeeee; }
+    .passcode-form label { color: var(--text-primary); font-size: 13px; line-height: 18px; font-weight: 700; }
+    .passcode-form input { width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px 16px; background: var(--bg-surface); color: var(--text-primary); font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: 0.32em; text-align: center; text-transform: uppercase; }
+    .passcode-form input:focus { outline: none; border: 2px solid var(--border-focus); }
+    .passcode-form button { border: 0; border-radius: var(--radius-full); min-height: 56px; padding: 16px 24px; background: var(--action-primary); color: var(--text-inverse); font-weight: 500; font-size: 17px; cursor: pointer; }
+    .passcode-form button:active { background: var(--action-primary-pressed); }
+    .error-text { margin: 0; color: var(--status-danger); font-size: 13px; line-height: 18px; }
+    .person { border-top: 1px solid var(--border-subtle); }
     .person:first-of-type { border-top: 0; }
-    .person summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; }
+    .person summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; min-height: 56px; }
     .person summary::-webkit-details-marker { display: none; }
-    .person summary span { display: grid; gap: 3px; }
-    .person summary small { color: #5f5e5e; font-weight: 700; font-size: 12px; }
+    .person summary span { display: grid; gap: 2px; }
+    .person summary small { color: var(--text-secondary); font-size: 13px; line-height: 18px; }
     .person-body { padding: 0 0 16px; }
     .totals-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .totals-grid div { border: 1px solid #eeeeee; border-radius: 12px; padding: 10px; background: #f9f9f9; display: grid; gap: 3px; }
-    .totals-grid span { color: #5f5e5e; font-size: 12px; font-weight: 700; }
-    .subsection { margin-top: 14px; }
+    .totals-grid div { border-radius: var(--radius-sm); padding: 12px; background: var(--bg-subtle); display: grid; gap: 2px; }
+    .totals-grid span { color: var(--text-secondary); font-size: 13px; line-height: 18px; }
+    .subsection { margin-top: 16px; }
     .subsection:empty { display: none; }
-    .detail-row, .mini-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid #eeeeee; }
+    .detail-row, .mini-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--border-subtle); font-size: 15px; line-height: 22px; }
     .detail-row span { display: grid; gap: 2px; }
-    .detail-row small { color: #5f5e5e; font-size: 12px; }
-    .notice { margin-top: 24px; text-align: center; border: 1px solid #e2e2e2; border-radius: 10px; padding: 12px; color: #5f5e5e; background: #f3f3f3; font-size: 13px; }
-    .error-card { text-align: center; padding: 32px 22px; }
-    .icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 999px; display: grid; place-items: center; background: #ffdad6; color: #93000a; font-weight: 900; }
-    footer { padding: 24px; text-align: center; color: #777; font-size: 13px; }
+    .detail-row small { color: var(--text-secondary); font-size: 13px; line-height: 18px; }
+    .notice { margin-top: 24px; text-align: center; border-radius: var(--radius-md); padding: 12px 16px; color: var(--text-secondary); background: var(--bg-subtle); font-size: 13px; line-height: 18px; }
+    .error-card { text-align: center; padding: 32px 24px; }
+    .icon { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--status-danger-bg); color: var(--status-danger); font-family: var(--font-display); font-weight: 700; }
+    footer { padding: 24px; text-align: center; color: var(--text-secondary); font-size: 13px; line-height: 18px; }
     @media (min-width: 760px) {
-      main { width: min(100%, 560px); padding-top: 28px; }
+      main { width: min(100%, 560px); padding-top: 32px; }
       h1 { max-width: 22ch; }
     }
   `;
