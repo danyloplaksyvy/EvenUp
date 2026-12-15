@@ -66,6 +66,8 @@ import com.dps.setry.core.designsystem.api.SetryTextButton
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.core.designsystem.api.SetrySearchField
 import com.dps.setry.core.designsystem.api.SetryTopBar
+import com.dps.setry.core.designsystem.api.SetrySurfaceCard
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.dps.setry.domain.social.api.BlockedUser
 import com.dps.setry.core.model.UserId
 import com.dps.setry.domain.social.api.Friend
@@ -96,6 +98,10 @@ internal fun FriendsScreen(
     onSetUpProfile: () -> Unit,
     onRetryAccess: () -> Unit = {},
     loadAvatar: suspend (UserId) -> ByteArray? = { null },
+    balances: FriendBalancesUiState = FriendBalancesUiState(),
+    rows: List<FriendListRow> = state.localFriends.map { FriendListRow(it, null, com.dps.setry.domain.balance.api.BalanceDirection.Settled) },
+    onFilter: (com.dps.setry.domain.balance.api.BalanceFilter) -> Unit = {},
+    onFindContacts: (() -> Unit)? = null,
 ) {
     val snackbarHost = remember { SnackbarHostState() }
     val statusMessage = state.status?.let { stringResource(it.messageResource()) }
@@ -105,7 +111,7 @@ internal fun FriendsScreen(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             // Profile opens from the Home avatar (Redesign v2), not from the Friends top bar.
-            SetryTopBar(title = stringResource(R.string.friends_title))
+            Box(Modifier.statusBarsPadding()) { FriendsListHeader(onInvite = onInvite) }
             when (val access = state.access) {
                 FriendsAccess.Resolving -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -134,7 +140,12 @@ internal fun FriendsScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                LazyColumn(
+                val firstOpen = state.localFriends.isEmpty() && state.query.isBlank() &&
+                    state.remoteResult == null && state.incomingRequestCount == 0 && !state.isRefreshing
+                // The first-open state scrolls on its own, so it never sits inside the lazy list.
+                if (firstOpen) {
+                    FriendsFirstOpen(onInvite = onInvite, onFindContacts = onFindContacts)
+                } else LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = SetryTheme.spacing.space24),
                 ) {
@@ -146,30 +157,35 @@ internal fun FriendsScreen(
                             clearContentDescription = stringResource(R.string.friends_search_clear),
                             isSearching = state.isSearching,
                             modifier = Modifier.fillMaxWidth().padding(
-                                horizontal = SetryTheme.spacing.space16,
+                                horizontal = SetryTheme.spacing.space20,
                                 vertical = SetryTheme.spacing.space8,
                             ),
                         )
                     }
-                    item {
-                        FriendsActionRow(
-                            icon = { Icon(Icons.Filled.MarkEmailUnread, contentDescription = null) },
-                            title = stringResource(R.string.friends_requests_title),
-                            supporting = stringResource(R.string.friends_requests_action_body),
-                            badge = state.incomingRequestCount,
-                            onClick = onRequests,
-                        )
-                    }
-                    item {
-                        FriendsActionRow(
-                            icon = { Icon(Icons.Filled.GroupAdd, contentDescription = null) },
-                            title = stringResource(R.string.friends_invite),
-                            supporting = stringResource(R.string.friends_invite_action_body),
-                            onClick = onInvite,
-                        )
+                    item { BalanceChips(filter = balances.filter, onFilter = onFilter) }
+                    if (state.incomingRequestCount > 0) {
+                        item {
+                            FriendsActionRow(
+                                icon = { Icon(Icons.Filled.MarkEmailUnread, contentDescription = null) },
+                                title = stringResource(R.string.friends_requests_title),
+                                supporting = stringResource(R.string.friends_requests_action_body),
+                                badge = state.incomingRequestCount,
+                                onClick = onRequests,
+                            )
+                        }
                     }
                     if (state.isOffline) item { Box(Modifier.padding(horizontal = SetryTheme.spacing.space16)) { OfflineBanner() } }
                     state.error?.let { failure -> item { Box(Modifier.padding(SetryTheme.spacing.space16)) { ErrorBanner(failure) } } }
+                    if (balances.failure != null && balances.overview == null) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.balances_unavailable),
+                                style = SetryTheme.typography.bodyM,
+                                color = SetryTheme.colors.textSecondary,
+                                modifier = Modifier.padding(horizontal = SetryTheme.spacing.space20, vertical = SetryTheme.spacing.space8),
+                            )
+                        }
+                    }
                     state.remoteResult?.let { profile ->
                         item {
                             RemoteProfileRow(
@@ -183,22 +199,19 @@ internal fun FriendsScreen(
                             )
                         }
                     }
-                    item {
-                        Text(
-                            text = stringResource(
-                                R.string.friends_section_count,
-                                state.localFriends.size,
-                            ),
-                            style = SetryTheme.typography.caption,
-                            color = SetryTheme.colors.textSecondary,
-                            modifier = Modifier.padding(horizontal = SetryTheme.spacing.space16, vertical = SetryTheme.spacing.space12),
-                        )
-                    }
-                    if (state.localFriends.isEmpty()) {
-                        item { EmptyFriends(hasQuery = state.query.isNotBlank()) }
+                    if (rows.isEmpty()) {
+                        item { EmptyFriends(hasQuery = state.query.isNotBlank() || balances.filter != com.dps.setry.domain.balance.api.BalanceFilter.All) }
                     } else {
-                        items(state.localFriends, key = { it.profile.userId.value }) { friend ->
-                            FriendRow(friend = friend, onClick = { onFriend(friend) }, loadAvatar = loadAvatar)
+                        item {
+                            SetrySurfaceCard(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = SetryTheme.spacing.space20, vertical = SetryTheme.spacing.space8),
+                            ) {
+                                Column(Modifier.padding(horizontal = SetryTheme.spacing.space16)) {
+                                    rows.forEach { row -> FriendBalanceRow(row = row, onClick = { onFriend(row.friend) }) }
+                                }
+                            }
                         }
                     }
                     if (state.hasMore && state.localFriends.isNotEmpty()) item {
@@ -645,148 +658,6 @@ private fun RequestCard(
         HorizontalDivider(color = SetryTheme.colors.divider, modifier = Modifier.padding(start = 76.dp))
     }
 }
-
-@Composable
-internal fun FriendProfileScreen(
-    state: FriendProfileUiState,
-    onCreateExpense: (startNew: Boolean) -> Unit,
-    onRemove: () -> Unit,
-    onBlock: () -> Unit,
-    loadAvatar: suspend (UserId) -> ByteArray? = { null },
-    onBack: () -> Unit,
-) {
-    var confirmation by remember { mutableStateOf<ProfileConfirmation?>(null) }
-    var showExpenseChoice by rememberSaveable { mutableStateOf(false) }
-    SetryPinnedTopBarScaffold(
-        title = stringResource(R.string.friends_profile_title),
-        onNavigationClick = onBack,
-        navigationContentDescription = stringResource(R.string.friends_back),
-    ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(SetryTheme.spacing.space20),
-            verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space16),
-        ) {
-            val friend = state.friend
-            if (friend == null) {
-                Text(stringResource(R.string.friends_profile_unavailable), style = SetryTheme.typography.body)
-            } else {
-                ProfileIdentity(
-                    profile = friend.profile,
-                    loadAvatar = loadAvatar,
-                    avatarSize = 72.dp,
-                    prominent = true,
-                )
-                Text(
-                    stringResource(R.string.friends_relationship_friend),
-                    style = SetryTheme.typography.bodySmall,
-                    color = SetryTheme.colors.success,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                if (state.isOffline) OfflineBanner()
-                HorizontalDivider(color = SetryTheme.colors.divider)
-                SetryPrimaryButton(
-                    text = stringResource(R.string.friends_create_expense),
-                    onClick = {
-                        if (state.hasExpenseDraft) showExpenseChoice = true else onCreateExpense(true)
-                    },
-                    enabled = !state.busy,
-                )
-                ProfileActionRow(
-                    text = stringResource(R.string.friends_remove),
-                    onClick = { confirmation = ProfileConfirmation.Remove },
-                    enabled = !state.busy && !state.isOffline,
-                )
-                ProfileActionRow(
-                    text = stringResource(R.string.friends_block),
-                    onClick = { confirmation = ProfileConfirmation.Block },
-                    enabled = !state.busy && !state.isOffline,
-                    destructive = true,
-                )
-                state.error?.let { ErrorBanner(it) }
-            }
-        }
-    }
-    if (showExpenseChoice) {
-        AlertDialog(
-            onDismissRequest = { showExpenseChoice = false },
-            title = { Text(stringResource(R.string.friends_expense_choice_title)) },
-            text = { Text(stringResource(R.string.friends_expense_choice_body)) },
-            dismissButton = {
-                TextButton(onClick = { showExpenseChoice = false }) {
-                    Text(stringResource(R.string.friends_close))
-                }
-            },
-            confirmButton = {
-                Row {
-                    TextButton(
-                        onClick = {
-                            showExpenseChoice = false
-                            onCreateExpense(false)
-                        },
-                    ) { Text(stringResource(R.string.friends_add_current_expense)) }
-                    TextButton(
-                        onClick = {
-                            showExpenseChoice = false
-                            onCreateExpense(true)
-                        },
-                    ) { Text(stringResource(R.string.friends_start_new_expense)) }
-                }
-            },
-        )
-    }
-    confirmation?.let { action ->
-        AlertDialog(
-            onDismissRequest = { confirmation = null },
-            title = {
-                Text(stringResource(if (action == ProfileConfirmation.Remove) R.string.friends_remove_confirm_title else R.string.friends_block_confirm_title))
-            },
-            text = {
-                Text(stringResource(if (action == ProfileConfirmation.Remove) R.string.friends_remove_confirm_body else R.string.friends_block_confirm_body))
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmation = null }) { Text(stringResource(R.string.friends_close)) }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmation = null
-                        if (action == ProfileConfirmation.Remove) onRemove() else onBlock()
-                    },
-                ) { Text(stringResource(R.string.friends_confirm)) }
-            },
-        )
-    }
-}
-
-@Composable
-private fun ProfileActionRow(
-    text: String,
-    onClick: () -> Unit,
-    enabled: Boolean,
-    destructive: Boolean = false,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = SetryTheme.spacing.space4),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = text,
-            style = SetryTheme.typography.body,
-            color = when {
-                !enabled -> SetryTheme.colors.textTertiary
-                destructive -> SetryTheme.colors.error
-                else -> SetryTheme.colors.textPrimary
-            },
-        )
-    }
-    HorizontalDivider(color = SetryTheme.colors.divider)
-}
-
-private enum class ProfileConfirmation { Remove, Block }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

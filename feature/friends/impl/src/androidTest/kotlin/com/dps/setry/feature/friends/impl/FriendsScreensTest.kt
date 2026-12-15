@@ -52,9 +52,27 @@ class FriendsScreensTest {
             }
         }
 
+        // With no friends yet, the v2 first-open screen invites people instead of an empty list.
+        compose.onNodeWithText("Splitting takes two").assertIsDisplayed()
+        compose.onNodeWithText("Share invite link").assertIsDisplayed()
+    }
+
+    @Test
+    fun friendsOfflineBannerShowsWithSavedFriends() {
+        compose.setContent {
+            SetryTheme {
+                FriendsScreen(
+                    state = FriendsUiState(isOffline = true, localFriends = listOf(friend()), access = FriendsAccess.Ready),
+                    onQueryChange = {}, onRefresh = {}, onLoadMore = {}, onFriend = {},
+                    onSendRequest = {}, onRequests = {}, onInvite = {}, onProfile = {},
+                    onSignIn = {}, onSetUpProfile = {},
+                )
+            }
+        }
+
         compose.onNodeWithText("Offline — showing saved friends. Remote search and changes are unavailable.")
             .assertIsDisplayed()
-        compose.onNodeWithText("No friends yet").assertIsDisplayed()
+        compose.onNodeWithText("Alice", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -115,7 +133,8 @@ class FriendsScreensTest {
             }
         }
 
-        compose.onNodeWithContentDescription("Alice, @alice").assertIsDisplayed()
+        compose.onNodeWithText("Alice", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("@alice", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -264,19 +283,25 @@ class FriendsScreensTest {
         var blocked = 0
         compose.setContent {
             SetryTheme {
-                FriendProfileScreen(
-                    state = FriendProfileUiState(friend = friend()),
-                    onCreateExpense = {},
+                FriendDetailScreen(
+                    profile = FriendProfileUiState(friend = friend()),
+                    balance = FriendBalanceDetailUiState(isLoading = false),
+                    onBack = {},
+                    onAddExpense = {},
+                    onSettleUp = {},
+                    onPaymentAction = { _, _ -> },
+                    onRetry = {},
                     onRemove = { removed++ },
                     onBlock = { blocked++ },
-                    onBack = {},
                 )
             }
         }
 
+        compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Remove friend").performClick()
         compose.onNodeWithText("Remove this friend?").assertIsDisplayed()
         compose.onNodeWithText("Confirm").performClick()
+        compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Block user").performClick()
         compose.onNodeWithText("Block this user?").assertIsDisplayed()
         compose.onNodeWithText("Confirm").performClick()

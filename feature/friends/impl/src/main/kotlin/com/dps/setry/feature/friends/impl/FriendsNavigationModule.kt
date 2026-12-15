@@ -47,6 +47,11 @@ import com.dps.setry.feature.friends.api.BlockedUsersDestination
 import com.dps.setry.feature.friends.api.FriendInvitationDestination
 import com.dps.setry.feature.expenseflow.api.SplitDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
+import com.dps.setry.data.balance.api.BalanceRepository
+import com.dps.setry.data.expenseinput.api.AiExpensePreferencesRepository
+import com.dps.setry.domain.balance.api.FilterFriendBalancesUseCase
+import com.dps.setry.domain.balance.api.SettleUpUseCase
+import com.dps.setry.domain.balance.api.SplitLedgerUseCase
 import com.dps.setry.feature.friends.api.FriendProfileDestination
 import com.dps.setry.feature.friends.api.FriendRequestsDestination
 import com.dps.setry.feature.friends.api.FriendInviteShareDestination
@@ -92,6 +97,11 @@ object FriendsNavigationModule {
         draftRepository: ExpenseDraftRepository,
         pendingExpenseFriend: PendingExpenseFriendSelection,
         authConfiguration: AuthConfiguration,
+        balanceRepository: BalanceRepository,
+        preferences: AiExpensePreferencesRepository,
+        filterBalances: FilterFriendBalancesUseCase,
+        splitLedger: SplitLedgerUseCase,
+        settleUp: SettleUpUseCase,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
             entry<FriendsDestination> {
@@ -115,10 +125,22 @@ object FriendsNavigationModule {
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
+                val balancesModel: FriendBalancesViewModel = viewModel(
+                    factory = friendViewModelFactory {
+                        FriendBalancesViewModel(accounts, balanceRepository, preferences, filterBalances)
+                    },
+                )
+                val balances by balancesModel.state.collectAsStateWithLifecycle()
                 FriendsScreen(
+                    balances = balances,
+                    rows = balancesModel.rows(state.localFriends, balances),
+                    onFilter = balancesModel::setFilter,
                     state = state,
                     onQueryChange = model::setQuery,
-                    onRefresh = model::refresh,
+                    onRefresh = {
+                        model.refresh()
+                        balancesModel.refresh()
+                    },
                     onLoadMore = model::loadMore,
                     onFriend = { navigator.navigate(FriendProfileDestination(it.profile.userId.value)) },
                     onSendRequest = model::sendRequest,
@@ -186,25 +208,62 @@ object FriendsNavigationModule {
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
-                FriendProfileScreen(
-                    state = state,
-                    onCreateExpense = { startNew ->
-                        model.prepareExpense(startNew) {
-                            if (startNew) {
-                                navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
-                            } else {
-                                navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
-                                navigator.navigate(SplitDestination)
-                            }
-                        }
+                val balanceModel: FriendBalanceDetailViewModel = viewModel(
+                    key = "friend-balance-${destination.userId}",
+                    factory = friendViewModelFactory {
+                        FriendBalanceDetailViewModel(
+                            UserId(destination.userId),
+                            accounts,
+                            balanceRepository,
+                            preferences,
+                            filterBalances,
+                            splitLedger,
+                            settleUp,
+                        )
                     },
-                    onRemove = { model.remove(navigator::navigateBack) },
-                    onBlock = { model.block(navigator::navigateBack) },
-                    loadAvatar = { userId ->
-                        (avatars.loadAvatar(userId) as? SocialResult.Success)?.value
-                    },
-                    onBack = navigator::navigateBack,
                 )
+                val balance by balanceModel.state.collectAsStateWithLifecycle()
+                val friendName = balance.ledger?.friend?.displayName ?: state.friend?.profile?.displayName.orEmpty()
+                val square = balance.allSquare
+                if (square != null) {
+                    AllSquareScreen(
+                        state = square,
+                        friendName = friendName,
+                        friendId = destination.userId,
+                        onDone = balanceModel::dismissAllSquare,
+                        onUndo = balanceModel::undoRecorded,
+                    )
+                } else {
+                    FriendDetailScreen(
+                        profile = state,
+                        balance = balance,
+                        onBack = navigator::navigateBack,
+                        onAddExpense = { startNew ->
+                            model.prepareExpense(startNew) {
+                                navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
+                                if (!startNew) navigator.navigate(SplitDestination)
+                            }
+                        },
+                        onSettleUp = balanceModel::openSettleUp,
+                        onPaymentAction = balanceModel::changePayment,
+                        onRetry = balanceModel::load,
+                        onRemove = { model.remove(navigator::navigateBack) },
+                        onBlock = { model.block(navigator::navigateBack) },
+                    )
+                }
+                balance.settle?.let { sheet ->
+                    SettleUpSheet(
+                        state = sheet,
+                        friendName = friendName,
+                        friendId = destination.userId,
+                        onSelectOption = balanceModel::selectOption,
+                        onEditAmount = balanceModel::editAmount,
+                        onAmountChange = balanceModel::amountChanged,
+                        onMethod = balanceModel::methodSelected,
+                        onRecord = balanceModel::record,
+                        onDismiss = balanceModel::dismissSettleUp,
+                    )
+                }
             }
             entry<BlockedUsersDestination> {
                 val model: BlockedUsersViewModel = viewModel(
