@@ -110,6 +110,11 @@ Phase 2 steps (one commit each, checked on the emulator):
   Split. People left out (no share, not the payer) are not saved on the expense. Amount,
   typed items and reviewed scans now continue to Split; Describe it still ends on the old
   review until 2d. Signed out, Split starts with nobody instead of You.
+- 2c follow-up (done 2026-12-15): Split matches Figma's four segments everywhere and keeps the
+  old flow's options. On a receipt, Amount and Percent cover the whole bill (tax, tip and
+  discounts included) and each person pays exactly their share. Each line's sheet splits it
+  equally, by units, by amount or by percent; the fee sheet adds custom amounts per fee.
+  A draft that already has a split opens with it.
 - 2d Scan, items found, type-the-items, and Describe it screens restyled into Split.
 - 2e Saved screen with "Share with someone not on Setry" (link + passcode); remove the
   replaced screens.

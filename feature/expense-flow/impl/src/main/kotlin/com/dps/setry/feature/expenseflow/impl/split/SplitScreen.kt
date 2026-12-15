@@ -124,7 +124,7 @@ fun SplitScreen(
                     }
                 }
             }
-            if (uiState.hasFees) {
+            if (uiState.showsFeeLine) {
                 item(key = "fees") { FeeLine(uiState, money, onEvent) }
             }
         }
@@ -207,7 +207,9 @@ private fun ItemLine(
     money: (Long) -> String,
     onEvent: (SplitUiEvent) -> Unit,
 ) {
-    val assigned = uiState.people.participants.filter { it.id in uiState.itemAssignees[line.id].orEmpty() }
+    val onLine = uiState.peopleOnLine(line.id)
+    val assigned = uiState.people.participants.filter { it.id in onLine }
+    val unfinished = uiState.result?.incompleteItemIds?.any { it.value == line.id } == true
     val name = if (line.quantity > 1) "${line.quantity} × ${line.name}" else line.name
     SetryItemAssignRow(
         name = name,
@@ -215,10 +217,10 @@ private fun ItemLine(
         assignees = assigned.map { it.character() },
         assignContentDescription = stringResource(R.string.split_assign_item, line.name),
         onAssign = { onEvent(SplitUiEvent.OpenSheet(SplitSheet.Item(line.id))) },
-        detail = if (assigned.isEmpty() && uiState.saveBlocker == SaveBlocker.ItemsLeft) {
-            stringResource(R.string.split_item_unassigned)
-        } else {
-            null
+        detail = when {
+            unfinished -> stringResource(R.string.split_item_unfinished)
+            assigned.isEmpty() && uiState.saveBlocker == SaveBlocker.ItemsLeft -> stringResource(R.string.split_item_unassigned)
+            else -> null
         },
     )
 }
@@ -386,6 +388,7 @@ internal val FeeSplitMode.label: Int
     get() = when (this) {
         FeeSplitMode.ByItems -> R.string.split_fees_by_items
         FeeSplitMode.Equal -> R.string.split_fees_equal
+        FeeSplitMode.Custom -> R.string.split_fees_custom
     }
 
 private val SaveBlocker.message: Int
@@ -395,6 +398,8 @@ private val SaveBlocker.message: Int
         SaveBlocker.AmountsLeft -> R.string.split_blocker_amounts
         SaveBlocker.PercentLeft -> R.string.split_blocker_percent
         SaveBlocker.ItemsLeft -> R.string.split_blocker_items
+        SaveBlocker.ItemsUnfinished -> R.string.split_blocker_items_unfinished
+        SaveBlocker.FeesLeft -> R.string.split_blocker_fees
         SaveBlocker.Invalid -> R.string.split_blocker_invalid
     }
 

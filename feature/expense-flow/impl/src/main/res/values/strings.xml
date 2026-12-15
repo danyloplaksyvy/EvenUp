@@ -36,6 +36,17 @@
         <item quantity="other">%1$d items have nobody yet</item>
     </plurals>
     <string name="split_person_total">%1$s, %2$s</string>
+    <string name="split_item_unfinished">Not fully split yet</string>
+    <string name="split_blocker_items_unfinished">Finish splitting every item.</string>
+    <string name="split_blocker_fees">Fee amounts must add up to each fee.</string>
+    <string name="split_fees_custom">Set amounts for each fee</string>
+    <string name="split_line_shared">Equally</string>
+    <string name="split_line_units">By units</string>
+    <string name="split_line_amount">Amount</string>
+    <string name="split_line_percent">Percent</string>
+    <string name="split_units_field">Units for %1$s</string>
+    <string name="split_units_left">%1$d of %2$d units assigned</string>
+    <string name="split_fee_field">%1$s for %2$s</string>
     <string name="split_save">Save expense</string>
     <string name="split_blocker_person">Add someone to split with.</string>
     <string name="split_blocker_nobody">Choose at least one person.</string>

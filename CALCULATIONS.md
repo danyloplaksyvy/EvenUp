@@ -240,6 +240,13 @@ no fees, so it uses the item assignment modes above (`SplitTotalUseCase`):
   creation order. A person with a percentage stays in the saved assignment even if their
   amount rounds to zero.
 
+On a receipt (several lines, or any fee), Amount and Percent cover the whole bill
+(`BuildExpenseSplitUseCase`): Percent first becomes amounts of the receipt total (payer gets
+remainder cents first). Discounts are shared in proportion to those amounts, which raises
+what each person covers of the other lines; items and positive fees are then filled in
+receipt order, person by person in screen order. Each person's total equals their amount
+exactly. Lines become custom-amount (or full) item assignments and custom fee allocations.
+
 ## Final settlement example
 
 Receipt total:

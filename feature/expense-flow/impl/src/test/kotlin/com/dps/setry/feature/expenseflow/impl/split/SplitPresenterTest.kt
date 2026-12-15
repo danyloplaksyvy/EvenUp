@@ -12,6 +12,8 @@ import com.dps.setry.domain.expense.api.ExpenseSplitResult
 import com.dps.setry.domain.expense.api.ItemAssignment
 import com.dps.setry.domain.expense.api.ItemAssignmentMode
 import com.dps.setry.domain.expense.api.ItemParticipantShare
+import com.dps.setry.domain.expense.api.ItemSplit
+import com.dps.setry.domain.expense.api.FeeSplitMode
 import com.dps.setry.domain.expense.api.ParticipantSplitTotal
 import com.dps.setry.domain.expense.api.PercentageBasisPoints
 import com.dps.setry.domain.participant.api.Participant
@@ -20,6 +22,9 @@ import com.dps.setry.domain.participant.api.ParticipantValidationResult
 import com.dps.setry.domain.participant.api.SavedParticipantName
 import com.dps.setry.domain.participant.api.ValidateParticipantsUseCase
 import com.dps.setry.domain.receipt.api.CurrencyCode
+import com.dps.setry.domain.receipt.api.FeeId
+import com.dps.setry.domain.receipt.api.FeeType
+import com.dps.setry.domain.receipt.api.ReceiptFee
 import com.dps.setry.domain.receipt.api.MoneyMinor
 import com.dps.setry.domain.receipt.api.Quantity
 import com.dps.setry.domain.receipt.api.Receipt
@@ -64,7 +69,7 @@ class SplitPresenterTest {
         val state = fixture.presenter.load()
 
         assertEquals(SplitMode.Equally, state.mode)
-        assertEquals(listOf(SplitMode.Equally, SplitMode.Amount, SplitMode.Percent), state.modes)
+        assertEquals(SplitMode.entries, state.modes)
         assertEquals(ExpenseSplitMethod.Equal(setOf(ana.id, ben.id, cleo.id)), fixture.build.last.method)
     }
 
@@ -78,8 +83,7 @@ class SplitPresenterTest {
         val state = fixture.presenter.load()
 
         assertEquals(SplitMode.Items, state.mode)
-        assertEquals(listOf(SplitMode.Equally, SplitMode.Items), state.modes)
-        assertEquals(mapOf("pasta" to setOf("ben")), state.itemAssignees)
+        assertEquals(LineSplitInput(LineMode.Shared, shared = setOf("ben")), state.lineInput("pasta"))
     }
 
     @Test
@@ -112,7 +116,63 @@ class SplitPresenterTest {
         state = fixture.presenter.reduce(state, SplitUiEvent.ItemAssigneeToggled("steak", "ben"))
         state = fixture.presenter.reduce(state, SplitUiEvent.ItemAssigneeToggled("steak", "ana"))
 
-        assertEquals(setOf("ben"), state.itemAssignees["steak"])
+        assertEquals(setOf("ben"), state.lineInput("steak").shared)
+        assertEquals(
+            ExpenseSplitMethod.Items(mapOf(ReceiptItemId("steak") to ItemSplit.Shared(setOf(ben.id)))),
+            fixture.build.last.method,
+        )
+    }
+
+    @Test
+    fun `a line can be split by units, amounts or percents`() = runBlocking {
+        val fixture = Fixture(draft(lines = listOf(line("lemonade", 1_000, quantity = 2), line("wine", 3_000))))
+        var state = fixture.presenter.load()
+
+        state = fixture.presenter.reduce(state, SplitUiEvent.LineModeSelected("lemonade", LineMode.Units))
+        state = fixture.presenter.reduce(state, SplitUiEvent.LineUnitsChanged("lemonade", "ana", "3"))
+        assertEquals(emptyMap<String, String>(), state.lineInput("lemonade").units)
+        state = fixture.presenter.reduce(state, SplitUiEvent.LineUnitsChanged("lemonade", "ana", "2"))
+        state = fixture.presenter.reduce(state, SplitUiEvent.LineModeSelected("wine", LineMode.Percent))
+        fixture.presenter.reduce(state, SplitUiEvent.LinePercentChanged("wine", "ben", "100"))
+
+        assertEquals(
+            ExpenseSplitMethod.Items(
+                mapOf(
+                    ReceiptItemId("lemonade") to ItemSplit.Units(mapOf(ana.id to 2)),
+                    ReceiptItemId("wine") to ItemSplit.Percentages(mapOf(ben.id to PercentageBasisPoints(10_000))),
+                ),
+            ),
+            fixture.build.last.method,
+        )
+    }
+
+    @Test
+    fun `custom fee amounts reach the split, discounts as credits`() = runBlocking {
+        val fixture = Fixture(
+            draft(lines = listOf(line("pasta", 2_000)), fees = listOf(fee("tip", FeeType.Tip, 500), fee("promo", FeeType.Discount, -200))),
+        )
+        var state = fixture.presenter.reduce(fixture.presenter.load(), SplitUiEvent.FeeModeSelected(FeeSplitMode.Custom))
+        state = fixture.presenter.reduce(state, SplitUiEvent.FeeAmountChanged("tip", "ana", "5"))
+        fixture.presenter.reduce(state, SplitUiEvent.FeeAmountChanged("promo", "ben", "2"))
+
+        assertEquals(FeeSplitMode.Custom, fixture.build.last.feeMode)
+        assertEquals(
+            mapOf(FeeId("tip") to mapOf(ana.id to MoneyMinor(500)), FeeId("promo") to mapOf(ben.id to MoneyMinor(-200))),
+            fixture.build.last.customFees,
+        )
+    }
+
+    @Test
+    fun `a saved custom split opens as it was`() = runBlocking {
+        val assignment = ItemAssignment(
+            ReceiptItemId("total"),
+            ItemAssignmentMode.CustomAmount,
+            listOf(ItemParticipantShare(ana.id, MoneyMinor(6_000)), ItemParticipantShare(ben.id, MoneyMinor(2_400))),
+        )
+        val state = Fixture(draft(lines = listOf(line("total", 8_400)), assignments = listOf(assignment))).presenter.load()
+
+        assertEquals(SplitMode.Amount, state.mode)
+        assertEquals(mapOf("ana" to "60.00", "ben" to "24.00"), state.amountInputs)
     }
 
     @Test
@@ -178,14 +238,15 @@ class SplitPresenterTest {
         lines: List<ReceiptItem>,
         assignments: List<ItemAssignment> = emptyList(),
         payer: Participant = ana,
+        fees: List<ReceiptFee> = emptyList(),
     ): ExpenseDraft = ExpenseDraft(
         id = ExpenseDraftId("draft"),
         receipt = Receipt(
             merchantName = "Dinner",
             currencyCode = CurrencyCode("USD"),
             items = lines,
-            fees = emptyList(),
-            total = MoneyMinor(lines.sumOf { it.totalPrice.value }),
+            fees = fees,
+            total = MoneyMinor(lines.sumOf { it.totalPrice.value } + fees.sumOf { it.amount.value }),
         ),
         participants = listOf(ana, ben, cleo),
         payerId = payer.id,
@@ -193,7 +254,10 @@ class SplitPresenterTest {
         feeAllocations = emptyList(),
     )
 
-    private fun line(id: String, price: Long) = ReceiptItem(ReceiptItemId(id), id, Quantity(1), MoneyMinor(price), MoneyMinor(price))
+    private fun line(id: String, price: Long, quantity: Int = 1) =
+        ReceiptItem(ReceiptItemId(id), id, Quantity(quantity), MoneyMinor(price / quantity), MoneyMinor(price))
+
+    private fun fee(id: String, type: FeeType, amount: Long) = ReceiptFee(FeeId(id), type, id, MoneyMinor(amount))
 
     /** Records requests; returns the totals and errors a test sets (1 cent each until set). */
     private class RecordingBuild : BuildExpenseSplitUseCase {
