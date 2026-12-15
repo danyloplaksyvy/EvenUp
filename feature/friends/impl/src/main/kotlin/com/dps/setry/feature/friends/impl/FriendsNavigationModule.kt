@@ -45,7 +45,7 @@ import com.dps.setry.feature.account.api.AuthenticationReason
 import com.dps.setry.feature.account.api.ContextualGoogleSignInDestination
 import com.dps.setry.feature.friends.api.BlockedUsersDestination
 import com.dps.setry.feature.friends.api.FriendInvitationDestination
-import com.dps.setry.feature.expenseflow.api.ChoosePeopleDestination
+import com.dps.setry.feature.expenseflow.api.SplitDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.friends.api.FriendProfileDestination
 import com.dps.setry.feature.friends.api.FriendRequestsDestination
@@ -194,7 +194,7 @@ object FriendsNavigationModule {
                                 navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
                             } else {
                                 navigator.startExpenseFlow(NewExpenseDestination.fresh(destination.userId))
-                                navigator.navigate(ChoosePeopleDestination)
+                                navigator.navigate(SplitDestination)
                             }
                         }
                     },

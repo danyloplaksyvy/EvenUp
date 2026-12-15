@@ -1,4 +1,4 @@
-package com.dps.setry.feature.expenseflow.impl.reviewexpense
+package com.dps.setry.feature.expenseflow.impl.split
 
 import com.dps.setry.core.model.UserId
 import com.dps.setry.data.account.api.AccountRepository
@@ -56,270 +56,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ReviewExpensePresenterTest {
-    @Test
-    fun `load renders USD currency across summary settlement payer and details`() = runBlocking {
-        val state = presenter(currencyCode = "USD").load()
-
-        assertEquals("$100.00", state.totalLabel)
-        assertEquals("Expense total, 100 dollars", state.totalContentDescription)
-        assertEquals(listOf("$40.00", "$45.00"), state.settlementRows.map { row -> row.amountLabel })
-        assertEquals("Kehn paid $100.00", state.payerSummary.paidLabel)
-        assertEquals("Kehn's share is $15.00", state.payerSummary.shareLabel)
-        assertEquals("Kehn receives $85.00", state.payerSummary.resultLabel)
-        assertEquals(
-            listOf("Kehn paid" to "$100.00", "Kehn's share" to "$15.00", "Kehn receives" to "$85.00"),
-            state.payerSummary.rows.map { row -> row.label to row.valueLabel },
-        )
-        assertEquals("Totals balanced", state.balanceStatusLabel)
-        assertEquals("Open calculation details. Totals balanced.", state.calculationDetailsContentDescription)
-
-        val payerDetail = state.detailRows.first { detail -> detail.participantName == "Kehn" }
-        assertEquals("$12.00", payerDetail.itemSubtotalLabel)
-        assertEquals("$3.00", payerDetail.feesLabel)
-        assertEquals("$15.00", payerDetail.totalShareLabel)
-        assertEquals("$100.00", payerDetail.amountPaidLabel)
-        assertEquals("Receives $85.00", payerDetail.resultLabel)
-    }
-
-    @Test
-    fun `load exposes compact paid-by label and participant count`() = runBlocking {
-        val state = presenter(currencyCode = "USD").load()
-
-        assertEquals("Kehn paid", state.paidByLabel)
-        assertEquals("4 people", state.participantCountLabel)
-        assertEquals("Kehn paid, 4 people", state.paidByContentDescription)
-    }
-
-    @Test
-    fun `load renders GBP and EUR currency symbols from receipt currency`() = runBlocking {
-        val gbpState = presenter(currencyCode = "GBP").load()
-        val eurState = presenter(currencyCode = "EUR").load()
-
-        assertEquals("£100.00", gbpState.totalLabel)
-        assertEquals("£40.00", gbpState.settlementRows.first().amountLabel)
-        assertEquals("Kehn receives £85.00", gbpState.payerSummary.resultLabel)
-
-        assertEquals("€100.00", eurState.totalLabel)
-        assertEquals("€45.00", eurState.settlementRows.last().amountLabel)
-        assertEquals("Pays €40.00", eurState.detailRows.first { detail -> detail.participantName == "Storak" }.resultLabel)
-    }
-
-    @Test
-    fun `detail result labels map receiving paying and settled balances`() = runBlocking {
-        val state = presenter(currencyCode = "USD").load()
-
-        assertEquals("Receives $85.00", state.detailRows.first { it.participantName == "Kehn" }.resultLabel)
-        assertEquals("Pays $40.00", state.detailRows.first { it.participantName == "Storak" }.resultLabel)
-        assertEquals("Pays $45.00", state.detailRows.first { it.participantName == "Billy" }.resultLabel)
-        assertEquals("Settled", state.detailRows.first { it.participantName == "Danya" }.resultLabel)
-    }
-
-    @Test
-    fun `payer summary supports receives pays and settled variants`() = runBlocking {
-        val receivesState = presenter(currencyCode = "USD").load()
-        val paysState = presenter(
-            currencyCode = "USD",
-            summary = reviewExpenseSummary(
-                payerShare = MoneyMinor(10_500),
-                payerNetBalance = MoneyMinor(-500),
-            ),
-        ).load()
-        val settledState = presenter(
-            currencyCode = "USD",
-            summary = reviewExpenseSummary(
-                payerShare = MoneyMinor(10_000),
-                payerNetBalance = MoneyMinor.Zero,
-            ),
-        ).load()
-
-        assertEquals("Kehn receives" to "$85.00", receivesState.payerSummary.rows.last().let { it.label to it.valueLabel })
-        assertEquals("Kehn pays" to "$5.00", paysState.payerSummary.rows.last().let { it.label to it.valueLabel })
-        assertEquals("Kehn is settled" to "Settled", settledState.payerSummary.rows.last().let { it.label to it.valueLabel })
-    }
-
-    @Test
-    fun `calculation details events open and dismiss bottom sheet state`() = runBlocking {
-        val presenter = presenter(currencyCode = "USD")
-        val loadedState = presenter.load()
-
-        val openState = presenter.reduce(loadedState, ReviewExpenseUiEvent.CalculationDetailsClick)
-        val dismissedState = presenter.reduce(openState, ReviewExpenseUiEvent.CalculationDetailsDismissed)
-
-        assertTrue(openState.detailsSheetVisible)
-        assertFalse(dismissedState.detailsSheetVisible)
-    }
-
-    @Test
-    fun `final consistency validation blocks shares that do not match receipt total`() = runBlocking {
-        val invalidSummary = reviewExpenseSummary().copy(
-            participantSummaries = reviewExpenseSummary().participantSummaries.mapIndexed { index, participantSummary ->
-                if (index == 0) {
-                    participantSummary.copy(personShare = MoneyMinor(1_600))
-                } else {
-                    participantSummary
-                }
-            },
-        )
-
-        val state = presenter(currencyCode = "USD", summary = invalidSummary).load()
-
-        assertFalse(state.canSave)
-        assertEquals("Shares do not add up to the receipt total.", state.validationError)
-        assertNull(state.balanceStatusLabel)
-    }
-
-    @Test
-    fun `final consistency validation blocks paid amounts that do not match receipt total`() = runBlocking {
-        val invalidSummary = reviewExpenseSummary().copy(
-            participantSummaries = reviewExpenseSummary().participantSummaries.mapIndexed { index, participantSummary ->
-                if (index == 0) {
-                    participantSummary.copy(amountPaid = MoneyMinor(9_000))
-                } else {
-                    participantSummary
-                }
-            },
-        )
-
-        val state = presenter(currencyCode = "USD", summary = invalidSummary).load()
-
-        assertFalse(state.canSave)
-        assertEquals("Paid amounts do not match the receipt total.", state.validationError)
-        assertNull(state.balanceStatusLabel)
-    }
-
-    @Test
-    fun `final consistency validation blocks settlement transfers that do not match balances`() = runBlocking {
-        val invalidSummary = reviewExpenseSummary().copy(
-            settlementRows = reviewExpenseSummary().settlementRows.take(1),
-        )
-
-        val state = presenter(currencyCode = "USD", summary = invalidSummary).load()
-
-        assertFalse(state.canSave)
-        assertEquals("Settlement transfers do not match participant balances.", state.validationError)
-        assertNull(state.balanceStatusLabel)
-    }
-
-    @Test
-    fun `totals balanced is only shown when consistency and domain validation pass`() = runBlocking {
-        val validState = presenter(currencyCode = "USD").load()
-        val invalidDomainState = presenter(
-            currencyCode = "USD",
-            validationErrors = setOf(FinalExpenseValidationError.InvalidFeeAllocations),
-        ).load()
-
-        assertEquals("Totals balanced", validState.balanceStatusLabel)
-        assertEquals("Totals balanced", validState.balanceStatusContentDescription)
-        assertNull(invalidDomainState.balanceStatusLabel)
-        assertEquals("Review fee allocations before saving.", invalidDomainState.validationError)
-    }
-
-    @Test
-    fun `accessibility labels describe totals settlement payer summary and detail rows`() = runBlocking {
-        val state = presenter(currencyCode = "USD").load()
-
-        assertEquals("Expense total, 100 dollars", state.totalContentDescription)
-        assertEquals("Storak pays Kehn 40 dollars", state.settlementRows.first().contentDescription)
-        assertEquals(
-            "Payer summary. Kehn paid 100 dollars. Kehn's share is 15 dollars. Kehn receives 85 dollars.",
-            state.payerSummary.contentDescription,
-        )
-        assertEquals("Kehn receives 85 dollars", state.payerSummary.rows.last().contentDescription)
-        val storakDetail = state.detailRows.first { detail -> detail.participantName == "Storak" }
-        assertEquals(
-            "Storak, items 35 dollars, fees 5 dollars, total share 40 dollars, paid 0 dollars, result pays 40 dollars.",
-            storakDetail.contentDescription,
-        )
-        assertFalse(storakDetail.contentDescription.contains("-"))
-    }
-
-    @Test
-    fun `long participant names remain presentation ready without altering money labels`() = runBlocking {
-        val draft = reviewExpenseDraft(currencyCode = "USD").copy(
-            receipt = reviewExpenseDraft(currencyCode = "USD").receipt.copy(
-                merchantName = "A very long merchant name that should not push money labels off screen",
-            ),
-            participants = listOf(
-                Participant(
-                    id = ParticipantId("payer"),
-                    displayNameSnapshot = "Kehn With An Exceptionally Long Display Name",
-                    creationOrder = 0,
-                ),
-                Participant(
-                    id = ParticipantId("storak"),
-                    displayNameSnapshot = "Storak With Another Exceptionally Long Display Name",
-                    creationOrder = 1,
-                ),
-                Participant(id = ParticipantId("billy"), displayNameSnapshot = "Billy", creationOrder = 2),
-                Participant(id = ParticipantId("danya"), displayNameSnapshot = "Danya", creationOrder = 3),
-            ),
-        )
-
-        val state = presenter(draft = draft, summary = reviewExpenseSummary()).load()
-
-        assertEquals("Kehn With An Exceptionally Long Display Name paid", state.paidByLabel)
-        assertEquals("$40.00", state.settlementRows.first().amountLabel)
-        assertEquals(
-            "Storak With Another Exceptionally Long Display Name",
-            state.settlementRows.first().fromParticipantName,
-        )
-    }
-
-    @Test
-    fun `settlement rows contain only payment actions and payer summary is separate`() = runBlocking {
-        val state = presenter(currencyCode = "USD").load()
-
-        assertEquals(2, state.settlementRows.size)
-        assertEquals(listOf("Storak", "Billy"), state.settlementRows.map { row -> row.fromParticipantName })
-        assertFalse(state.settlementRows.any { row -> row.fromParticipantName == "Kehn" && row.amountLabel == "$15.00" })
-        assertEquals("Kehn's share" to "$15.00", state.payerSummary.rows[1].let { row -> row.label to row.valueLabel })
-    }
-
-    @Test
-    fun `payer summary supports structured paid share and result rows`() = runBlocking {
-        val state = presenter(currencyCode = "USD").load()
-
-        assertEquals(
-            PayerSummaryUiState(
-                paidLabel = "Kehn paid $100.00",
-                shareLabel = "Kehn's share is $15.00",
-                resultLabel = "Kehn receives $85.00",
-                rows = listOf(
-                    PayerSummaryRowUiState(
-                        label = "Kehn paid",
-                        valueLabel = "$100.00",
-                        contentDescription = "Kehn paid 100 dollars",
-                    ),
-                    PayerSummaryRowUiState(
-                        label = "Kehn's share",
-                        valueLabel = "$15.00",
-                        contentDescription = "Kehn's share is 15 dollars",
-                    ),
-                    PayerSummaryRowUiState(
-                        label = "Kehn receives",
-                        valueLabel = "$85.00",
-                        contentDescription = "Kehn receives 85 dollars",
-                        emphasized = true,
-                    ),
-                ),
-                contentDescription = "Payer summary. Kehn paid 100 dollars. Kehn's share is 15 dollars. Kehn receives 85 dollars.",
-            ),
-            state.payerSummary,
-        )
-        assertTrue(state.canSave)
-    }
-
-    @Test
-    fun `no settlement needed remains valid with clear empty settlement state`() = runBlocking {
-        val state = presenter(currencyCode = "USD", summary = reviewSettledExpenseSummary()).load()
-
-        assertTrue(state.settlementRows.isEmpty())
-        assertTrue(state.canSave)
-        assertEquals("Totals balanced", state.balanceStatusLabel)
-        assertEquals("Kehn is settled" to "Settled", state.payerSummary.rows.last().let { it.label to it.valueLabel })
-    }
-
+class ExpenseSaverTest {
     @Test
     fun `save generates guest passcode and returns it with share link`() = runBlocking {
         val expenseRepository = FakeExpenseRepository()
@@ -334,7 +71,7 @@ class ReviewExpensePresenterTest {
 
         val result = presenter.saveDraft()
 
-        assertEquals(SaveReviewExpenseResult.Saved("https://example.test/e/share-1", "KTRQ"), result)
+        assertEquals(SaveExpenseResult.Saved("https://example.test/e/share-1", "KTRQ"), result)
         assertEquals("KTRQ", expenseRepository.savedPayload?.guestPasscode)
         assertNull(draftRepository.draft)
         assertNull(sessionRepository.current.value)
@@ -352,7 +89,7 @@ class ReviewExpensePresenterTest {
 
         val result = presenter.saveDraft()
 
-        assertTrue(result is SaveReviewExpenseResult.Invalid)
+        assertTrue(result is SaveExpenseResult.Invalid)
         assertTrue(draftRepository.draft != null)
         assertTrue(sessionRepository.current.value != null)
     }
@@ -426,12 +163,12 @@ class ReviewExpensePresenterTest {
         )
 
         val first = presenter.saveDraft()
-        assertTrue(first is SaveReviewExpenseResult.LinkedParticipantsRequireGuestConversion)
+        assertTrue(first is SaveExpenseResult.LinkedParticipantsRequireGuestConversion)
         assertNull(expenseRepository.savedTarget)
 
         val saved = presenter.convertLinkedParticipantsToGuestsAndSave(setOf(friendId))
 
-        assertTrue(saved is SaveReviewExpenseResult.Saved)
+        assertTrue(saved is SaveExpenseResult.Saved)
         assertEquals(ExpenseSaveTarget.AuthenticatedV2, expenseRepository.savedTarget)
         val converted = expenseRepository.savedPayload?.participants?.first { it.id == friendId }
         assertEquals(ParticipantSource.REGISTERED_GUEST, converted?.source)
@@ -477,8 +214,8 @@ class ReviewExpensePresenterTest {
         val rejected = presenter.saveDraft()
         val saved = presenter.convertLinkedParticipantsToGuestsAndSave(setOf(participantId))
 
-        assertTrue(rejected is SaveReviewExpenseResult.LinkedParticipantsRequireGuestConversion)
-        assertTrue(saved is SaveReviewExpenseResult.Saved)
+        assertTrue(rejected is SaveExpenseResult.LinkedParticipantsRequireGuestConversion)
+        assertTrue(saved is SaveExpenseResult.Saved)
         assertEquals(ParticipantSource.REGISTERED_GUEST, repository.savedPayload?.participants?.first { it.id == participantId }?.source)
     }
 
@@ -494,11 +231,10 @@ class ReviewExpensePresenterTest {
         accountRepository: AccountRepository? = null,
         observeFriends: ObserveFriendsUseCase? = null,
         convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase? = null,
-    ): ReviewExpensePresenter {
-        return ReviewExpensePresenter(
+    ): ExpenseSaver {
+        return ExpenseSaver(
             draftRepository = draftRepository,
             expenseRepository = expenseRepository,
-            calculateSummary = FakeCalculateExpenseSummaryUseCase(summary),
             validateExpenseBeforeSave = FakeValidateExpenseBeforeSaveUseCase(summary, validationErrors),
             generateGuestPasscode = generateGuestPasscode,
             aiSessionRepository = aiSessionRepository,

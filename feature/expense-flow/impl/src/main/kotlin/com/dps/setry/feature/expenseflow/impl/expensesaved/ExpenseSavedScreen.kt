@@ -40,8 +40,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.dps.setry.core.designsystem.api.SetryCard
-import com.dps.setry.core.designsystem.api.SetryPrimaryButton
+import androidx.compose.foundation.background
+import com.dps.setry.core.designsystem.api.LocalSetryExpenseFlowClose
+import com.dps.setry.core.designsystem.api.SetryButton
+import com.dps.setry.core.designsystem.api.SetryButtonStyle
+import com.dps.setry.core.designsystem.api.SetryCharacter
+import com.dps.setry.core.designsystem.api.SetryCharacterArt
+import com.dps.setry.core.designsystem.api.SetryIcon
+import com.dps.setry.core.designsystem.api.SetryPose
+import com.dps.setry.core.designsystem.api.SetrySectionHeader
+import com.dps.setry.core.designsystem.api.SetrySurfaceCard
 import com.dps.setry.core.designsystem.api.SetryTextButton
 import com.dps.setry.core.designsystem.api.SetryTheme
 
@@ -62,7 +70,7 @@ fun ExpenseSavedScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().background(SetryTheme.colors.bgCanvas)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -76,8 +84,9 @@ fun ExpenseSavedScreen(
             verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space12),
         ) {
             SuccessHeader()
-            QrAccessCard(uiState = uiState, onEvent = onEvent)
+            SetrySectionHeader("Share with someone not on Setry", modifier = Modifier.fillMaxWidth())
             AccessDetailsCard(uiState = uiState, onEvent = onEvent)
+            QrAccessCard(uiState = uiState, onEvent = onEvent)
             ShareActions(uiState = uiState, onEvent = onEvent)
         }
         SnackbarHost(
@@ -91,48 +100,37 @@ fun ExpenseSavedScreen(
     }
 }
 
+/** v2 success header in the style of Figma ui v2 › 22 All square: a cheering mascot. */
 @Composable
 private fun SuccessHeader() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
     ) {
-        SuccessMark()
+        SetryCharacterArt(
+            character = SetryCharacter.Clover,
+            pose = SetryPose.Cheer,
+            modifier = Modifier
+                .fillMaxWidth(SUCCESS_ART_WIDTH_FRACTION)
+                .semantics { contentDescription = "Expense saved confirmation" },
+        )
         Text(
             text = "Expense saved",
             modifier = Modifier.semantics { contentDescription = "Expense saved successfully" },
-            style = SetryTheme.typography.displayLargeTotal,
+            style = SetryTheme.typography.headingL,
             color = SetryTheme.colors.textPrimary,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Share this breakdown with your group.",
-            style = SetryTheme.typography.body,
+            text = "Your split is ready to share.",
+            style = SetryTheme.typography.bodyL,
             color = SetryTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
         )
     }
 }
 
-@Composable
-private fun SuccessMark() {
-    Surface(
-        modifier = Modifier
-            .size(64.dp)
-            .semantics { contentDescription = "Expense saved confirmation" },
-        shape = SetryTheme.shapes.avatar,
-        color = SetryTheme.colors.surfaceElevated,
-        contentColor = SetryTheme.colors.textPrimary,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-            )
-        }
-    }
-}
+private const val SUCCESS_ART_WIDTH_FRACTION = 0.4f
 
 @Composable
 private fun QrAccessCard(
@@ -144,8 +142,9 @@ private fun QrAccessCard(
         qrAccessUrl?.let(QrCodeGenerator::encode)
     }
 
-    SetryCard(
+    SetrySurfaceCard(
         modifier = Modifier
+            .fillMaxWidth()
             .clickable(enabled = uiState.canOpenQr) { onEvent(ExpenseSavedUiEvent.QrOpenClick) }
             .semantics {
                 role = Role.Button
@@ -155,10 +154,11 @@ private fun QrAccessCard(
                     "Expense breakdown QR code is not ready"
                 }
             },
-        contentPadding = PaddingValues(SetryTheme.spacing.space16),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SetryTheme.spacing.space16),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
         ) {
@@ -238,14 +238,11 @@ private fun AccessDetailsCard(
     uiState: ExpenseSavedUiState,
     onEvent: (ExpenseSavedUiEvent) -> Unit,
 ) {
-    SetryCard(
-        contentPadding = PaddingValues(
-            horizontal = SetryTheme.spacing.space16,
-            vertical = SetryTheme.spacing.space12,
-        ),
-    ) {
+    SetrySurfaceCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SetryTheme.spacing.space16, vertical = SetryTheme.spacing.space12),
             verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
         ) {
             LinkDetailRow(uiState = uiState, onEvent = onEvent)
@@ -372,22 +369,33 @@ private fun ShareActions(
     uiState: ExpenseSavedUiState,
     onEvent: (ExpenseSavedUiEvent) -> Unit,
 ) {
+    val close = LocalSetryExpenseFlowClose.current
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
     ) {
-        SetryPrimaryButton(
-            text = "Share invite",
+        SetryButton(
+            text = "Share link and code",
             onClick = { onEvent(ExpenseSavedUiEvent.ShareInviteClick) },
             enabled = uiState.canShareInvite,
-            modifier = Modifier.semantics {
-                contentDescription = "Share invite with link and guest code"
-            },
+            leadingIcon = SetryIcon.Link,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "Share invite with link and guest code" },
         )
-        SetryTextButton(
+        if (close != null) {
+            SetryButton(
+                text = "Done",
+                onClick = close,
+                style = SetryButtonStyle.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        SetryButton(
             text = if (uiState.isWorking) "Starting..." else "Add another expense",
             onClick = { onEvent(ExpenseSavedUiEvent.AddAnotherClick) },
             enabled = !uiState.isWorking,
+            style = SetryButtonStyle.Text,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = "Add another expense" },

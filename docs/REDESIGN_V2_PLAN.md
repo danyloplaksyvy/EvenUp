@@ -122,8 +122,12 @@ Phase 2 steps (one commit each, checked on the emulator):
   "Type the items"; their layouts are unchanged. Describe it and its details screen continue
   to Split. A total-only AI draft becomes one priced line on Split; an everyone-equal split
   saves it back as total-only so its descriptive items are kept.
-- 2e Saved screen with "Share with someone not on Setry" (link + passcode); remove the
-  replaced screens.
+- 2e (done 2026-12-15) Saved screen with "Share with someone not on Setry" (link + passcode);
+  remove the replaced screens. Figma has no saved screen; it follows "22 All square" (cheering
+  mascot) and keeps the link, the guest code next to it, the QR code, and share text with
+  both. "Done" closes the flow. Choose people, assign items, fees allocation and the final
+  review are removed; the save logic moved to `ExpenseSaver` with its tests, and the people
+  rules stay in `ChoosePeoplePresenter`, which Split uses.
 - 2f Guest web page restyled with v2 tokens.
 
 ### Phase 3 — Balances and Settle up (backend + domain)

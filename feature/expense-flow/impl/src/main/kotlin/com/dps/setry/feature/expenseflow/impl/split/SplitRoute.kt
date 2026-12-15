@@ -17,7 +17,6 @@ import com.dps.setry.data.expenseinput.api.AiExpenseSessionRepository
 import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.domain.expense.api.BuildExpenseSplitUseCase
-import com.dps.setry.domain.expense.api.CalculateExpenseSummaryUseCase
 import com.dps.setry.domain.expense.api.ValidateExpenseBeforeSaveUseCase
 import com.dps.setry.domain.participant.api.ValidateParticipantsUseCase
 import com.dps.setry.domain.sharing.api.GenerateGuestPasscodeUseCase
@@ -28,7 +27,6 @@ import com.dps.setry.domain.social.api.SelectFriendForExpenseUseCase
 import com.dps.setry.domain.social.api.SendFriendRequestUseCase
 import com.dps.setry.domain.social.api.SocialAnalytics
 import com.dps.setry.feature.expenseflow.impl.choosepeople.ChoosePeoplePresenter
-import com.dps.setry.feature.expenseflow.impl.reviewexpense.ReviewExpensePresenter
 
 /** Everything the Split screen reads and saves through. */
 class SplitDependencies(
@@ -38,7 +36,6 @@ class SplitDependencies(
     val aiSessionRepository: AiExpenseSessionRepository,
     val accountRepository: AccountRepository,
     val buildSplit: BuildExpenseSplitUseCase,
-    val calculateSummary: CalculateExpenseSummaryUseCase,
     val validateExpenseBeforeSave: ValidateExpenseBeforeSaveUseCase,
     val validateParticipants: ValidateParticipantsUseCase,
     val generateGuestPasscode: GenerateGuestPasscodeUseCase,
@@ -78,10 +75,9 @@ fun SplitRoute(
                     buildSplit = buildSplit,
                     savedParticipantRepository = savedParticipantRepository,
                 ),
-                savePresenter = ReviewExpensePresenter(
+                savePresenter = ExpenseSaver(
                     draftRepository = draftRepository,
                     expenseRepository = expenseRepository,
-                    calculateSummary = calculateSummary,
                     validateExpenseBeforeSave = validateExpenseBeforeSave,
                     generateGuestPasscode = generateGuestPasscode,
                     aiSessionRepository = aiSessionRepository,

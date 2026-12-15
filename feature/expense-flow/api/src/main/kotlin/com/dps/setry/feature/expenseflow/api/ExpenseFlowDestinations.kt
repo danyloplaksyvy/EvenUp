@@ -35,33 +35,9 @@ data object ReceiptReviewDestination : NavKey
 data object SplitDestination : NavKey
 
 @Serializable
-data object ChoosePeopleDestination : NavKey
-
-@Serializable
-data object AssignItemsDestination : NavKey
-
-@Serializable
-data object FeesAllocationDestination : NavKey
-
-@Serializable
-data object ReviewExpenseDestination : NavKey
-
-@Serializable
-data object EditAiDescriptionDestination : NavKey
-
-@Serializable
 data class AiExtractedDetailsDestination(
     val fromReview: Boolean = false,
 ) : NavKey
-
-@Serializable
-data object EditPeopleDestination : NavKey
-
-@Serializable
-data object EditAssignmentsDestination : NavKey
-
-@Serializable
-data object EditFeesDestination : NavKey
 
 @Serializable
 data class ExpenseSavedDestination(

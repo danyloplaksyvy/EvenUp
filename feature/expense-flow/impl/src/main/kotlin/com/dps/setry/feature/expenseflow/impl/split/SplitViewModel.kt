@@ -8,8 +8,6 @@ import com.dps.setry.data.expense.api.ExpenseDataFailureReason
 import com.dps.setry.domain.account.api.Username
 import com.dps.setry.domain.participant.api.ParticipantId
 import com.dps.setry.feature.expenseflow.impl.choosepeople.ChoosePeopleUiEvent
-import com.dps.setry.feature.expenseflow.impl.reviewexpense.ReviewExpensePresenter
-import com.dps.setry.feature.expenseflow.impl.reviewexpense.SaveReviewExpenseResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -28,7 +26,7 @@ sealed interface SplitEffect {
 
 class SplitViewModel internal constructor(
     private val presenter: SplitPresenter,
-    private val savePresenter: ReviewExpensePresenter,
+    private val savePresenter: ExpenseSaver,
 ) : ViewModel() {
     private val mutableUiState = MutableStateFlow(SplitUiState())
     val uiState: StateFlow<SplitUiState> = mutableUiState.asStateFlow()
@@ -92,18 +90,18 @@ class SplitViewModel internal constructor(
         viewModelScope.launch {
             val next = try {
                 val result = if (convert.isEmpty()) {
-                    if (!presenter.writeDraft(state)) SaveReviewExpenseResult.MissingDraft else savePresenter.saveDraft()
+                    if (!presenter.writeDraft(state)) SaveExpenseResult.MissingDraft else savePresenter.saveDraft()
                 } else {
                     savePresenter.convertLinkedParticipantsToGuestsAndSave(convert)
                 }
                 when (result) {
-                    is SaveReviewExpenseResult.Saved -> {
+                    is SaveExpenseResult.Saved -> {
                         mutableEffects.emit(SplitEffect.Saved(result.shareUrl, result.guestPasscode))
                         mutableUiState.value.copy(isSaving = false)
                     }
-                    SaveReviewExpenseResult.MissingDraft -> mutableUiState.value.copy(isSaving = false, missingDraft = true)
-                    is SaveReviewExpenseResult.Invalid -> mutableUiState.value.copy(isSaving = false, saveBlocker = SaveBlocker.Invalid)
-                    is SaveReviewExpenseResult.LinkedParticipantsRequireGuestConversion -> mutableUiState.value.copy(
+                    SaveExpenseResult.MissingDraft -> mutableUiState.value.copy(isSaving = false, missingDraft = true)
+                    is SaveExpenseResult.Invalid -> mutableUiState.value.copy(isSaving = false, saveBlocker = SaveBlocker.Invalid)
+                    is SaveExpenseResult.LinkedParticipantsRequireGuestConversion -> mutableUiState.value.copy(
                         isSaving = false,
                         pendingGuestConversions = result.participants.map { GuestConversion(it.id.value, it.displayNameSnapshot) },
                     )
@@ -122,7 +120,7 @@ class SplitViewModel internal constructor(
 
         internal fun factory(
             presenter: SplitPresenter,
-            savePresenter: ReviewExpensePresenter,
+            savePresenter: ExpenseSaver,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = SplitViewModel(presenter, savePresenter) as T

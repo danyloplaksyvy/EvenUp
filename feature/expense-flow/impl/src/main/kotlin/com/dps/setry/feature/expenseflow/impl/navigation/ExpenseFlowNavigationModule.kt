@@ -38,34 +38,21 @@ import com.dps.setry.domain.social.api.SearchUserByUsernameUseCase
 import com.dps.setry.domain.social.api.SelectFriendForExpenseUseCase
 import com.dps.setry.domain.social.api.SendFriendRequestUseCase
 import com.dps.setry.domain.social.api.SocialAnalytics
-import com.dps.setry.feature.expenseflow.api.AssignItemsDestination
 import com.dps.setry.feature.expenseflow.api.AiExtractedDetailsDestination
-import com.dps.setry.feature.expenseflow.api.ChoosePeopleDestination
 import com.dps.setry.feature.expenseflow.api.DescribeExpenseDestination
 import com.dps.setry.feature.expenseflow.api.ExpenseSavedDestination
-import com.dps.setry.feature.expenseflow.api.EditAiDescriptionDestination
-import com.dps.setry.feature.expenseflow.api.EditAssignmentsDestination
-import com.dps.setry.feature.expenseflow.api.EditFeesDestination
-import com.dps.setry.feature.expenseflow.api.EditPeopleDestination
-import com.dps.setry.feature.expenseflow.api.FeesAllocationDestination
 import com.dps.setry.feature.expenseflow.api.ManualEntryDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptReviewDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptScanDestination
-import com.dps.setry.feature.expenseflow.api.ReviewExpenseDestination
 import com.dps.setry.feature.expenseflow.api.SplitDestination
 import com.dps.setry.feature.expenseflow.impl.amount.AmountRoute
-import com.dps.setry.feature.expenseflow.impl.assignitems.AssignItemsRoute
 import com.dps.setry.feature.expenseflow.impl.aidetails.AiExtractedDetailsRoute
-import com.dps.setry.feature.expenseflow.impl.choosepeople.ChoosePeopleRoute
 import com.dps.setry.feature.expenseflow.impl.expensesaved.ExpenseSavedRoute
-import com.dps.setry.feature.expenseflow.impl.feesallocation.FeesAllocationRoute
-import com.dps.setry.feature.expenseflow.impl.feesallocation.shouldShowFeesAllocation
 import com.dps.setry.feature.expenseflow.impl.manualentry.ManualReceiptEntryRoute
 import com.dps.setry.feature.expenseflow.impl.newexpense.NewExpenseRoute
 import com.dps.setry.feature.expenseflow.impl.receiptscan.ReceiptScanRoute
 import com.dps.setry.feature.expenseflow.impl.receiptreview.ReceiptReviewRoute
-import com.dps.setry.feature.expenseflow.impl.reviewexpense.ReviewExpenseRoute
 import com.dps.setry.feature.expenseflow.impl.split.SplitDependencies
 import com.dps.setry.feature.expenseflow.impl.split.SplitRoute
 import dagger.Module
@@ -128,7 +115,6 @@ object ExpenseFlowNavigationModule {
             aiSessionRepository = aiExpenseSessionRepository,
             accountRepository = accountRepository,
             buildSplit = buildSplit,
-            calculateSummary = calculateSummary,
             validateExpenseBeforeSave = validateExpenseBeforeSave,
             validateParticipants = validateParticipants,
             generateGuestPasscode = generateGuestPasscode,
@@ -189,31 +175,6 @@ object ExpenseFlowNavigationModule {
                     onClose = { navigator.navigateBack() },
                 )
             }
-            entry<EditAiDescriptionDestination> {
-                NewExpenseRoute(
-                    interpreter = aiExpenseInterpreter,
-                    sessionRepository = aiExpenseSessionRepository,
-                    preferencesRepository = aiExpensePreferencesRepository,
-                    savedParticipantRepository = savedParticipantRepository,
-                    draftRepository = draftRepository,
-                    prepareAiExpense = prepareAiExpense,
-                    speechTranscriber = speechTranscriber,
-                    networkStatus = networkStatus,
-                    requireAuthentication = requireAuthentication,
-                    pendingActions = pendingActions,
-                    profileRepository = profileRepository,
-                    resumePendingAction = resumePendingAction,
-                    onAuthenticationRequired = {
-                        navigator.navigate(ContextualGoogleSignInDestination(it))
-                    },
-                    onProfile = { navigator.navigate(AccountDestination) },
-                    onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
-                    onEnterManually = { navigator.navigate(ManualEntryDestination) },
-                    onReviewExpense = { navigator.navigateBack() },
-                    onReviewAllDetails = { navigator.navigate(AiExtractedDetailsDestination(fromReview = true)) },
-                    onClose = { navigator.navigateBack() },
-                )
-            }
             entry<AiExtractedDetailsDestination> { destination ->
                 AiExtractedDetailsRoute(
                     sessionRepository = aiExpenseSessionRepository,
@@ -257,98 +218,6 @@ object ExpenseFlowNavigationModule {
                     validateReceipt = validateReceipt,
                     onBack = navigator::navigateBack,
                     onContinue = { navigator.navigate(SplitDestination) },
-                )
-            }
-            entry<ChoosePeopleDestination> {
-                ChoosePeopleRoute(
-                    draftRepository = draftRepository,
-                    savedParticipantRepository = savedParticipantRepository,
-                    validateParticipants = validateParticipants,
-                    accountRepository = accountRepository,
-                    observeFriends = observeFriends,
-                    searchUserByUsername = searchUserByUsername,
-                    selectFriendForExpense = selectFriendForExpense,
-                    sendFriendRequest = sendFriendRequest,
-                    analytics = socialAnalytics,
-                    pendingExpenseFriend = pendingExpenseFriend,
-                    onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigate(AssignItemsDestination) },
-                )
-            }
-            entry<EditPeopleDestination> {
-                ChoosePeopleRoute(
-                    draftRepository = draftRepository,
-                    savedParticipantRepository = savedParticipantRepository,
-                    validateParticipants = validateParticipants,
-                    accountRepository = accountRepository,
-                    observeFriends = observeFriends,
-                    searchUserByUsername = searchUserByUsername,
-                    selectFriendForExpense = selectFriendForExpense,
-                    sendFriendRequest = sendFriendRequest,
-                    analytics = socialAnalytics,
-                    pendingExpenseFriend = pendingExpenseFriend,
-                    onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigateBack() },
-                )
-            }
-            entry<AssignItemsDestination> {
-                AssignItemsRoute(
-                    draftRepository = draftRepository,
-                    validateItemAssignments = validateItemAssignments,
-                    onBack = navigator::navigateBack,
-                    onContinue = {
-                        val draft = draftRepository.getDraft()
-                        if (shouldShowFeesAllocation(draft)) {
-                            navigator.navigate(FeesAllocationDestination)
-                        } else {
-                            navigator.navigate(ReviewExpenseDestination)
-                        }
-                    },
-                )
-            }
-            entry<EditAssignmentsDestination> {
-                AssignItemsRoute(
-                    draftRepository = draftRepository,
-                    validateItemAssignments = validateItemAssignments,
-                    onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigateBack() },
-                )
-            }
-            entry<FeesAllocationDestination> {
-                FeesAllocationRoute(
-                    draftRepository = draftRepository,
-                    allocateFees = allocateFees,
-                    onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigate(ReviewExpenseDestination) },
-                )
-            }
-            entry<EditFeesDestination> {
-                FeesAllocationRoute(
-                    draftRepository = draftRepository,
-                    allocateFees = allocateFees,
-                    onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigateBack() },
-                )
-            }
-            entry<ReviewExpenseDestination> {
-                ReviewExpenseRoute(
-                    draftRepository = draftRepository,
-                    expenseRepository = expenseRepository,
-                    calculateSummary = calculateSummary,
-                    validateExpenseBeforeSave = validateExpenseBeforeSave,
-                    generateGuestPasscode = generateGuestPasscode,
-                    aiSessionRepository = aiExpenseSessionRepository,
-                    accountRepository = accountRepository,
-                    observeFriends = observeFriends,
-                    convertLinkedParticipantsToGuests = convertLinkedParticipantsToGuests,
-                    authorizeSave = { true },
-                    onBack = navigator::navigateBack,
-                    onEditDescription = { navigator.navigate(EditAiDescriptionDestination) },
-                    onEditDetails = { navigator.navigate(AiExtractedDetailsDestination(fromReview = true)) },
-                    onEditPeople = { navigator.navigate(EditPeopleDestination) },
-                    onEditAssignments = { navigator.navigate(EditAssignmentsDestination) },
-                    onEditFees = { navigator.navigate(EditFeesDestination) },
-                    onSaved = openSaved,
                 )
             }
             entry<ExpenseSavedDestination> { destination ->
