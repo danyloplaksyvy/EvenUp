@@ -115,7 +115,9 @@ These rules are product behavior and apply regardless of visual design.
 - Complex item split and fee configuration use bottom sheets.
 - Avoid dialogs unless a confirmation is truly required (for example sign-out or discarding a
   draft).
-- No payment UI anywhere.
+- No UI that moves money. Settle up only records a cash or bank payment made outside Setry,
+  and says so.
+- Reminders are a push notification the user sends on purpose; never automatic.
 
 ### Saved and share
 

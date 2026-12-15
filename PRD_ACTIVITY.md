@@ -59,7 +59,9 @@ previous account immediately. Pending seen cursors coalesce and retry when conne
 
 Block and deletion policy is applied at render time to social actors. Anonymous v1 expenses cannot
 appear because they have no authenticated owner. Push notifications, payments, groups, editing
-saved expenses, multi-expense settlement, and a separate history browser remain out of scope.
+saved expenses, multi-expense settlement, and a separate history browser were out of scope for
+this release. Redesign v2 Phase 3 adds payment notes, push notifications and balances
+(`docs/REDESIGN_V2_PLAN.md`); editing saved expenses and a separate history browser stay out.
 
 ## 6. Rollout
 

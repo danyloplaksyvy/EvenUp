@@ -63,6 +63,7 @@ Read these files first:
 - CALCULATIONS.md
 - API_CONTRACT.md
 - DESIGN_SYSTEM.md
+- docs/REDESIGN_V2_PLAN.md (the active delivery)
 
 Confirm you understand:
 

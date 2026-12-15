@@ -247,7 +247,42 @@ what each person covers of the other lines; items and positive fees are then fil
 receipt order, person by person in screen order. Each person's total equals their amount
 exactly. Lines become custom-amount (or full) item assignments and custom fee allocations.
 
-## Final settlement example
+## Balances between friends (Redesign v2 Phase 3)
+
+Balances use only signed-in expenses where both people are Setry accounts. For two friends A
+and B, per currency:
+
+```text
+A_owes_B = sum(A.share in expenses B paid) - sum(B.share in expenses A paid)
+         - sum(payments A recorded to B, not undone or rejected)
+         + sum(payments B recorded to A, not undone or rejected)
+```
+
+A positive result means A owes B. Shares come from each saved expense's participant summary;
+nothing is recalculated. A payment that is undone or marked "Not received" stops counting.
+
+Settle up defaults to the full balance in that currency. A smaller amount is allowed; more than
+the balance is not.
+
+## Currency conversion (display only)
+
+Expenses and payments keep their own currency. A friend's total in the user's default currency is
+
+```text
+total = sum over currencies of convert(balance_in_currency, rate_to_default)
+```
+
+- Rates are fixed-point integers: `rate_scaled = rate × 10^9`, with the rate date and source.
+- `convert(minor, from, to) = round_half_even(minor × rate_scaled × 10^(to.digits − from.digits) / 10^9)`,
+  computed with integer arithmetic only.
+- The total is marked approximate whenever more than one currency is involved.
+- A payment stores the rate used for its display total; later rate changes never change a
+  stored expense, payment, or the history shown for it.
+
+Tests must cover: one currency, several currencies, zero-decimal currencies (JPY), half-even
+ties, and undo or "Not received" restoring the earlier balance.
+
+
 
 Receipt total:
 

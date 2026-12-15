@@ -8,7 +8,8 @@ Implement Friends only after the authenticated account foundation is available. 
 ## 1. Mandatory product constraints
 
 - Friends are mutual and require acceptance.
-- Discovery is exact username only; email search and contacts are out of scope.
+- Discovery is exact username only; email search and contacts are out of scope for this task.
+  Redesign v2 Phase 3 adds opt-in contacts matching (`docs/REDESIGN_V2_PLAN.md`).
 - Only self and active mutual friends may be linked to an expense account.
 - A non-friend Setry user must be represented as an unlinked guest.
 - Manual participants and saved local names remain supported.

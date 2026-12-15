@@ -190,7 +190,7 @@ Requirements:
 - Passcode-gated for new shares and read-only.
 - Legacy no-passcode rows remain public.
 - No login.
-- No payment UI.
+- No UI that moves money.
 - Mobile-first.
 - Visual style from the Figma design system and `ui v2` page.
 - Show settlement summary and person-level transparent breakdown.
@@ -242,7 +242,7 @@ Rules:
 - Do not hardcode colors in feature screens.
 - ViewModel calls use cases; no business calculation logic in ViewModel.
 - Use immutable UiState and UiEvent.
-- Do not add out-of-scope UI such as groups, friends, payments, history, or AI text input.
+- Do not add UI outside the approved phase of `docs/REDESIGN_V2_PLAN.md`, and never UI that moves money.
 
 Validation:
 Run:

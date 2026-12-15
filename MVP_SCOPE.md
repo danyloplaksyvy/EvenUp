@@ -62,19 +62,25 @@ The following remain outside the pitch-ready MVP baseline. Friends, linked parti
 bounded Activity feed/read-only detail are accepted post-MVP deliveries governed by
 `PRD_FRIENDS.md` and `PRD_ACTIVITY.md`. Groups, balances across expenses with Settle up,
 notifications, contacts import, PRO, and the Activity filter are accepted for Redesign v2
-(`docs/REDESIGN_V2_PLAN.md`). None of these are part of this deferred list.
+(`docs/REDESIGN_V2_PLAN.md`), together with payment reminders sent as push notifications,
+contacts matching, and converted balance totals (decided 2026-12-15). None of these are part
+of this deferred list.
 
-- In-app payments (moving money)
+- In-app payments, payment links, or bank integration (no money moves through Setry)
 - A separate searchable expense history browser beyond the Redesign v2 Activity filter
-- Payment reminders
+- Reminders by email, SMS or other channels, and automatic or scheduled reminders
 - Editing finalized expense after save
 - Email-link or email-code sign-in (until its separate Redesign v2 task is approved)
 - User-uploaded profile avatars
 - Provider linking or non-Google recovery
 - Server-backed history beyond the accepted Activity projection and immutable detail read
-- Bank integration
 
-## Primary screens
+## Primary screens (MVP baseline)
+
+Redesign v2 replaces this list with the Figma `ux v2` flow: Home, Amount, Split, Scan,
+Items found, Type the items, Describe it, Saved, and the guest page. See
+`docs/REDESIGN_V2_PLAN.md` for the current screens.
+
 
 1. New Expense / AI Composer
 2. Contextual Google Sign-in / Account / Profile setup
@@ -90,7 +96,11 @@ notifications, contacts import, PRO, and the Activity filter are accepted for Re
 12. Saved / Share
 13. Guest Web View
 
-## Demo critical path
+## Demo critical path (MVP baseline)
+
+In Redesign v2 the path is Home → **+** → Amount (or Scan / Type the items / Describe it) →
+Split → Save → Saved with link and passcode → guest page.
+
 
 ```text
 New Expense

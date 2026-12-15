@@ -136,13 +136,76 @@ Phase 2 steps (one commit each, checked on the emulator):
 
 ### Phase 3 — Balances and Settle up (backend + domain)
 
-- Domain: balances across expenses per friend and per group, with tests.
-- Backend: balance queries; payment records (method: cash, bank transfer); undo.
-- Friends v2: first open (invite link, contacts), list with All / Owe you / You owe / Settled
-  chips, friend detail with You owe / Owes you states.
-- Settle up: amount prefilled, method, Record payment; All square celebration with Undo.
-- Notifications: the friend gets a note to confirm a recorded payment (push setup is its own
-  task). Contacts import for "Find from contacts".
+Figma: ui v2 › 09 Home (numbers), 19 Friends, 20 Friend you owe, 21 Settle up, 22 All square,
+23 Friend owes you, 28 Friends first open. Status: approved 2026-12-15; 3a done.
+
+Decided 2026-12-15 for Phase 3:
+
+- Balances count only signed-in (v2) expenses between linked friends: the payer and the other
+  person must both be Setry accounts. Guests and anonymous v1 shares have no balance.
+- A recorded payment counts right away (Figma "All square"). The friend gets a note and can
+  confirm it or say "Not received", which undoes it. The person who recorded it can Undo.
+- One total per friend: balances are kept per currency underneath and shown as one amount in
+  your default currency, converted at the latest daily rate and marked as approximate when
+  more than one currency is involved. A payment is recorded in one currency and stored with
+  the rate it was converted at, so history never changes when rates move.
+- "Find from contacts" matches contacts with Setry accounts (privacy design below).
+- "Send a reminder" is in scope, but only as a push notification: the button appears once push
+  notifications exist (last step of this phase) and is rate-limited per friend.
+- The instruction files (AGENTS.md, backend/AGENTS.md, MVP_SCOPE.md, API_CONTRACT.md,
+  PRODUCTION_ARCHITECTURE.md, TASKS.md, DESIGN_SYSTEM.md, CALCULATIONS.md) are reviewed first
+  so they describe the v2 product instead of the MVP.
+
+How it works:
+
+- Ledger: each v2 expense gives, for every linked person who is not the payer, a debt of their
+  share to the payer (in the expense currency). Payments move money the other way. A friend's
+  balance per currency is the sum; the server computes it in SQL from stored shares and
+  payments, and the same rules are unit-tested as pure functions.
+- Friend detail splits the ledger at the last time the balance was zero: entries after it are
+  "What it's for", payments before it are "Earlier".
+- Conversion uses integer minor units and rates stored as fixed-point integers; rounding is
+  half-even and documented in CALCULATIONS.md with tests.
+- Contacts matching (privacy design, needs review before 3f ships): users opt in to "Let
+  people find me by email" (Google sign-in gives an email; no phone number is collected).
+  The app asks for contacts permission with a clear explanation, normalizes emails on the
+  device, and sends keyed hashes; the server compares them with opted-in users and keeps
+  nothing. Matches show as "Add friend". Contacts are never uploaded in plain text or stored.
+
+Steps (one commit each, checked on the emulator and with backend tests):
+
+- 3a (done 2026-12-15) Docs pass: update the instruction files listed above for the v2 scope (groups, balances,
+  settle up, notifications, reminders via push, contacts matching, PRO), and record the
+  Phase 3 decisions. No code.
+- 3b Backend data: Postgres migration 0005 — per-participant share column (backfilled from
+  saved summaries), `payments` table (payer, payee, amount, currency, method cash/bank
+  transfer, created by, status recorded/confirmed/undone, timestamps, idempotency), activity
+  event types for payments, `exchange_rates` table and a daily fetch on the existing cron.
+- 3c Backend API: `GET /v2/balances` (per friend, per currency, plus converted total),
+  `GET /v2/friends/:userId/ledger`, `POST /v2/payments`, `POST /v2/payments/:id/undo`,
+  `/confirm`, `/not-received`; block and friendship rules apply; payment activity projected
+  for both people. API_CONTRACT.md updated. Pure-function tests for balance and conversion
+  math; route tests with the existing fakes.
+- 3d Android data and domain: balance and payment repositories (Room cache per
+  PRODUCTION_ARCHITECTURE), domain use cases for overall totals, friend list filters
+  (All / Owe you / You owe / Settled), the "What it's for / Earlier" split, settle-up amount
+  rules (default full balance, partial allowed, never more than owed), with unit tests.
+- 3e Friends v2: list with search, chips and balances; first open ("Splitting takes two",
+  Share invite link, Find from contacts); friend detail for "You owe" and "Owes you" with the
+  character header, Settle up / Add expense, Mark as paid, and the "…" menu (remove, block).
+- 3f Settle up sheet (amount, cash or bank transfer, "Record payment"), All square with Undo,
+  payment notes in Activity with Confirm / Not received, and Home numbers (overall, you get
+  back, you owe, settle up next). Contacts matching (opt-in setting, permission, match list).
+- 3g Push notifications (Firebase Cloud Messaging, already in the Firebase project) for payment
+  notes, then "Send a reminder" (one per friend per 24 hours, only when they owe you).
+
+Needs your decision before its step:
+
+- 3b: the exchange-rate source. It must cover the app's currencies (including UAH). Options
+  include the free ECB reference rates (no UAH), or a paid API such as Open Exchange Rates.
+  This is a new external service and needs approval.
+- 3f: the contacts-matching privacy text and default (opt-in proposed above).
+- 3g: push needs the FCM server key flow and Android 13 notification permission.
 
 ### Phase 4 — Groups (backend + domain + UI)
 

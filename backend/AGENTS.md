@@ -31,6 +31,13 @@ The Worker must:
 - store account/social/authenticated-expense data in PostgreSQL through Hyperdrive
 - project the bounded Activity feed asynchronously and authorize immutable expense-detail reads
 - validate and copy verified Google profile images to private R2 without persisting provider URLs
+- compute balances between friends from signed-in expenses and recorded payments, per currency
+- record, undo, confirm, and mark payments "Not received", with idempotency and activity notes
+  for both people (no money moves through Setry)
+- fetch daily exchange rates on the cron and convert balance totals for display only
+- match opted-in users with hashed contact details sent by the app, without storing them
+- send push notifications (payment notes and reminders) through Firebase Cloud Messaging from
+  background work, never inline in a user request
 
 ## Security rules
 
@@ -48,6 +55,16 @@ Return safe error messages to clients.
 Friends routes must apply block policy in both directions, use transactions for multi-row
 mutations, store invitation tokens only as hashes, and never treat possession of a UUID as
 authorization.
+Payments: only the two people involved may record, undo, confirm, or reject a payment; both
+must still be friends and not blocked; amounts are positive integer minor units in a supported
+currency; never more than one undo or rejection per payment.
+Exchange rates: store rates as fixed-point integers with their source and date; never change a
+stored expense or payment amount when rates change.
+Contacts matching: accept only keyed hashes, compare against users who opted in to being
+findable, rate-limit requests, and never store or log the submitted hashes.
+Push: store device tokens per account, delete them on sign-out and account deletion, and never
+put expense content beyond names and amounts in a notification. Reminders: at most one per
+friend pair per 24 hours, only when the recipient owes the sender.
 
 ## Guest web design rules
 

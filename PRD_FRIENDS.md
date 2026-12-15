@@ -132,7 +132,8 @@ Tapping a friend opens a lightweight profile with:
 When an existing draft has meaningful content, Create expense offers Add to current expense,
 Start new expense, or Cancel. It must never discard that draft silently.
 
-Shared-expense history and balance statistics are out of scope.
+Shared-expense history and balance statistics were out of scope for the Friends release.
+Redesign v2 Phase 3 adds balances per friend and Settle up (`docs/REDESIGN_V2_PLAN.md`).
 
 ## 7. Search behavior
 

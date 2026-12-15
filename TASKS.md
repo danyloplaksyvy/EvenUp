@@ -1,5 +1,8 @@
 # Setry MVP Tasks
 
+This is the task list for the pitch-ready MVP and is kept for history. Current work follows
+`docs/REDESIGN_V2_PLAN.md`, one approved phase and step at a time.
+
 ## Working rules
 
 - Execute one task at a time.

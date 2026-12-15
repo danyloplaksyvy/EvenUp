@@ -301,8 +301,11 @@ The guest page should be person-first. A participant row expands to show the exa
 
 ## Post-pitch feature split
 
-For MVP speed, keep all screens in `:feature:expense-flow:impl`.
-After the pitch, split it into:
+Redesign v2 added `:feature:home` and `:feature:groups`; the Add expense screens stay in
+`:feature:expense-flow:impl` (Amount, Split, Scan, Items found, Type the items, Describe it,
+Saved). Phase 3 adds `:domain:balance` and `:data:balance` (api/impl) for balances, payments and
+currency conversion, and push notifications behind a `:core` api/impl pair. An earlier idea was
+to split the expense flow into:
 
 ```text
 :feature:new-expense

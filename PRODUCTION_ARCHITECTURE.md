@@ -312,6 +312,27 @@ Activity is a projection of committed domain events. It must never be required f
 transaction to succeed, and it must be rebuildable from durable events where practical. The
 accepted first feed projects only expense-created, incoming-request, and friendship-created events.
 
+### 8.4 Balances, payments, rates, contacts, and push (Redesign v2 Phase 3)
+
+Logical tables:
+
+- `expense_participants.share_minor`: each person's share, backfilled from saved summaries, so
+  balances are computed in SQL without reading JSON payloads.
+- `payments`: from user, to user, positive amount in minor units, currency, method (cash or bank
+  transfer), recorded by, status (recorded, confirmed, undone, not received), conversion rate
+  used for display, idempotency key, and timestamps. Rows are never deleted; undo and "Not
+  received" change status.
+- `exchange_rates`: base and quote currency, fixed-point integer rate, source, and rate date.
+- `contact_discovery`: users who opted in to being found, with a keyed hash of their verified
+  email. Submitted contact hashes are compared in memory and never stored.
+- `push_devices`: account, FCM token, platform, and last-seen time; deleted on sign-out and
+  account deletion.
+
+A balance between two friends, per currency, is the sum of their shares in each other's signed-in
+expenses plus payments not undone or rejected. Conversion to a default currency is display-only.
+Payment and reminder notes are activity events; push sending runs from the outbox through
+Queues and never inside a user request.
+
 ## 9. API v2 contract
 
 All v2 JSON endpoints use HTTPS, UTF-8 JSON, bearer authentication unless marked public, and a request ID. Mutations accept `Idempotency-Key`; updates also require an entity version through `If-Match` or an equivalent explicit field.
@@ -387,6 +408,22 @@ GET    /v2/expenses/:expenseId
 The accepted Activity release is read-only after save. Owners and registered participants have
 detail access while membership exists. Create validates that money reconciles, participant
 references belong to the expense, and allocations are complete.
+
+Balances, payments, contacts, and push (Redesign v2 Phase 3; final shapes in `API_CONTRACT.md`):
+
+```http
+GET  /v2/balances
+GET  /v2/friends/:userId/ledger
+POST /v2/payments
+POST /v2/payments/:paymentId/undo
+POST /v2/payments/:paymentId/confirm
+POST /v2/payments/:paymentId/not-received
+POST /v2/friends/:userId/reminders
+POST /v2/contacts/matches
+PUT  /v2/settings/discoverability
+PUT  /v2/push-devices/:deviceId
+DELETE /v2/push-devices/:deviceId
+```
 
 Activity and billing:
 
@@ -616,6 +653,13 @@ Never combine an irreversible schema contraction with the first code deployment 
 
 Do not start Friends UI or the paywall before P1. Do not expose history until expense ownership and authorization are enforced server-side.
 
+### Phase P6 — Balances, payments, and notifications (Redesign v2 Phase 3)
+
+- Add shares, payments, exchange rates, contact discovery, and push devices (section 8.4).
+- Expose balances, ledger, payments, reminders, contacts matching, and push device routes.
+- Project payment and reminder notes to Activity and send pushes from the outbox.
+- Steps and decisions are tracked in `docs/REDESIGN_V2_PLAN.md`.
+
 ## 17. Required validation gates
 
 Before production launch:
@@ -644,6 +688,13 @@ These decisions do not change the architecture, but must be resolved before thei
 - PostgreSQL provider and exact EU region.
 - Profile/avatar, financial record, raw webhook, and legacy share retention periods.
 - Whether old anonymous shares can be claimed by a newly registered owner.
+- Exchange-rate provider for converted balance totals (must cover the app's currencies,
+  including UAH; decide before Redesign v2 step 3b).
+- Privacy text and default for contacts matching (opt-in proposed; decide before step 3f).
+
+Resolved 2026-12-15 for Redesign v2 Phase 3: recorded payments count immediately and can be
+confirmed, marked not received, or undone; balances show one converted total; reminders are
+push-only and rate-limited; contacts matching is opt-in with keyed hashes.
 
 Record each resolved choice in an ADR or product requirements artifact. Do not encode pricing or quotas directly into UI code.
 
