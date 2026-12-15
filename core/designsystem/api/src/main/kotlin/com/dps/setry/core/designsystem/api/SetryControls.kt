@@ -129,7 +129,10 @@ fun SetryButton(
 /** Icon button styles from the Figma `Icon button` component. */
 enum class SetryIconButtonStyle { Subtle, Surface, Plain, Primary, Inverse }
 
-/** 44 dp circular icon button; the touch target is at least 48 dp. */
+/**
+ * 44 dp circular icon button; the touch target is at least 48 dp. [badgeCount] above 0 shows
+ * a [SetryCountBadge] on the corner; include the count in [contentDescription].
+ */
 @Composable
 fun SetryIconButton(
     icon: SetryIcon,
@@ -138,7 +141,20 @@ fun SetryIconButton(
     modifier: Modifier = Modifier,
     style: SetryIconButtonStyle = SetryIconButtonStyle.Subtle,
     enabled: Boolean = true,
+    badgeCount: Int = 0,
 ) {
+    if (badgeCount > 0) {
+        Box(modifier) {
+            SetryIconButton(icon, contentDescription, onClick, Modifier, style, enabled)
+            SetryCountBadge(
+                count = badgeCount,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 2.dp, y = (-2).dp),
+            )
+        }
+        return
+    }
     val c = SetryTheme.colors
     val (container, content) = when (style) {
         SetryIconButtonStyle.Subtle -> c.actionSecondary to c.textPrimary

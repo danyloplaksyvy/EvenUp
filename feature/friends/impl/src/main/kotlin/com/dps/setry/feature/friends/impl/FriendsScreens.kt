@@ -61,13 +61,11 @@ import androidx.compose.ui.unit.Dp
 import com.dps.setry.core.designsystem.api.SetryCard
 import com.dps.setry.core.designsystem.api.SetryPinnedTopBarScaffold
 import com.dps.setry.core.designsystem.api.SetryPrimaryButton
-import com.dps.setry.core.designsystem.api.SetryProfileAvatar
 import com.dps.setry.core.designsystem.api.SetrySecondaryButton
 import com.dps.setry.core.designsystem.api.SetryTextButton
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.core.designsystem.api.SetrySearchField
 import com.dps.setry.core.designsystem.api.SetryTopBar
-import com.dps.setry.core.designsystem.api.SetryIconButton
 import com.dps.setry.domain.social.api.BlockedUser
 import com.dps.setry.core.model.UserId
 import com.dps.setry.domain.social.api.Friend
@@ -97,8 +95,6 @@ internal fun FriendsScreen(
     onSignIn: () -> Unit,
     onSetUpProfile: () -> Unit,
     onRetryAccess: () -> Unit = {},
-    profileAvatarBytes: ByteArray? = null,
-    profileDisplayName: String? = null,
     loadAvatar: suspend (UserId) -> ByteArray? = { null },
 ) {
     val snackbarHost = remember { SnackbarHostState() }
@@ -108,21 +104,8 @@ internal fun FriendsScreen(
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            SetryTopBar(
-                title = stringResource(R.string.friends_title),
-                actions = {
-                    SetryIconButton(
-                        contentDescription = stringResource(R.string.friends_open_profile),
-                        onClick = onProfile,
-                    ) {
-                        SetryProfileAvatar(
-                            avatarBytes = profileAvatarBytes,
-                            displayName = profileDisplayName,
-                            contentDescription = stringResource(R.string.friends_open_profile),
-                        )
-                    }
-                },
-            )
+            // Profile opens from the Home avatar (Redesign v2), not from the Friends top bar.
+            SetryTopBar(title = stringResource(R.string.friends_title))
             when (val access = state.access) {
                 FriendsAccess.Resolving -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()

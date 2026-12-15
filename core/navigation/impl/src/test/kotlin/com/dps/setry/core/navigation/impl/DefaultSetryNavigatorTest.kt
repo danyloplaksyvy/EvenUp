@@ -11,29 +11,55 @@ import org.junit.Test
 
 class DefaultSetryNavigatorTest {
     @Test
-    fun `Friends is the exit root and Activity keeps an independent stack`() {
+    fun `Home is the start and exit root`() {
         val navigator = navigator()
-        assertEquals(FriendsRoot, navigator.currentDestination)
+        assertEquals(TopLevelDestination.HOME, navigator.selectedTopLevel)
+        assertEquals(HomeRoot, navigator.currentDestination)
+        assertTrue(navigator.isAtTopLevelRoot)
         assertFalse(navigator.navigateBack())
+    }
 
+    @Test
+    fun `each tab keeps an independent stack`() {
+        val navigator = navigator()
+        navigator.selectTopLevel(TopLevelDestination.FRIENDS)
         navigator.navigate(FriendProfile)
         navigator.selectTopLevel(TopLevelDestination.ACTIVITY)
         navigator.navigate(ActivityDetail)
-        navigator.selectTopLevel(TopLevelDestination.FRIENDS)
+        navigator.selectTopLevel(TopLevelDestination.GROUPS)
+        assertEquals(GroupsRoot, navigator.currentDestination)
 
+        navigator.selectTopLevel(TopLevelDestination.FRIENDS)
         assertEquals(FriendProfile, navigator.currentDestination)
         navigator.selectTopLevel(TopLevelDestination.ACTIVITY)
         assertEquals(ActivityDetail, navigator.currentDestination)
     }
 
     @Test
-    fun `back from Activity root returns to Friends`() {
-        val navigator = navigator()
-        navigator.selectTopLevel(TopLevelDestination.ACTIVITY)
+    fun `back from any other tab root returns to Home`() {
+        listOf(
+            TopLevelDestination.GROUPS,
+            TopLevelDestination.FRIENDS,
+            TopLevelDestination.ACTIVITY,
+        ).forEach { tab ->
+            val navigator = navigator()
+            navigator.selectTopLevel(tab)
 
-        assertTrue(navigator.navigateBack())
-        assertEquals(TopLevelDestination.FRIENDS, navigator.selectedTopLevel)
-        assertEquals(FriendsRoot, navigator.currentDestination)
+            assertTrue(navigator.navigateBack())
+            assertEquals(TopLevelDestination.HOME, navigator.selectedTopLevel)
+            assertEquals(HomeRoot, navigator.currentDestination)
+        }
+    }
+
+    @Test
+    fun `rendered stack is Home plus the selected tab`() {
+        val navigator = navigator()
+        navigator.selectTopLevel(TopLevelDestination.FRIENDS)
+        navigator.navigate(FriendProfile)
+
+        assertEquals(listOf(HomeRoot, FriendsRoot, FriendProfile), navigator.backStack.toList())
+        navigator.selectTopLevel(TopLevelDestination.HOME)
+        assertEquals(listOf(HomeRoot), navigator.backStack.toList())
     }
 
     @Test
@@ -62,17 +88,20 @@ class DefaultSetryNavigatorTest {
         assertEquals(Invitation, navigator.currentDestination)
         assertTrue(navigator.navigateBack())
         assertEquals(FriendsRoot, navigator.currentDestination)
+        assertTrue(navigator.navigateBack())
+        assertEquals(HomeRoot, navigator.currentDestination)
     }
 
     @Test
     fun `saveable persistent and expense stacks restore after recreation`() {
         val navigator = navigator()
-        val friends = mutableStateListOf<NavKey>(FriendsRoot, FriendProfile)
         val activity = mutableStateListOf<NavKey>(ActivityRoot, ActivityDetail)
         val expense = mutableStateListOf<NavKey>(ExpenseRoot, ExpenseDetail)
         navigator.attachTopLevelStacks(
             mapOf(
-                TopLevelDestination.FRIENDS to friends,
+                TopLevelDestination.HOME to mutableStateListOf(HomeRoot),
+                TopLevelDestination.GROUPS to mutableStateListOf(),
+                TopLevelDestination.FRIENDS to mutableStateListOf(FriendsRoot, FriendProfile),
                 TopLevelDestination.ACTIVITY to activity,
             ),
             TopLevelDestination.ACTIVITY,
@@ -82,16 +111,22 @@ class DefaultSetryNavigatorTest {
         assertEquals(ExpenseDetail, navigator.currentDestination)
         navigator.dismissExpenseFlow()
         assertEquals(ActivityDetail, navigator.currentDestination)
+        navigator.selectTopLevel(TopLevelDestination.GROUPS)
+        assertEquals(GroupsRoot, navigator.currentDestination)
     }
 
     private fun navigator() = DefaultSetryNavigator(
         mapOf(
+            TopLevelDestination.HOME to HomeRoot,
+            TopLevelDestination.GROUPS to GroupsRoot,
             TopLevelDestination.FRIENDS to FriendsRoot,
             TopLevelDestination.ACTIVITY to ActivityRoot,
         ),
     )
 }
 
+@Serializable private data object HomeRoot : NavKey
+@Serializable private data object GroupsRoot : NavKey
 @Serializable private data object FriendsRoot : NavKey
 @Serializable private data object FriendProfile : NavKey
 @Serializable private data object ActivityRoot : NavKey

@@ -162,7 +162,7 @@ fun SetryDesignSystemGallery(modifier: Modifier = Modifier) {
                 SetryTab(SetryIcon.Home, "Home"),
                 SetryTab(SetryIcon.Users, "Groups"),
                 SetryTab(SetryIcon.Smile, "Friends"),
-                SetryTab(SetryIcon.Clock, "Activity"),
+                SetryTab(SetryIcon.Clock, "Activity", badgeCount = 3),
             ),
             selectedIndex = tab,
             onSelect = { tab = it },

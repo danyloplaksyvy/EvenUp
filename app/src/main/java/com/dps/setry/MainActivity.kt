@@ -10,16 +10,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -39,10 +32,13 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.dps.setry.core.designsystem.api.SetryIcon
+import com.dps.setry.core.designsystem.api.SetryTab
+import com.dps.setry.core.designsystem.api.SetryTabBar
 import com.dps.setry.core.designsystem.api.SetryTheme
-import com.dps.setry.core.designsystem.api.SetryNavigationBar
-import com.dps.setry.core.designsystem.api.SetryNavigationBarItem
-import com.dps.setry.core.designsystem.api.SetryNavigationBarAction
+import com.dps.setry.feature.activity.api.ActivityDestination
+import com.dps.setry.feature.groups.api.GroupsDestination
+import com.dps.setry.feature.home.api.HomeDestination
 import com.dps.setry.core.designsystem.api.LocalSetryExpenseFlowClose
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
@@ -93,9 +89,15 @@ class MainActivity : ComponentActivity() {
                 val shellState by shellViewModel.state.collectAsStateWithLifecycle()
                 val showDiscardConfirmation by
                     expenseFlowCloseViewModel.showConfirmation.collectAsStateWithLifecycle()
+                val homeBackStack = rememberNavBackStack(HomeDestination)
+                val groupsBackStack = rememberNavBackStack(GroupsDestination)
                 val friendsBackStack = rememberNavBackStack(FriendsDestination)
-                val activityBackStack = rememberNavBackStack(
-                    com.dps.setry.feature.activity.api.ActivityDestination,
+                val activityBackStack = rememberNavBackStack(ActivityDestination)
+                val tabBackStacks = mapOf(
+                    TopLevelDestination.HOME to homeBackStack,
+                    TopLevelDestination.GROUPS to groupsBackStack,
+                    TopLevelDestination.FRIENDS to friendsBackStack,
+                    TopLevelDestination.ACTIVITY to activityBackStack,
                 )
                 val expenseBackStack = rememberNavBackStack(NewExpenseDestination.fresh())
                 var restoredTopLevel by rememberSaveable {
@@ -104,12 +106,9 @@ class MainActivity : ComponentActivity() {
                 var restoredExpenseActive by rememberSaveable {
                     mutableStateOf(navigator.isExpenseFlowActive)
                 }
-                LaunchedEffect(friendsBackStack, activityBackStack, expenseBackStack) {
+                LaunchedEffect(tabBackStacks, expenseBackStack) {
                     navigator.attachTopLevelStacks(
-                        stacks = mapOf(
-                            TopLevelDestination.FRIENDS to friendsBackStack,
-                            TopLevelDestination.ACTIVITY to activityBackStack,
-                        ),
+                        stacks = tabBackStacks,
                         selected = restoredTopLevel,
                     )
                     navigator.attachExpenseFlowStack(expenseBackStack, restoredExpenseActive)
@@ -131,22 +130,16 @@ class MainActivity : ComponentActivity() {
                         entryProviderInstallers.forEach { installer -> installer.install(this) }
                     }
                 }
-                val friendEntries = rememberDecoratedNavEntries(
-                    backStack = friendsBackStack,
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = entryProvider,
-                )
-                val activityEntries = rememberDecoratedNavEntries(
-                    backStack = activityBackStack,
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = entryProvider,
-                )
+                val tabEntries = tabBackStacks.mapValues { (_, stack) ->
+                    rememberDecoratedNavEntries(
+                        backStack = stack,
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                        entryProvider = entryProvider,
+                    )
+                }
                 val expenseEntries = rememberDecoratedNavEntries(
                     backStack = expenseBackStack,
                     entryDecorators = listOf(
@@ -156,8 +149,8 @@ class MainActivity : ComponentActivity() {
                     entryProvider = entryProvider,
                 )
                 val renderedEntries = buildList {
-                    addAll(friendEntries)
-                    if (selected == TopLevelDestination.ACTIVITY) addAll(activityEntries)
+                    addAll(tabEntries.getValue(TopLevelDestination.HOME))
+                    if (selected != TopLevelDestination.HOME) addAll(tabEntries.getValue(selected))
                     if (expenseActive) addAll(expenseEntries)
                 }
                 val showBottomBar = BuildConfig.FRIENDS_ENABLED && BuildConfig.ACTIVITY_ENABLED &&
@@ -251,6 +244,14 @@ class MainActivity : ComponentActivity() {
 
 }
 
+/** Tab bar order: Home, Groups, (+), Friends, Activity. Matches [TopLevelDestination]. */
+private val TabOrder = listOf(
+    TopLevelDestination.HOME,
+    TopLevelDestination.GROUPS,
+    TopLevelDestination.FRIENDS,
+    TopLevelDestination.ACTIVITY,
+)
+
 @androidx.compose.runtime.Composable
 private fun SetryBottomBar(
     selected: TopLevelDestination,
@@ -259,53 +260,37 @@ private fun SetryBottomBar(
     onSelect: (TopLevelDestination) -> Unit,
     onAdd: () -> Unit,
 ) {
-    SetryNavigationBar {
-        SetryNavigationBarItem(
-            selected = selected == TopLevelDestination.FRIENDS,
-            onClick = { onSelect(TopLevelDestination.FRIENDS) },
-            label = stringResource(R.string.navigation_friends),
-            badgeCount = incomingRequestCount,
-            accessibilityLabel = if (incomingRequestCount > 0) {
-                stringResource(R.string.navigation_friends_badge, incomingRequestCount)
-            } else {
-                stringResource(R.string.navigation_friends)
-            },
-            icon = {
-                Icon(
-                    imageVector = if (it) Icons.Filled.Group else Icons.Outlined.Group,
-                    contentDescription = null,
-                    tint = if (it) SetryTheme.colors.textPrimary else SetryTheme.colors.textSecondary,
-                )
-            },
-        )
-        SetryNavigationBarAction(
-            onClick = onAdd,
-            label = stringResource(R.string.navigation_add),
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.AddCircle,
-                    contentDescription = null,
-                    tint = SetryTheme.colors.textPrimary,
-                )
-            },
-        )
-        SetryNavigationBarItem(
-            selected = selected == TopLevelDestination.ACTIVITY,
-            onClick = { onSelect(TopLevelDestination.ACTIVITY) },
-            label = stringResource(R.string.navigation_activity),
-            badgeCount = activityUnreadCount,
-            accessibilityLabel = if (activityUnreadCount > 0) {
-                stringResource(R.string.navigation_activity_badge, activityUnreadCount)
-            } else {
-                stringResource(R.string.navigation_activity)
-            },
-            icon = {
-                Icon(
-                    imageVector = if (it) Icons.Filled.Notifications else Icons.Outlined.NotificationsNone,
-                    contentDescription = null,
-                    tint = if (it) SetryTheme.colors.textPrimary else SetryTheme.colors.textSecondary,
-                )
-            },
-        )
+    val tabs = TabOrder.map { destination ->
+        when (destination) {
+            TopLevelDestination.HOME -> SetryTab(SetryIcon.Home, stringResource(R.string.navigation_home))
+            TopLevelDestination.GROUPS -> SetryTab(SetryIcon.Users, stringResource(R.string.navigation_groups))
+            TopLevelDestination.FRIENDS -> SetryTab(
+                icon = SetryIcon.Smile,
+                label = stringResource(R.string.navigation_friends),
+                accessibilityLabel = if (incomingRequestCount > 0) {
+                    stringResource(R.string.navigation_friends_badge, incomingRequestCount)
+                } else {
+                    stringResource(R.string.navigation_friends)
+                },
+                badgeCount = incomingRequestCount,
+            )
+            TopLevelDestination.ACTIVITY -> SetryTab(
+                icon = SetryIcon.Clock,
+                label = stringResource(R.string.navigation_activity),
+                accessibilityLabel = if (activityUnreadCount > 0) {
+                    stringResource(R.string.navigation_activity_badge, activityUnreadCount)
+                } else {
+                    stringResource(R.string.navigation_activity)
+                },
+                badgeCount = activityUnreadCount,
+            )
+        }
     }
+    SetryTabBar(
+        tabs = tabs,
+        selectedIndex = TabOrder.indexOf(selected),
+        onSelect = { index -> onSelect(TabOrder[index]) },
+        addContentDescription = stringResource(R.string.navigation_add_expense),
+        onAdd = onAdd,
+    )
 }

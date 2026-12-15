@@ -1,14 +1,15 @@
 package com.dps.setry
 
-import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.dps.setry.core.designsystem.api.SetryNavigationBar
-import com.dps.setry.core.designsystem.api.SetryNavigationBarAction
-import com.dps.setry.core.designsystem.api.SetryNavigationBarItem
+import com.dps.setry.core.designsystem.api.SetryIcon
+import com.dps.setry.core.designsystem.api.SetryTab
+import com.dps.setry.core.designsystem.api.SetryTabBar
 import com.dps.setry.core.designsystem.api.SetryTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -19,47 +20,44 @@ class SetryNavigationBarTest {
     val compose = createComposeRule()
 
     @Test
-    fun friendsAndActivityAreTabsWhileAddIsAnAction() {
+    fun fourTabsSurroundAddWhichIsAnActionNotATab() {
         var addClicks = 0
-        var activityClicks = 0
+        val selections = mutableListOf<Int>()
         compose.setContent {
             SetryTheme {
-                SetryNavigationBar {
-                    SetryNavigationBarItem(
-                        selected = true,
-                        onClick = {},
-                        label = "Friends",
-                        badgeCount = 7,
-                        accessibilityLabel = "Friends, 7 pending requests",
-                        icon = { Text("F") },
-                    )
-                    SetryNavigationBarAction(
-                        onClick = { addClicks++ },
-                        label = "Add",
-                        icon = { Text("+") },
-                    )
-                    SetryNavigationBarItem(
-                        selected = false,
-                        onClick = { activityClicks++ },
-                        label = "Activity",
-                        badgeCount = 3,
-                        accessibilityLabel = "Activity, 3 unread",
-                        icon = { Text("A") },
-                    )
-                }
+                SetryTabBar(
+                    tabs = listOf(
+                        SetryTab(SetryIcon.Home, "Home"),
+                        SetryTab(SetryIcon.Users, "Groups"),
+                        SetryTab(
+                            SetryIcon.Smile,
+                            "Friends",
+                            accessibilityLabel = "Friends, 7 pending requests",
+                            badgeCount = 7,
+                        ),
+                        SetryTab(
+                            SetryIcon.Clock,
+                            "Activity",
+                            accessibilityLabel = "Activity, 3 unread",
+                            badgeCount = 3,
+                        ),
+                    ),
+                    selectedIndex = 0,
+                    onSelect = { selections += it },
+                    addContentDescription = "Add expense",
+                    onAdd = { addClicks++ },
+                )
             }
         }
 
-        compose.onNodeWithContentDescription("Friends, 7 pending requests")
-            .assertIsSelected()
-            .assertIsDisplayed()
-        compose.onNodeWithContentDescription("Add")
-            .assertIsDisplayed()
-            .performClick()
-        compose.onNodeWithContentDescription("Activity, 3 unread")
-            .assertIsDisplayed()
-            .performClick()
+        compose.onNodeWithContentDescription("Home").assertIsSelected().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Groups").assertIsNotSelected().performClick()
+        compose.onNodeWithContentDescription("Friends, 7 pending requests").assertIsDisplayed()
+        compose.onNodeWithText("7", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Activity, 3 unread").performClick()
+        compose.onNodeWithContentDescription("Add expense").assertIsDisplayed().performClick()
+
+        assertEquals(listOf(1, 3), selections)
         assertEquals(1, addClicks)
-        assertEquals(1, activityClicks)
     }
 }

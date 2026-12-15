@@ -52,13 +52,16 @@ Each phase ships on its own branch, keeps the app working, and keeps calculation
 - Assets: 33 icons as vector drawables, 8 characters × poses, avatars, scenes, logo.
 - Restyle existing screens onto the new components so the whole app adopts the look.
 
-### Phase 1 — App shell and Home
+### Phase 1 — App shell and Home (done 2026-12-15)
 
 - Tab bar Home · Groups · + · Friends · Activity; Profile from the Home avatar.
 - Home: overall balance, You get back / You owe, groups, "Settle up next"; first-open empty
   state.
 - Depends on the balance read model from Phase 3 for real numbers; ships first with the
   empty state and per-friend data that exists today.
+- Decided 2026-12-15: Home shows no amounts until Phase 3 (never a placeholder or wrong
+  number). The Groups tab shows an empty state with "Add a single expense"; "Create a group"
+  waits for Phase 4.
 
 ### Phase 2 — Add expense v2
 

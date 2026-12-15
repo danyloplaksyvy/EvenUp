@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -85,7 +89,34 @@ data class SetryTab(
     val icon: SetryIcon,
     val label: String,
     val accessibilityLabel: String = label,
+    /** Unread or pending count shown on the icon; 0 hides the badge. */
+    val badgeCount: Int = 0,
 )
+
+/**
+ * Count badge for icons (tab bar, notification bell). Figma has no badge component yet,
+ * so it uses the danger status color with inverse text. Hidden when [count] is 0.
+ */
+@Composable
+fun SetryCountBadge(count: Int, modifier: Modifier = Modifier) {
+    if (count <= 0) return
+    Box(
+        modifier = modifier
+            .heightIn(min = 18.dp)
+            .widthIn(min = 18.dp)
+            .clip(CircleShape)
+            .background(SetryTheme.colors.statusDanger)
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = if (count > 99) "99+" else count.toString(),
+            style = SetryTheme.typography.labelTab,
+            color = SetryTheme.colors.textInverse,
+            maxLines = 1,
+        )
+    }
+}
 
 /**
  * Bottom tab bar: two tabs, the center add button, two tabs (Figma `Tab bar`).
@@ -162,7 +193,15 @@ private fun RowScope.TabItem(tab: SetryTab, selected: Boolean, onClick: () -> Un
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        SetryIconImage(tab.icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = color)
+        Box {
+            SetryIconImage(tab.icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = color)
+            SetryCountBadge(
+                count = tab.badgeCount,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 10.dp, y = (-6).dp),
+            )
+        }
         Spacer(Modifier.height(4.dp))
         Text(text = tab.label, style = SetryTheme.typography.labelTab, color = color, maxLines = 1)
     }
@@ -278,5 +317,59 @@ fun SetrySectionHeader(
                 color = SetryTheme.colors.textLink,
             )
         }
+    }
+}
+
+/**
+ * Centered empty state: scene, title, body, and one action (Figma Home first open and the
+ * other first-open screens). Scrolls when the screen is short.
+ */
+@Composable
+fun SetryEmptyState(
+    scene: SetryScene,
+    title: String,
+    body: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    actionIcon: SetryIcon? = null,
+) {
+    val spacing = SetryTheme.spacing
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.space32, vertical = spacing.space24),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        SetrySceneImage(
+            scene = scene,
+            modifier = Modifier
+                .widthIn(max = 280.dp)
+                .fillMaxWidth(),
+        )
+        Spacer(Modifier.height(spacing.space24))
+        Text(
+            text = title,
+            modifier = Modifier.semantics { heading() },
+            style = SetryTheme.typography.headingM,
+            color = SetryTheme.colors.textPrimary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(spacing.space8))
+        Text(
+            text = body,
+            style = SetryTheme.typography.bodyL,
+            color = SetryTheme.colors.textSecondary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(spacing.space32))
+        SetryButton(
+            text = actionLabel,
+            onClick = onAction,
+            modifier = Modifier.fillMaxWidth(),
+            leadingIcon = actionIcon,
+        )
     }
 }

@@ -3,7 +3,10 @@ package com.dps.setry.core.navigation.api
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.navigation3.runtime.NavKey
 
+/** Tabs of the app shell, in tab bar order. [HOME] is the exit root. */
 enum class TopLevelDestination {
+    HOME,
+    GROUPS,
     FRIENDS,
     ACTIVITY,
 }

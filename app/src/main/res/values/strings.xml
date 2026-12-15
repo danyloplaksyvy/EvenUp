@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Setry</string>
-    <string name="navigation_add">Add</string>
+    <string name="navigation_add_expense">Add expense</string>
+    <string name="navigation_home">Home</string>
+    <string name="navigation_groups">Groups</string>
     <string name="navigation_friends">Friends</string>
     <string name="navigation_activity">Activity</string>
     <string name="navigation_activity_badge">Activity, %1$d unread</string>

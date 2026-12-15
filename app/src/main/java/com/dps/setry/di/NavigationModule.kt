@@ -5,6 +5,8 @@ import com.dps.setry.core.navigation.api.TopLevelDestination
 import com.dps.setry.core.navigation.impl.DefaultSetryNavigator
 import com.dps.setry.feature.activity.api.ActivityDestination
 import com.dps.setry.feature.friends.api.FriendsDestination
+import com.dps.setry.feature.groups.api.GroupsDestination
+import com.dps.setry.feature.home.api.HomeDestination
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,6 +20,8 @@ object NavigationModule {
     @ActivityRetainedScoped
     fun provideSetryNavigator(): SetryNavigator = DefaultSetryNavigator(
         mapOf(
+            TopLevelDestination.HOME to HomeDestination,
+            TopLevelDestination.GROUPS to GroupsDestination,
             TopLevelDestination.FRIENDS to FriendsDestination,
             TopLevelDestination.ACTIVITY to ActivityDestination,
         ),

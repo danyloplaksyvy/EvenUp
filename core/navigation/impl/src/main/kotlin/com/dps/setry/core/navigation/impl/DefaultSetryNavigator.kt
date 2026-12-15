@@ -19,7 +19,7 @@ class DefaultSetryNavigator(
         roots.mapValuesTo(linkedMapOf()) { (_, root) -> mutableStateListOf(root) }
     private var expenseStack: MutableList<NavKey> = mutableStateListOf()
 
-    private var selected by mutableStateOf(TopLevelDestination.FRIENDS)
+    private var selected by mutableStateOf(TopLevelDestination.HOME)
     private var expenseActive by mutableStateOf(false)
 
     override val backStack: SnapshotStateList<NavKey> = mutableStateListOf()
@@ -124,8 +124,8 @@ class DefaultSetryNavigator(
             return true
         }
         if (expenseActive) return false
-        if (selected == TopLevelDestination.ACTIVITY) {
-            selected = TopLevelDestination.FRIENDS
+        if (selected != TopLevelDestination.HOME) {
+            selected = TopLevelDestination.HOME
             updateRenderedStack()
             return true
         }
@@ -139,9 +139,9 @@ class DefaultSetryNavigator(
 
     private fun updateRenderedStack() {
         backStack.clear()
-        backStack.addAll(stacks.getValue(TopLevelDestination.FRIENDS))
-        if (selected == TopLevelDestination.ACTIVITY) {
-            backStack.addAll(stacks.getValue(TopLevelDestination.ACTIVITY))
+        backStack.addAll(stacks.getValue(TopLevelDestination.HOME))
+        if (selected != TopLevelDestination.HOME) {
+            backStack.addAll(stacks.getValue(selected))
         }
         if (expenseActive) backStack.addAll(expenseStack)
     }

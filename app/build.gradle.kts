@@ -234,6 +234,10 @@ dependencies {
     implementation(project(":feature:friends:impl"))
     implementation(project(":feature:activity:api"))
     implementation(project(":feature:activity:impl"))
+    implementation(project(":feature:home:api"))
+    implementation(project(":feature:home:impl"))
+    implementation(project(":feature:groups:api"))
+    implementation(project(":feature:groups:impl"))
     implementation(project(":feature:expense-flow:api"))
     implementation(project(":feature:expense-flow:impl"))
 

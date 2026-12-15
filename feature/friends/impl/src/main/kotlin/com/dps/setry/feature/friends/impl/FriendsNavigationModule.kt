@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -13,7 +12,6 @@ import com.dps.setry.core.auth.api.AuthConfiguration
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
 import com.dps.setry.data.account.api.AccountRepository
-import com.dps.setry.data.account.api.ProfileRepository
 import com.dps.setry.data.expense.api.ExpenseDraftRepository
 import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.data.social.api.PendingFriendInviteRepository
@@ -68,7 +66,6 @@ object FriendsNavigationModule {
     fun provideFriendsEntryProviderInstaller(
         navigator: SetryNavigator,
         accounts: AccountRepository,
-        profiles: ProfileRepository,
         pendingInvite: PendingFriendInviteRepository,
         searchLocal: SearchFriendsLocallyUseCase,
         searchRemote: SearchUserByUsernameUseCase,
@@ -118,17 +115,6 @@ object FriendsNavigationModule {
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
-                val profile by profiles.observeProfile().collectAsStateWithLifecycle(initialValue = null)
-                val profileAvatarBytes by produceState<ByteArray?>(
-                    initialValue = null,
-                    key1 = profile?.avatar?.revision,
-                ) {
-                    value = if (profile?.avatar?.available == true) {
-                        runCatching { profiles.loadAvatar() }.getOrNull()
-                    } else {
-                        null
-                    }
-                }
                 FriendsScreen(
                     state = state,
                     onQueryChange = model::setQuery,
@@ -149,8 +135,6 @@ object FriendsNavigationModule {
                         navigator.navigate(AccountSetupDestination(AccountActivationReason.Friends))
                     },
                     onRetryAccess = model::retryAccess,
-                    profileAvatarBytes = profileAvatarBytes,
-                    profileDisplayName = profile?.displayName,
                     loadAvatar = { userId ->
                         (avatars.loadAvatar(userId) as? SocialResult.Success)?.value
                     },

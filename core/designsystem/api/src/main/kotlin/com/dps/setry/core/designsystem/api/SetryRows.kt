@@ -44,12 +44,18 @@ fun SetryMoneyTone.color(): Color = when (this) {
     SetryMoneyTone.Neutral -> SetryTheme.colors.textPrimary
 }
 
+/** Character avatar sizes used in Figma: [M] in headers (Home greeting), [L] in list rows. */
+object SetryAvatarSize {
+    val M: Dp = 44.dp
+    val L: Dp = 48.dp
+}
+
 /** Circular character avatar; the asset includes its tint. Decorative by default. */
 @Composable
 fun SetryCharacterAvatar(
     character: SetryCharacter,
     modifier: Modifier = Modifier,
-    size: Dp = 48.dp,
+    size: Dp = SetryAvatarSize.L,
     contentDescription: String? = null,
 ) {
     Image(

@@ -81,13 +81,15 @@ and states defined in Figma (`Style`, `Size`, `State` properties).
 |---|---|
 | Controls | Button (Primary, Secondary, Inverse, Text; sizes; Default, Pressed, Disabled), Icon button, Checkbox, Radio, Switch, Chip, Segment, Segmented control, Status pill, Category tile, Input, Code cell, Search |
 | Rows and cards | Person row, Expense row, Avatar stack, Activity row, Setting row, Group card, Group row, Plan card |
-| Navigation and surfaces | Status bar, Nav bar, Tab bar, Keypad, Sheet header, Toast, Section header |
+| Navigation and surfaces | Status bar, Nav bar, Tab bar (with count badges), Keypad, Sheet header, Toast, Section header, Empty state |
 | Icons | 42 icons, shipped as vector drawables |
 | Cast and illustrations | 8 characters (Boo, Puff, Rosie, Nova, Tri, Lovey, Clover, Gum) in Wave and Cheer poses, character avatars in S/M/L, scenes, logo |
 
 Code lives in `:core:designsystem:api`: `SetryControls.kt` (controls, keypad), `SetryRows.kt`
 (rows and cards), `SetrySurfaces.kt` (nav bar, tab bar, sheet header, toast, section header),
 `SetryAssets.kt` (`SetryIcon`, `SetryCharacter`, `SetryLogo`, `SetryScene`) and `SetryShadow.kt`.
+`SetryCountBadge` has no Figma component yet; it uses `status-danger` with inverse text.
+Screens with a brand-colored top call `SetryLightStatusBarIcons()`.
 `SetryDesignSystemGallery` shows every component; in debug builds open it with
 `adb shell am start -n com.dps.setry.dev/com.dps.setry.debug.DesignSystemGalleryActivity`.
 
