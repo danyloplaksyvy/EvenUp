@@ -118,6 +118,15 @@ fun SetryDesignSystemGallery(modifier: Modifier = Modifier) {
             SetrySearchField(value = "", onValueChange = {}, placeholder = "Search friends", clearContentDescription = "Clear")
             SetryKeypad(onKey = {}, backspaceContentDescription = "Delete")
 
+            SetrySectionHeader("Split")
+            SetryPayerCard("Paid by", "You", SetryCharacter.Clover, actionLabel = "Change", onAction = {})
+            SetryItemAssignRow("Truffle pasta", "$22.00", listOf(SetryCharacter.Clover, SetryCharacter.Nova), "Choose who shares Truffle pasta", onAssign = {})
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SetryShareField("40", {}, accessibilityLabel = "Percent for You", suffix = "%")
+                SetryShareField("", {}, accessibilityLabel = "Amount for Ana", prefix = "$")
+                SetryPersonTotal(SetryCharacter.Clover, "$31.00", accessibilityLabel = "You, $31.00")
+            }
+
             SetrySectionHeader("Rows and cards", actionLabel = "See all", onAction = {})
             SetrySurfaceCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 16.dp)) {

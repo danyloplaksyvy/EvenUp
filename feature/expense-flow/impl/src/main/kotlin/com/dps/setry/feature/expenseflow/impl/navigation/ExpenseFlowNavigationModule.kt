@@ -23,6 +23,7 @@ import com.dps.setry.domain.account.api.ResumePendingAuthActionUseCase
 import com.dps.setry.feature.account.api.AccountDestination
 import com.dps.setry.feature.account.api.ContextualGoogleSignInDestination
 import com.dps.setry.domain.expense.api.AllocateFeesUseCase
+import com.dps.setry.domain.expense.api.BuildExpenseSplitUseCase
 import com.dps.setry.domain.expense.api.CalculateExpenseSummaryUseCase
 import com.dps.setry.domain.expense.api.ValidateExpenseBeforeSaveUseCase
 import com.dps.setry.domain.expense.api.ValidateItemAssignmentsUseCase
@@ -52,6 +53,7 @@ import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptReviewDestination
 import com.dps.setry.feature.expenseflow.api.ReceiptScanDestination
 import com.dps.setry.feature.expenseflow.api.ReviewExpenseDestination
+import com.dps.setry.feature.expenseflow.api.SplitDestination
 import com.dps.setry.feature.expenseflow.impl.amount.AmountRoute
 import com.dps.setry.feature.expenseflow.impl.assignitems.AssignItemsRoute
 import com.dps.setry.feature.expenseflow.impl.aidetails.AiExtractedDetailsRoute
@@ -64,6 +66,8 @@ import com.dps.setry.feature.expenseflow.impl.newexpense.NewExpenseRoute
 import com.dps.setry.feature.expenseflow.impl.receiptscan.ReceiptScanRoute
 import com.dps.setry.feature.expenseflow.impl.receiptreview.ReceiptReviewRoute
 import com.dps.setry.feature.expenseflow.impl.reviewexpense.ReviewExpenseRoute
+import com.dps.setry.feature.expenseflow.impl.split.SplitDependencies
+import com.dps.setry.feature.expenseflow.impl.split.SplitRoute
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -109,8 +113,41 @@ object ExpenseFlowNavigationModule {
         socialAnalytics: SocialAnalytics,
         convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase,
         pendingExpenseFriend: PendingExpenseFriendSelection,
+        buildSplit: BuildExpenseSplitUseCase,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
+        // The confirmation is a secondary Add destination. Replacing the entire stack made it
+        // look like a top-level root, which exposed the app bottom bar and gave it root Back.
+        val openSaved: (String, String) -> Unit = { shareUrl, guestPasscode ->
+            navigator.resetExpenseFlow(NewExpenseDestination.fresh())
+            navigator.navigate(ExpenseSavedDestination(shareUrl = shareUrl, guestPasscode = guestPasscode))
+        }
+        val splitDependencies = SplitDependencies(
+            draftRepository = draftRepository,
+            expenseRepository = expenseRepository,
+            savedParticipantRepository = savedParticipantRepository,
+            aiSessionRepository = aiExpenseSessionRepository,
+            accountRepository = accountRepository,
+            buildSplit = buildSplit,
+            calculateSummary = calculateSummary,
+            validateExpenseBeforeSave = validateExpenseBeforeSave,
+            validateParticipants = validateParticipants,
+            generateGuestPasscode = generateGuestPasscode,
+            observeFriends = observeFriends,
+            searchUserByUsername = searchUserByUsername,
+            selectFriendForExpense = selectFriendForExpense,
+            sendFriendRequest = sendFriendRequest,
+            socialAnalytics = socialAnalytics,
+            convertLinkedParticipantsToGuests = convertLinkedParticipantsToGuests,
+            pendingExpenseFriend = pendingExpenseFriend,
+        )
         with(scope) {
+            entry<SplitDestination> {
+                SplitRoute(
+                    dependencies = splitDependencies,
+                    onBack = { navigator.navigateBack() },
+                    onSaved = openSaved,
+                )
+            }
             entry<NewExpenseDestination> { destination ->
                 androidx.compose.runtime.LaunchedEffect(destination.instanceId) {
                     destination.preselectedFriendId?.let { pendingExpenseFriend.select(UserId(it)) }
@@ -122,8 +159,7 @@ object ExpenseFlowNavigationModule {
                     preferencesRepository = aiExpensePreferencesRepository,
                     onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
                     onDescribe = { navigator.navigate(DescribeExpenseDestination) },
-                    // The Split screen replaces the people, assign and review steps in step 2c.
-                    onContinue = { navigator.navigate(ChoosePeopleDestination) },
+                    onContinue = { navigator.navigate(SplitDestination) },
                 )
             }
             entry<DescribeExpenseDestination> {
@@ -209,7 +245,7 @@ object ExpenseFlowNavigationModule {
                     draftRepository = draftRepository,
                     validateReceipt = validateReceipt,
                     onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigate(ChoosePeopleDestination) },
+                    onContinue = { navigator.navigate(SplitDestination) },
                 )
             }
             entry<ReceiptReviewDestination> {
@@ -218,7 +254,7 @@ object ExpenseFlowNavigationModule {
                     normalizeReceipt = normalizeReceipt,
                     validateReceipt = validateReceipt,
                     onBack = navigator::navigateBack,
-                    onContinue = { navigator.navigate(ChoosePeopleDestination) },
+                    onContinue = { navigator.navigate(SplitDestination) },
                 )
             }
             entry<ChoosePeopleDestination> {
@@ -310,18 +346,7 @@ object ExpenseFlowNavigationModule {
                     onEditPeople = { navigator.navigate(EditPeopleDestination) },
                     onEditAssignments = { navigator.navigate(EditAssignmentsDestination) },
                     onEditFees = { navigator.navigate(EditFeesDestination) },
-                    onSaved = { shareUrl, guestPasscode ->
-                        // The confirmation is a secondary Add destination. Replacing the
-                        // entire stack made it look like a top-level root, which exposed the
-                        // app bottom bar and gave it root Back behavior.
-                        navigator.resetExpenseFlow(NewExpenseDestination.fresh())
-                        navigator.navigate(
-                            ExpenseSavedDestination(
-                                shareUrl = shareUrl,
-                                guestPasscode = guestPasscode,
-                            ),
-                        )
-                    },
+                    onSaved = openSaved,
                 )
             }
             entry<ExpenseSavedDestination> { destination ->

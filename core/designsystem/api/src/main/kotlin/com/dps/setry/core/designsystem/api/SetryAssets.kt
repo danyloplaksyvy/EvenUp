@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /**
  * Assets exported from the Figma design system (`docs/design/figma/exports/`).
@@ -58,6 +60,12 @@ enum class SetryIcon(@DrawableRes val res: Int) {
     Utensils(R.drawable.setry_ic_utensils),
     X(R.drawable.setry_ic_x),
     Zap(R.drawable.setry_ic_zap),
+}
+
+/** Icon sizes from Figma: [S] in chips, [M] in rows and fields. */
+object SetryIconSize {
+    val S: Dp = 20.dp
+    val M: Dp = 24.dp
 }
 
 /** Draws a [SetryIcon]. Pass `null` [contentDescription] only for decorative icons. */

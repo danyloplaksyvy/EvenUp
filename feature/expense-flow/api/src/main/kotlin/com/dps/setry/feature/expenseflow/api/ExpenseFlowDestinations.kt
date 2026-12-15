@@ -30,6 +30,10 @@ data object ManualEntryDestination : NavKey
 @Serializable
 data object ReceiptReviewDestination : NavKey
 
+/** The v2 Split screen: who paid, how to split, and Save. */
+@Serializable
+data object SplitDestination : NavKey
+
 @Serializable
 data object ChoosePeopleDestination : NavKey
 

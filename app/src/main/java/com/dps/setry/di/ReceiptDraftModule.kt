@@ -41,11 +41,13 @@ import com.dps.setry.domain.expenseinput.api.PrepareAiExpenseUseCase
 import com.dps.setry.domain.expenseinput.impl.DefaultParticipantNameMatcher
 import com.dps.setry.domain.expenseinput.impl.DefaultPrepareAiExpenseUseCase
 import com.dps.setry.domain.expense.api.AllocateFeesUseCase
+import com.dps.setry.domain.expense.api.BuildExpenseSplitUseCase
 import com.dps.setry.domain.expense.api.CalculateExpenseSummaryUseCase
 import com.dps.setry.domain.expense.api.SplitTotalUseCase
 import com.dps.setry.domain.expense.api.ValidateExpenseBeforeSaveUseCase
 import com.dps.setry.domain.expense.api.ValidateItemAssignmentsUseCase
 import com.dps.setry.domain.expense.impl.DefaultAllocateFeesUseCase
+import com.dps.setry.domain.expense.impl.DefaultBuildExpenseSplitUseCase
 import com.dps.setry.domain.expense.impl.DefaultCalculateExpenseSummaryUseCase
 import com.dps.setry.domain.expense.impl.DefaultSplitTotalUseCase
 import com.dps.setry.domain.expense.impl.DefaultValidateExpenseBeforeSaveUseCase
@@ -199,6 +201,12 @@ object ReceiptDraftModule {
 
     @Provides
     fun provideSplitTotalUseCase(): SplitTotalUseCase = DefaultSplitTotalUseCase()
+
+    @Provides
+    fun provideBuildExpenseSplitUseCase(
+        splitTotal: SplitTotalUseCase,
+        allocateFees: AllocateFeesUseCase,
+    ): BuildExpenseSplitUseCase = DefaultBuildExpenseSplitUseCase(splitTotal, allocateFees)
 
     @Provides
     fun provideAllocateFeesUseCase(): AllocateFeesUseCase = DefaultAllocateFeesUseCase()

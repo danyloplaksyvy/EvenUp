@@ -101,8 +101,15 @@ Phase 2 steps (one commit each, checked on the emulator):
   Describe it entries. **+** opens Amount; Describe it is its own destination on top of it.
   Until 2c, "Choose who pays what" continues to the old people step. The chips wrap onto a
   second line on narrow screens, since Describe it is not in the Figma row.
-- 2c Split screen: Paid by + Change sheet, segmented control, people rows, Add people sheet,
-  footer totals, Save; Items mode with per-item assign sheet; receipt fee line.
+- 2c (done 2026-12-15) Split screen: Paid by + Change sheet, segmented control, people rows,
+  Add people sheet, footer totals, Save; Items mode with per-item assign sheet; receipt fee
+  line. `BuildExpenseSplitUseCase` (domain) turns each mode into item assignments, fee shares
+  and totals. Amount and Percent show for a single priced line (a typed total); Items shows
+  for a receipt with several lines. The fee sheet offers "by what each person ordered" or
+  "equally" for all fees together; per-fee custom amounts from the old fee screen are not on
+  Split. People left out (no share, not the payer) are not saved on the expense. Amount,
+  typed items and reviewed scans now continue to Split; Describe it still ends on the old
+  review until 2d. Signed out, Split starts with nobody instead of You.
 - 2d Scan, items found, type-the-items, and Describe it screens restyled into Split.
 - 2e Saved screen with "Share with someone not on Setry" (link + passcode); remove the
   replaced screens.
