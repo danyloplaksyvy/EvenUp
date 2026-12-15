@@ -186,6 +186,68 @@ available only to the owner or a linked registered participant and returns the i
 snapshot, server metadata, and viewer role. It excludes passcodes, hashes, share tokens, and guest
 credentials.
 
+## Balances, payments, contacts, and push (Redesign v2 Phase 3)
+
+All routes need a signed-in active account and `ACCOUNT_FOUNDATION_ENABLED`, `FRIENDS_ENABLED`,
+and `V2_EXPENSES_ENABLED`. Mutations need an `Idempotency-Key`. Money is integer minor units;
+no money moves through Setry. Sign: positive `amountMinor` means the friend owes you.
+
+`GET /v2/balances?currency=EUR` — the user's default currency for converted totals (default USD).
+
+```json
+{
+  "displayCurrency": "EUR",
+  "rateDate": "2026-12-15",
+  "friends": [
+    {
+      "userId": "uuid", "displayName": "Jaime", "username": "jaime", "avatarAvailable": true,
+      "lastExpenseTitle": "Taxi from airport",
+      "balances": [{ "currency": "USD", "amountMinor": -2400 }],
+      "total": { "currency": "EUR", "amountMinor": -2045, "approximate": true }
+    }
+  ],
+  "overall": { "currency": "EUR", "owedToYouMinor": 6200, "youOweMinor": 2045, "approximate": true }
+}
+```
+
+`total` and `overall` are null when a needed exchange rate is missing. Only active, unblocked
+friends are listed; balances come only from signed-in expenses where both people are linked.
+
+`GET /v2/balances/:friendUserId?currency=EUR` — `friend`, `balances`, `total`, and `entries`
+(newest first, up to 200): expenses `{ "kind": "EXPENSE", "id", "title", "date", "occurredAt",
+"currency", "amountMinor" }` and payments `{ "kind": "PAYMENT", "id", "direction":
+"YOU_PAID" | "THEY_PAID", "recordedByYou", "amountMinor", "currency", "method": "CASH" |
+"BANK_TRANSFER", "status": "RECORDED" | "CONFIRMED" | "UNDONE" | "NOT_RECEIVED", "occurredAt",
+"display": { "currency", "rateScaled" } | null }`. Not a friend or blocked: 404.
+
+`POST /v2/payments`
+
+```json
+{ "friendUserId": "uuid", "direction": "YOU_PAID", "amountMinor": 2400, "currency": "USD",
+  "method": "CASH", "displayCurrency": "EUR" }
+```
+
+Returns `201 { "payment": { ... } }`. A payment settles one currency and may not exceed what is
+owed in that currency and direction (`409 PAYMENT_EXCEEDS_BALANCE`). It counts immediately. The
+display rate is frozen on the payment.
+
+`POST /v2/payments/:id/undo` (the recorder), `/confirm` (the other person), `/not-received`
+(the other person, when they are the receiver). Only a `RECORDED` payment can change
+(`409 PAYMENT_ALREADY_RESOLVED`); otherwise `403 PAYMENT_ACTION_NOT_ALLOWED`. Each change sends a
+note to the other person in Activity (`PAYMENT_RECORDED`, `PAYMENT_CONFIRMED`, `PAYMENT_UNDONE`,
+`PAYMENT_NOT_RECEIVED`, with `target.kind = "PAYMENT"` and a `payment` object).
+
+`GET` / `PUT /v2/settings/discoverability` `{ "enabled": true }` — opt in to being found by
+contacts. Needs a verified Google email and the `CONTACT_DISCOVERY_KEY` secret; only a keyed
+digest is stored.
+
+`POST /v2/contacts/matches` `{ "emailHashes": ["<sha256 hex of trimmed, lowercased email>"] }` —
+up to 1000 hashes, rate-limited per day. Returns `{ "matches": [{ "userId", "displayName",
+"username", "avatarAvailable", "isFriend" }] }`. Hashes are compared in memory and never stored.
+
+`PUT /v2/push-devices/:deviceId` `{ "fcmToken": "..." }` and `DELETE /v2/push-devices/:deviceId` —
+register or remove this device for push notifications.
+
 ## GET /health
 
 Purpose:

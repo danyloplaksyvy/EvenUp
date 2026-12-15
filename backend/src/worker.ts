@@ -60,6 +60,8 @@ function shouldProjectAfterMutation(request: Request): boolean {
   const path = new URL(request.url).pathname;
   return path === "/v2/expenses" ||
     path === "/v2/friend-requests" ||
+    path === "/v2/payments" ||
+    /^\/v2\/payments\/[0-9a-f-]{36}\/(undo|confirm|not-received)$/iu.test(path) ||
     /^\/v2\/friend-requests\/[0-9a-f-]{36}\/accept$/iu.test(path) ||
     /^\/v2\/friend-invites\/[A-Za-z0-9_-]{43}\/accept$/u.test(path);
 }

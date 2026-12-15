@@ -14,10 +14,18 @@ import {
 } from "./platform";
 import type { VerifiedIdentity, WorkerEnv } from "./types";
 
+const PAYMENT_TYPES = new Set([
+  "PAYMENT_RECORDED",
+  "PAYMENT_CONFIRMED",
+  "PAYMENT_UNDONE",
+  "PAYMENT_NOT_RECEIVED",
+]);
+
 const ACTIVITY_TYPES = new Set([
   "EXPENSE_CREATED",
   "FRIEND_REQUEST_CREATED",
   "FRIENDSHIP_CREATED",
+  ...PAYMENT_TYPES,
 ]);
 
 export function isActivityPath(path: string): boolean {
@@ -109,6 +117,11 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
                expense.title AS expense_title, expense.total_minor, expense.currency,
                expense.transaction_date, expense.state AS expense_state,
                request.status AS request_status, request.expires_at AS request_expires_at,
+               ae.audience_user_id::text AS audience_user_id,
+               payment.amount_minor::text AS payment_amount_minor, payment.currency::text AS payment_currency,
+               payment.method AS payment_method, payment.status AS payment_status,
+               payment.from_user_id::text AS payment_from_user_id,
+               payment.recorded_by_user_id::text AS payment_recorded_by_user_id,
                EXISTS (
                  SELECT 1 FROM friendships friendship
                  WHERE friendship.user_low_id = LEAST(ae.audience_user_id, ae.actor_user_id)
@@ -124,6 +137,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
         LEFT JOIN profiles actor ON actor.user_id = ae.actor_user_id
         LEFT JOIN account_expenses expense ON expense.id = ae.aggregate_id AND ae.event_type = 'EXPENSE_CREATED'
         LEFT JOIN friend_requests request ON request.id = ae.aggregate_id AND ae.event_type = 'FRIEND_REQUEST_RECEIVED'
+        LEFT JOIN payments payment ON payment.id = ae.aggregate_id AND ae.event_type LIKE 'PAYMENT\_%'
         WHERE ae.audience_user_id = ${userId}::uuid
           AND (ae.projected_at, ae.id) < (${cursor.projectedAt}::timestamptz, ${cursor.id}::uuid)
         ORDER BY ae.projected_at DESC, ae.id DESC
@@ -136,6 +150,11 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
                expense.title AS expense_title, expense.total_minor, expense.currency,
                expense.transaction_date, expense.state AS expense_state,
                request.status AS request_status, request.expires_at AS request_expires_at,
+               ae.audience_user_id::text AS audience_user_id,
+               payment.amount_minor::text AS payment_amount_minor, payment.currency::text AS payment_currency,
+               payment.method AS payment_method, payment.status AS payment_status,
+               payment.from_user_id::text AS payment_from_user_id,
+               payment.recorded_by_user_id::text AS payment_recorded_by_user_id,
                EXISTS (
                  SELECT 1 FROM friendships friendship
                  WHERE friendship.user_low_id = LEAST(ae.audience_user_id, ae.actor_user_id)
@@ -151,6 +170,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
         LEFT JOIN profiles actor ON actor.user_id = ae.actor_user_id
         LEFT JOIN account_expenses expense ON expense.id = ae.aggregate_id AND ae.event_type = 'EXPENSE_CREATED'
         LEFT JOIN friend_requests request ON request.id = ae.aggregate_id AND ae.event_type = 'FRIEND_REQUEST_RECEIVED'
+        LEFT JOIN payments payment ON payment.id = ae.aggregate_id AND ae.event_type LIKE 'PAYMENT\_%'
         WHERE ae.audience_user_id = ${userId}::uuid
         ORDER BY ae.projected_at DESC, ae.id DESC
         LIMIT ${limit + 1}
@@ -195,6 +215,9 @@ function renderEvent(row: any): Record<string, unknown> {
   } else if (row.event_type === "FRIENDSHIP_CREATED" && row.friendship_active && actorAvailable) {
     target = { kind: "FRIEND_PROFILE", id: String(row.actor_user_id) };
   }
+  if (PAYMENT_TYPES.has(String(row.event_type)) && row.payment_amount_minor && actorAvailable) {
+    target = { kind: "PAYMENT", id: String(row.aggregate_id) };
+  }
   return {
     id: String(row.id),
     type: String(row.event_type),
@@ -205,6 +228,16 @@ function renderEvent(row: any): Record<string, unknown> {
     } : null,
     target,
     occurredAt: new Date(row.occurred_at).toISOString(),
+    ...(PAYMENT_TYPES.has(String(row.event_type)) && row.payment_amount_minor ? {
+      payment: {
+        amountMinor: Number(row.payment_amount_minor),
+        currency: String(row.payment_currency),
+        method: String(row.payment_method),
+        status: String(row.payment_status),
+        direction: row.payment_from_user_id === row.audience_user_id ? "YOU_PAID" : "THEY_PAID",
+        recordedByYou: row.payment_recorded_by_user_id === row.audience_user_id,
+      },
+    } : {}),
     ...(row.event_type === "EXPENSE_CREATED" && row.expense_title ? {
       expense: {
         title: String(row.expense_title),
@@ -250,7 +283,10 @@ export async function projectActivityEvents(sql: Sql): Promise<void> {
       FROM outbox_events outbox
       LEFT JOIN activity_projection_receipts receipt ON receipt.outbox_event_id = outbox.id
       WHERE receipt.outbox_event_id IS NULL
-        AND outbox.event_type IN ('EXPENSE_CREATED', 'FRIEND_REQUEST_CREATED', 'FRIENDSHIP_CREATED')
+        AND outbox.event_type IN (
+          'EXPENSE_CREATED', 'FRIEND_REQUEST_CREATED', 'FRIENDSHIP_CREATED',
+          'PAYMENT_RECORDED', 'PAYMENT_CONFIRMED', 'PAYMENT_UNDONE', 'PAYMENT_NOT_RECEIVED'
+        )
       ORDER BY outbox.created_at, outbox.id
       LIMIT 100
       FOR UPDATE OF outbox SKIP LOCKED
@@ -276,6 +312,24 @@ export async function projectActivityEvents(sql: Sql): Promise<void> {
           WHERE expense.id = ${event.aggregate_id}::uuid
           ON CONFLICT (dedupe_key) DO NOTHING
         `;
+      } else if (PAYMENT_TYPES.has(String(event.event_type))) {
+        // A payment note goes to the other person only; the actor already knows.
+        const audience = stringValue(objectValue(event.payload).audienceUserId);
+        if (isUuid(audience)) {
+          await tx`
+            INSERT INTO activity_events (
+              dedupe_key, source_outbox_id, audience_user_id, actor_user_id,
+              event_type, aggregate_id, occurred_at
+            )
+            SELECT 'outbox:' || ${event.id} || ':' || ${audience},
+                   ${event.id}::uuid, ${audience}::uuid, ${event.actor_user_id}::uuid,
+                   ${event.event_type}, payment.id, ${event.created_at}
+            FROM payments payment
+            WHERE payment.id = ${event.aggregate_id}::uuid
+              AND ${audience}::uuid IN (payment.from_user_id, payment.to_user_id)
+            ON CONFLICT (dedupe_key) DO NOTHING
+          `;
+        }
       } else if (event.event_type === "FRIEND_REQUEST_CREATED") {
         await tx`
           INSERT INTO activity_events (

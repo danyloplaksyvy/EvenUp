@@ -35,7 +35,8 @@ needs approval before it starts.
 
 Before Phase 0 starts, `AGENTS.md` and `MVP_SCOPE.md` move these from out of scope to in
 scope: Groups, multi-expense settlement, notifications, contacts import, and PRO. In-app
-payments and payment reminders stay out of scope.
+payments stay out of scope. Payment reminders came into scope on 2026-12-15, as push
+notifications only (Phase 3).
 
 ## Phases
 
@@ -181,8 +182,9 @@ Steps (one commit each, checked on the emulator and with backend tests):
   saved summaries), `payments` table (payer, payee, amount, currency, method cash/bank
   transfer, created by, status recorded/confirmed/undone, timestamps, idempotency), activity
   event types for payments, `exchange_rates` table and a daily fetch on the existing cron.
-- 3c Backend API: `GET /v2/balances` (per friend, per currency, plus converted total),
-  `GET /v2/friends/:userId/ledger`, `POST /v2/payments`, `POST /v2/payments/:id/undo`,
+- 3c (done 2026-12-15) Backend API: `GET /v2/balances` (per friend, per currency, plus converted total),
+  `GET /v2/balances/:userId` (the ledger; under `/v2/balances` so it stays apart from the
+  Friends router), `POST /v2/payments`, `POST /v2/payments/:id/undo`,
   `/confirm`, `/not-received`; block and friendship rules apply; payment activity projected
   for both people. API_CONTRACT.md updated. Pure-function tests for balance and conversion
   math; route tests with the existing fakes.

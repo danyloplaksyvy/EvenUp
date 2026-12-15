@@ -3,6 +3,7 @@ import { handleAccountRequest } from "./account";
 import { handleFriendsRequest, isFriendsPath } from "../friends/routes";
 import { handleExpenseRequest, isExpensePath } from "./expense";
 import { handleActivityRequest, isActivityPath } from "./activity";
+import { handleBalancesRequest, isBalancesPath } from "./balances";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -17,6 +18,7 @@ type AccountHandler = typeof handleAccountRequest;
 type FriendsHandler = typeof handleFriendsRequest;
 type ExpenseHandler = typeof handleExpenseRequest;
 type ActivityHandler = typeof handleActivityRequest;
+type BalancesHandler = typeof handleBalancesRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
@@ -25,6 +27,7 @@ export interface V2RouterDependencies {
   handleFriendsRequest?: FriendsHandler;
   handleExpenseRequest?: ExpenseHandler;
   handleActivityRequest?: ActivityHandler;
+  handleBalancesRequest?: BalancesHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -43,6 +46,7 @@ export async function handleV2Request(
     handleFriendsRequest,
     handleExpenseRequest,
     handleActivityRequest,
+    handleBalancesRequest,
   },
 ): Promise<Response | null> {
   const url = new URL(request.url);
@@ -54,7 +58,8 @@ export async function handleV2Request(
   const isFriendsRoute = isFriendsPath(url.pathname);
   const isExpenseRoute = isExpensePath(url.pathname);
   const isActivityRoute = isActivityPath(url.pathname);
-  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute) {
+  const isBalancesRoute = isBalancesPath(url.pathname);
+  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute) {
     return problem(404, "NOT_FOUND", requestId);
   }
 
@@ -71,6 +76,8 @@ export async function handleV2Request(
     let response: Response;
     if (legacyPath) {
       response = await legacyHandler(rewritePath(request, legacyPath, requestId), env);
+    } else if (isBalancesRoute) {
+      response = await (dependencies.handleBalancesRequest ?? handleBalancesRequest)(request, env, identity, requestId);
     } else if (isFriendsRoute) {
       response = await (dependencies.handleFriendsRequest ?? handleFriendsRequest)(request, env, identity, requestId);
     } else if (isExpenseRoute) {

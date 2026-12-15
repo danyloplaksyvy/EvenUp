@@ -8,6 +8,9 @@ export interface WorkerEnv {
   OPENAI_API_KEY?: string;
   /** Open Exchange Rates app ID (Worker secret) for the daily rate refresh. */
   OPEN_EXCHANGE_RATES_APP_ID?: string;
+  /** Secret key for contacts-discovery digests (Worker secret). */
+  CONTACT_DISCOVERY_KEY?: string;
+  CONTACT_MATCHES_PER_DAY?: string;
   OPENAI_RECEIPT_MODEL?: string;
   OPENAI_EXPENSE_MODEL?: string;
   RECEIPT_PARSE_AUDIT?: string;
@@ -53,6 +56,8 @@ export interface VerifiedIdentity {
   provider: "GOOGLE" | "OTHER" | "UNKNOWN";
   displayName?: string;
   photoUrl?: string;
+  /** Verified email from the token, kept in memory only (contacts discovery). */
+  verifiedEmail?: string;
   claimChecks: FirebaseClaimChecks;
 }
 

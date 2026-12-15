@@ -413,12 +413,13 @@ Balances, payments, contacts, and push (Redesign v2 Phase 3; final shapes in `AP
 
 ```http
 GET  /v2/balances
-GET  /v2/friends/:userId/ledger
+GET  /v2/balances/:userId
+GET  /v2/settings/discoverability
 POST /v2/payments
 POST /v2/payments/:paymentId/undo
 POST /v2/payments/:paymentId/confirm
 POST /v2/payments/:paymentId/not-received
-POST /v2/friends/:userId/reminders
+POST /v2/balances/:userId/reminders
 POST /v2/contacts/matches
 PUT  /v2/settings/discoverability
 PUT  /v2/push-devices/:deviceId

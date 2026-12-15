@@ -316,6 +316,12 @@ function userMessage(code: string): string {
     case "INVALID_EXPENSE_PAYLOAD": return "The finalized expense is invalid.";
     case "SHARE_ID_CONFLICT": return "Could not create the share. Try again.";
     case "AVATAR_NOT_FOUND": return "Profile photo unavailable.";
+    case "PAYMENT_EXCEEDS_BALANCE": return "That is more than is owed. Check the amount.";
+    case "PAYMENT_NOT_FOUND": return "That payment is unavailable.";
+    case "PAYMENT_ALREADY_RESOLVED": return "That payment was already confirmed or undone.";
+    case "PAYMENT_ACTION_NOT_ALLOWED": return "You can't change that payment.";
+    case "CONTACT_DISCOVERY_UNAVAILABLE": return "Finding friends from contacts is unavailable right now.";
+    case "VERIFIED_EMAIL_REQUIRED": return "A verified email is needed to be found by friends.";
     default: return "The request could not be completed.";
   }
 }
