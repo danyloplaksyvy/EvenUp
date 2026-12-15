@@ -143,5 +143,7 @@ curl http://localhost:8787/health
 Secrets and bindings for later milestones:
 
 - Configure `OPENAI_API_KEY` as a Worker secret when implementing receipt parsing in T054.
+- Configure `OPEN_EXCHANGE_RATES_APP_ID` as a Worker secret for the daily exchange-rate refresh
+  (Redesign v2 Phase 3). Without it the cron skips the refresh and converted totals are unavailable.
 - `EXPENSES_DB` is the D1 binding for saved finalized expenses.
 - Replace the local placeholder `database_id` in `wrangler.toml` with the Cloudflare D1 database ID before production deploy.

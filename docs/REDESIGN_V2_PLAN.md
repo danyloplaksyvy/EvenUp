@@ -177,7 +177,7 @@ Steps (one commit each, checked on the emulator and with backend tests):
 - 3a (done 2026-12-15) Docs pass: update the instruction files listed above for the v2 scope (groups, balances,
   settle up, notifications, reminders via push, contacts matching, PRO), and record the
   Phase 3 decisions. No code.
-- 3b Backend data: Postgres migration 0005 — per-participant share column (backfilled from
+- 3b (done 2026-12-15) Backend data: Postgres migration 0005 — per-participant share column (backfilled from
   saved summaries), `payments` table (payer, payee, amount, currency, method cash/bank
   transfer, created by, status recorded/confirmed/undone, timestamps, idempotency), activity
   event types for payments, `exchange_rates` table and a daily fetch on the existing cron.
@@ -201,9 +201,8 @@ Steps (one commit each, checked on the emulator and with backend tests):
 
 Needs your decision before its step:
 
-- 3b: the exchange-rate source. It must cover the app's currencies (including UAH). Options
-  include the free ECB reference rates (no UAH), or a paid API such as Open Exchange Rates.
-  This is a new external service and needs approval.
+- 3b (decided 2026-12-15): Open Exchange Rates, USD base, fetched once per UTC day on the
+  hourly cron when the `OPEN_EXCHANGE_RATES_APP_ID` Worker secret is set.
 - 3f: the contacts-matching privacy text and default (opt-in proposed above).
 - 3g: push needs the FCM server key flow and Android 13 notification permission.
 

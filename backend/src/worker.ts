@@ -3,6 +3,7 @@ import { handleV2Request } from "./v2/router";
 import { runAccountMaintenance } from "./v2/account";
 import { publicInviteLanding, runFriendsMaintenance } from "./friends/routes";
 import { runActivityProjection } from "./v2/activity";
+import { runExchangeRateRefresh } from "./v2/rates";
 import type { WorkerEnv } from "./v2/types";
 
 export default {
@@ -50,6 +51,7 @@ export default {
     await runAccountMaintenance(env);
     await runFriendsMaintenance(env);
     await runActivityProjection(env);
+    await runExchangeRateRefresh(env);
   },
 };
 

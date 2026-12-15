@@ -688,13 +688,12 @@ These decisions do not change the architecture, but must be resolved before thei
 - PostgreSQL provider and exact EU region.
 - Profile/avatar, financial record, raw webhook, and legacy share retention periods.
 - Whether old anonymous shares can be claimed by a newly registered owner.
-- Exchange-rate provider for converted balance totals (must cover the app's currencies,
-  including UAH; decide before Redesign v2 step 3b).
 - Privacy text and default for contacts matching (opt-in proposed; decide before step 3f).
 
 Resolved 2026-12-15 for Redesign v2 Phase 3: recorded payments count immediately and can be
 confirmed, marked not received, or undone; balances show one converted total; reminders are
-push-only and rate-limited; contacts matching is opt-in with keyed hashes.
+push-only and rate-limited; contacts matching is opt-in with keyed hashes; exchange rates come
+from Open Exchange Rates (USD base, daily).
 
 Record each resolved choice in an ADR or product requirements artifact. Do not encode pricing or quotas directly into UI code.
 

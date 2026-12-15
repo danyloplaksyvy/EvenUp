@@ -6,6 +6,8 @@ export interface WorkerEnv {
   APP_CHECK_AUDIENCE?: string;
   APP_CHECK_ISSUER?: string;
   OPENAI_API_KEY?: string;
+  /** Open Exchange Rates app ID (Worker secret) for the daily rate refresh. */
+  OPEN_EXCHANGE_RATES_APP_ID?: string;
   OPENAI_RECEIPT_MODEL?: string;
   OPENAI_EXPENSE_MODEL?: string;
   RECEIPT_PARSE_AUDIT?: string;

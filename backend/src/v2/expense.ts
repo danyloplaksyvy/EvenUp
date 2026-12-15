@@ -130,15 +130,19 @@ export async function handleExpenseRequest(
         const paidByParticipant = new Map<string, number>(
           expense.summary.participantSummaries.map((summary: any) => [summary.participantId, summary.paidMinor]),
         );
+        const shareByParticipant = new Map<string, number>(
+          expense.summary.participantSummaries.map((summary: any) => [summary.participantId, summary.shareMinor]),
+        );
         for (const participant of participants) {
           await tx`
             INSERT INTO expense_participants (
               expense_id, participant_ref, linked_user_id, display_name_snapshot,
-              source, creation_order, paid_minor
+              source, creation_order, paid_minor, share_minor
             ) VALUES (
               ${String(created.id)}::uuid, ${participant.id}, ${participant.linkedUserId}::uuid,
               ${participant.displayNameSnapshot.trim()}, ${participant.source},
-              ${participant.creationOrder}, ${paidByParticipant.get(participant.id) ?? 0}
+              ${participant.creationOrder}, ${paidByParticipant.get(participant.id) ?? 0},
+              ${shareByParticipant.get(participant.id) ?? 0}
             )
           `;
         }
