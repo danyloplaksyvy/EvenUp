@@ -55,7 +55,7 @@ class NewExpenseViewModel(
     private val mutableEffects = MutableSharedFlow<NewExpenseEffect>(extraBufferCapacity = 4)
     val effects: SharedFlow<NewExpenseEffect> = mutableEffects.asSharedFlow()
 
-    private var session = AiExpenseSession(sessionId = UUID.randomUUID().toString(), description = initialAiDescription)
+    private var session = AiExpenseSession(sessionId = UUID.randomUUID().toString())
     private var requestJob: Job? = null
     private var activeRequestId: String? = null
     private var personalName: String? = null
@@ -164,9 +164,8 @@ class NewExpenseViewModel(
         dictationTarget = null
         dictationBase = ""
         pendingInputMode = null
-        session = AiExpenseSession(sessionId = UUID.randomUUID().toString(), description = initialAiDescription)
+        session = AiExpenseSession(sessionId = UUID.randomUUID().toString())
         mutableUiState.value = NewExpenseUiState(
-            description = session.description,
             isLoading = false,
             isOnline = networkStatus.isOnline.value,
             personalName = personalName,
@@ -354,7 +353,7 @@ class NewExpenseViewModel(
         viewModelScope.launch {
             sessionRepository.clearSession()
             draftRepository.clearDraft()
-            session = AiExpenseSession(sessionId = UUID.randomUUID().toString(), description = initialAiDescription)
+            session = AiExpenseSession(sessionId = UUID.randomUUID().toString())
             pendingInputMode = null
             syncUi()
             mutableEffects.emit(NewExpenseEffect.OpenInputMode(mode))
@@ -460,7 +459,7 @@ class NewExpenseViewModel(
         }
     }
 
-    private fun AiExpenseSession.hasExpenseState(): Boolean = (description.isNotBlank() && !description.isDemoAiDescription()) ||
+    private fun AiExpenseSession.hasExpenseState(): Boolean = description.isNotBlank() ||
         extraction != null ||
         clarificationHistory.isNotEmpty() ||
         phase != AiExpensePhase.Idle ||
