@@ -199,8 +199,9 @@ Contacts:
 
 - Contacts matching is opt-in on both sides: users choose to be findable, and the app asks for
   the contacts permission with a clear explanation first.
-- Contact details are normalized and hashed with a keyed hash before they leave the device.
-  The server compares them with findable users and stores none of them.
+- Contact emails are normalized (trimmed, lowercased) and hashed with SHA-256 on the device;
+  only the hashes leave it. The server applies its own keyed hash (a Worker secret, never in the
+  app) before comparing them with findable users, and stores none of them.
 
 ## UI rules
 

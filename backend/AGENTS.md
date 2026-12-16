@@ -60,9 +60,11 @@ must still be friends and not blocked; amounts are positive integer minor units 
 currency; never more than one undo or rejection per payment.
 Exchange rates: store rates as fixed-point integers with their source and date; never change a
 stored expense or payment amount when rates change.
-Contacts matching: accept only keyed hashes, compare against users who opted in to being
-findable, rate-limit requests, and never store or log the submitted hashes.
-Push: store device tokens per account, delete them on sign-out and account deletion, and never
+Contacts matching: accept only SHA-256 hashes of normalized emails (computed on the device),
+apply the keyed hash (`CONTACT_DISCOVERY_KEY`) on the server, compare against users who opted in
+to being findable, rate-limit requests, and never store or log the submitted hashes.
+Push: store device tokens per account; the app deletes its token on sign-out and the server
+drops tokens FCM reports as unregistered and all of an account's tokens on account deletion; and never
 put expense content beyond names and amounts in a notification. Reminders: at most one per
 friend pair per 24 hours, only when the recipient owes the sender.
 

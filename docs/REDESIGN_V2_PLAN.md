@@ -169,8 +169,9 @@ How it works:
   half-even and documented in CALCULATIONS.md with tests.
 - Contacts matching (privacy design, needs review before 3f ships): users opt in to "Let
   people find me by email" (Google sign-in gives an email; no phone number is collected).
-  The app asks for contacts permission with a clear explanation, normalizes emails on the
-  device, and sends keyed hashes; the server compares them with opted-in users and keeps
+  The app asks for contacts permission with a clear explanation, normalizes and hashes
+  emails (SHA-256) on the device and sends only the hashes; the server applies its keyed hash
+  and compares them with opted-in users and keeps
   nothing. Matches show as "Add friend". Contacts are never uploaded in plain text or stored.
 
 Steps (one commit each, checked on the emulator and with backend tests):

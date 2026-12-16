@@ -325,8 +325,9 @@ Logical tables:
 - `exchange_rates`: base and quote currency, fixed-point integer rate, source, and rate date.
 - `contact_discovery`: users who opted in to being found, with a keyed hash of their verified
   email. Submitted contact hashes are compared in memory and never stored.
-- `push_devices`: account, FCM token, platform, and last-seen time; deleted on sign-out and
-  account deletion.
+- `push_devices`: account, FCM token, platform, and last-seen time. The app deletes its token
+  on sign-out; the server drops tokens FCM reports as unregistered, and all of an account's
+  devices on account deletion.
 
 A balance between two friends, per currency, is the sum of their shares in each other's signed-in
 expenses plus payments not undone or rejected. Conversion to a default currency is display-only.
@@ -693,7 +694,7 @@ These decisions do not change the architecture, but must be resolved before thei
 
 Resolved 2026-12-15 for Redesign v2 Phase 3: recorded payments count immediately and can be
 confirmed, marked not received, or undone; balances show one converted total; reminders are
-push-only and rate-limited; contacts matching is opt-in with keyed hashes; exchange rates come
+push-only and rate-limited; contacts matching is opt-in, with emails hashed on the device and keyed on the server; exchange rates come
 from Open Exchange Rates (USD base, daily).
 
 Record each resolved choice in an ADR or product requirements artifact. Do not encode pricing or quotas directly into UI code.
