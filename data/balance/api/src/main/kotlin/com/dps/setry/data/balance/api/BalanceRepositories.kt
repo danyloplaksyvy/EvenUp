@@ -36,3 +36,9 @@ interface ContactDiscoveryRepository {
     /** [emailHashes]: SHA-256 hex of each trimmed, lowercased email, computed on the device. */
     suspend fun match(emailHashes: List<String>): BalanceResult<List<ContactMatch>>
 }
+
+/** Reads email addresses from the device's contacts; needs the contacts permission. */
+interface DeviceContactsReader {
+    /** Raw addresses as stored; empty when the permission is missing or there are none. */
+    suspend fun emails(): List<String>
+}

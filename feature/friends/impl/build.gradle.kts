@@ -13,6 +13,7 @@ kotlin {
 dependencies {
     implementation(project(":core:auth:api"))
     implementation(project(":core:designsystem:api"))
+    implementation(libs.androidx.activity.compose)
     implementation(project(":core:model"))
     implementation(project(":core:navigation:api"))
     implementation(project(":data:account:api"))

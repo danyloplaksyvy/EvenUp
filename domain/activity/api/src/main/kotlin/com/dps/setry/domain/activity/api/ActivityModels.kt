@@ -12,6 +12,10 @@ enum class ActivityEventType {
     EXPENSE_CREATED,
     FRIEND_REQUEST_RECEIVED,
     FRIENDSHIP_CREATED,
+    PAYMENT_RECORDED,
+    PAYMENT_CONFIRMED,
+    PAYMENT_UNDONE,
+    PAYMENT_NOT_RECEIVED,
 }
 
 data class ActivityActor(
@@ -24,7 +28,28 @@ sealed interface ActivityTarget {
     data class Expense(val expenseId: String) : ActivityTarget
     data class FriendRequest(val requestId: FriendRequestId) : ActivityTarget
     data class FriendProfile(val userId: UserId) : ActivityTarget
+    /** A payment between the viewer and [friendUserId]; opens that friend's balance. */
+    data class Payment(val paymentId: String, val friendUserId: UserId) : ActivityTarget
     data object Unavailable : ActivityTarget
+}
+
+/** Status of a payment as it is now, not as it was when the note was written. */
+enum class ActivityPaymentStatus { RECORDED, CONFIRMED, UNDONE, NOT_RECEIVED }
+
+data class ActivityPayment(
+    val amountMinor: Long,
+    val currency: String,
+    val method: String,
+    val status: ActivityPaymentStatus,
+    /** True when the viewer paid the friend; false when the friend paid the viewer. */
+    val youPaid: Boolean,
+    val recordedByYou: Boolean,
+) {
+    /** The other person can confirm a payment that is still only recorded. */
+    val canConfirm: Boolean get() = status == ActivityPaymentStatus.RECORDED && !recordedByYou
+
+    /** Only the person who should have received the money can say it never arrived. */
+    val canMarkNotReceived: Boolean get() = canConfirm && !youPaid
 }
 
 data class ActivityEvent(
@@ -37,6 +62,7 @@ data class ActivityEvent(
     val expenseAmountMinor: Long? = null,
     val expenseCurrency: String? = null,
     val expenseDate: String? = null,
+    val payment: ActivityPayment? = null,
 )
 
 data class ActivityFeed(

@@ -11,4 +11,15 @@
     <string name="home_empty_title">Split your first bill</string>
     <string name="home_empty_body">A trip, a flat, a dinner. Add friends and Setry does the math.</string>
     <string name="home_add_expense">Add a single expense</string>
+    <string name="home_overall_get_back">Overall you get back</string>
+    <string name="home_overall_owe">Overall you owe</string>
+    <string name="home_overall_square">You\'re all square</string>
+    <string name="home_approximate">about %1$s</string>
+    <string name="home_you_get_back">You get back</string>
+    <string name="home_you_owe">You owe</string>
+    <string name="home_settle_next">Settle up next</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_owes_you">owes you</string>
+    <string name="home_you_owe_short">you owe</string>
+    <string name="home_mixed">Several currencies</string>
 </resources>

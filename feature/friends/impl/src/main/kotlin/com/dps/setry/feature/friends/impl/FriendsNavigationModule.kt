@@ -48,12 +48,15 @@ import com.dps.setry.feature.friends.api.FriendInvitationDestination
 import com.dps.setry.feature.expenseflow.api.SplitDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.data.balance.api.BalanceRepository
+import com.dps.setry.data.balance.api.ContactDiscoveryRepository
+import com.dps.setry.data.balance.api.DeviceContactsReader
 import com.dps.setry.data.expenseinput.api.AiExpensePreferencesRepository
 import com.dps.setry.domain.balance.api.FilterFriendBalancesUseCase
 import com.dps.setry.domain.balance.api.SettleUpUseCase
 import com.dps.setry.domain.balance.api.SplitLedgerUseCase
 import com.dps.setry.feature.friends.api.FriendProfileDestination
 import com.dps.setry.feature.friends.api.FriendRequestsDestination
+import com.dps.setry.feature.friends.api.FindFriendsFromContactsDestination
 import com.dps.setry.feature.friends.api.FriendInviteShareDestination
 import com.dps.setry.feature.friends.api.FriendsDestination
 import dagger.Module
@@ -102,8 +105,26 @@ object FriendsNavigationModule {
         filterBalances: FilterFriendBalancesUseCase,
         splitLedger: SplitLedgerUseCase,
         settleUp: SettleUpUseCase,
+        contactDiscovery: ContactDiscoveryRepository,
+        deviceContacts: DeviceContactsReader,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
+            entry<FindFriendsFromContactsDestination> {
+                val model: ContactsMatchingViewModel = viewModel(
+                    factory = friendViewModelFactory {
+                        ContactsMatchingViewModel(contactDiscovery, deviceContacts, sendRequest)
+                    },
+                )
+                val state by model.state.collectAsStateWithLifecycle()
+                ContactsMatchingScreen(
+                    state = state,
+                    onBack = navigator::navigateBack,
+                    onDiscoverableChange = model::setDiscoverable,
+                    onScan = model::scan,
+                    onPermissionDenied = model::permissionDenied,
+                    onAddFriend = model::addFriend,
+                )
+            }
             entry<FriendsDestination> {
                 val model: FriendsViewModel = viewModel(
                     factory = friendViewModelFactory {
@@ -149,6 +170,7 @@ object FriendsNavigationModule {
                     onCancelRemote = model::cancelRemote,
                     onRequests = { navigator.navigate(FriendRequestsDestination) },
                     onInvite = { navigator.navigate(FriendInviteShareDestination) },
+                    onFindContacts = { navigator.navigate(FindFriendsFromContactsDestination) },
                     onProfile = { navigator.navigate(AccountDestination) },
                     onSignIn = {
                         navigator.navigate(ContextualGoogleSignInDestination(AuthenticationReason.Friends))

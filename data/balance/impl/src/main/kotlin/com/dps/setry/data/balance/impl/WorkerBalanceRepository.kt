@@ -150,6 +150,7 @@ internal fun WorkerNetworkError.toFailure(): BalanceFailure = when (this) {
         body.contains("PAYMENT_ALREADY_RESOLVED") -> BalanceFailure.AlreadyResolved
         body.contains("PAYMENT_ACTION_NOT_ALLOWED") -> BalanceFailure.NotAllowed
         body.contains("RELATIONSHIP_NOT_FOUND") -> BalanceFailure.NotFriends
+        statusCode == 429 -> BalanceFailure.RateLimited
         statusCode == 503 -> BalanceFailure.Unavailable
         else -> BalanceFailure.Unknown
     }

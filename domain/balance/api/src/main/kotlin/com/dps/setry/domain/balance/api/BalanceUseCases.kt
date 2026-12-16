@@ -11,6 +11,23 @@ interface FilterFriendBalancesUseCase {
     operator fun invoke(friends: List<FriendBalance>, filter: BalanceFilter, query: String): List<FriendBalance>
 
     fun direction(friend: FriendBalance): BalanceDirection
+
+    /**
+     * Home's "Settle up next" (Figma ui v2 › 09): friends with an open balance, largest converted
+     * total first. Friends whose total can't be converted follow in the order given.
+     */
+    fun settleUpNext(friends: List<FriendBalance>, limit: Int = 3): List<FriendBalance>
+}
+
+/**
+ * The currency totals are shown in: the user's saved default when it is a real currency, else the
+ * locale's, else USD.
+ */
+fun resolveDisplayCurrency(saved: String?, locale: java.util.Locale): String {
+    fun valid(code: String?) = code?.takeIf { runCatching { java.util.Currency.getInstance(it) }.isSuccess }
+    return valid(saved)
+        ?: valid(runCatching { java.util.Currency.getInstance(locale).currencyCode }.getOrNull())?.takeUnless { it == "XXX" }
+        ?: "USD"
 }
 
 /** Friend detail sections (Figma ui v2 › 20, 23). */
@@ -47,4 +64,17 @@ interface SettleUpUseCase {
 
     /** Null when [amountMinor] can be recorded for [option]. */
     fun validate(option: SettleOption, amountMinor: Long): SettleAmountError?
+}
+
+/**
+ * The form a contact's email takes before it leaves the device: trimmed, lowercased, then
+ * SHA-256 as lowercase hex. Must match the Worker's `emailHash`. Returns null for text that is
+ * not an email address, so it is never sent.
+ */
+fun contactEmailHash(email: String): String? {
+    val normalized = email.trim().lowercase(java.util.Locale.ROOT)
+    val at = normalized.indexOf('@')
+    if (at <= 0 || at == normalized.lastIndex || normalized.any { it.isWhitespace() }) return null
+    val digest = java.security.MessageDigest.getInstance("SHA-256").digest(normalized.toByteArray(Charsets.UTF_8))
+    return digest.joinToString("") { byte -> "%02x".format(byte) }
 }

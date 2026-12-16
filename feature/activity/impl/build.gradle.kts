@@ -12,6 +12,8 @@ dependencies {
     implementation(project(":core:navigation:api"))
     implementation(project(":data:account:api"))
     implementation(project(":data:activity:api"))
+    implementation(project(":data:balance:api"))
+    implementation(project(":domain:balance:api"))
     implementation(project(":data:expense:api"))
     implementation(project(":data:social:api"))
     implementation(project(":domain:account:api"))

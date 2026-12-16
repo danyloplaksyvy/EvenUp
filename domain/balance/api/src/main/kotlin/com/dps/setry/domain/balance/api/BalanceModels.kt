@@ -120,6 +120,8 @@ sealed interface BalanceFailure {
     data object AlreadyResolved : BalanceFailure
     data object NotAllowed : BalanceFailure
     data object Unavailable : BalanceFailure
+    /** Too many requests today (for example contact checks); try again later. */
+    data object RateLimited : BalanceFailure
     data object Unknown : BalanceFailure
 }
 

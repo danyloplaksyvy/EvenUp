@@ -21,3 +21,7 @@ data class FriendInvitationDestination(val launchId: Long) : NavKey
 
 @Serializable
 data object BlockedUsersDestination : NavKey
+
+/** Finding Setry friends from the device's contacts (opt-in, hashed). */
+@Serializable
+data object FindFriendsFromContactsDestination : NavKey

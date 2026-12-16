@@ -29,6 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.dps.setry.core.designsystem.api.SetryButton
+import com.dps.setry.core.designsystem.api.SetryButtonSize
+import com.dps.setry.core.designsystem.api.SetryButtonStyle
 import com.dps.setry.core.designsystem.api.SetryPrimaryButton
 import com.dps.setry.core.designsystem.api.SetryProfileAvatar
 import com.dps.setry.core.designsystem.api.SetryTheme
@@ -36,6 +39,8 @@ import com.dps.setry.core.designsystem.api.SetryTopBar
 import com.dps.setry.core.model.UserId
 import com.dps.setry.domain.activity.api.ActivityEvent
 import com.dps.setry.domain.activity.api.ActivityEventType
+import com.dps.setry.domain.activity.api.ActivityPayment
+import com.dps.setry.domain.activity.api.ActivityPaymentStatus
 import com.dps.setry.domain.activity.api.ActivityTarget
 import com.dps.setry.domain.expense.api.SavedExpense
 import java.text.DateFormat
@@ -53,6 +58,7 @@ internal fun ActivityScreen(
     onSignIn: () -> Unit,
     onSetUp: () -> Unit,
     loadActorAvatar: suspend (UserId) -> ByteArray?,
+    onPaymentAction: (ActivityEvent, Boolean) -> Unit = { _, _ -> },
 ) {
     Column(Modifier.fillMaxSize()) {
         SetryTopBar(stringResource(R.string.activity_title))
@@ -84,9 +90,15 @@ internal fun ActivityScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = SetryTheme.spacing.space24),
                 ) {
-                    if (state.offline || state.error != null) item {
+                    if (state.offline || state.error != null || state.paymentActionFailed) item {
                         Text(
-                            text = stringResource(if (state.offline) R.string.activity_offline else R.string.activity_refresh_failed),
+                            text = stringResource(
+                                when {
+                                    state.offline -> R.string.activity_offline
+                                    state.paymentActionFailed -> R.string.activity_payment_action_failed
+                                    else -> R.string.activity_refresh_failed
+                                },
+                            ),
                             style = SetryTheme.typography.caption,
                             color = SetryTheme.colors.textSecondary,
                             modifier = Modifier.fillMaxWidth().padding(SetryTheme.spacing.space16),
@@ -109,7 +121,13 @@ internal fun ActivityScreen(
                                 )
                             }
                             items(events, key = { it.id.value }) { event ->
-                                ActivityRow(event, onEvent, loadActorAvatar)
+                                ActivityRow(
+                                    event = event,
+                                    onEvent = onEvent,
+                                    loadActorAvatar = loadActorAvatar,
+                                    paymentBusy = event.id in state.busyPaymentEvents,
+                                    onPaymentAction = onPaymentAction,
+                                )
                             }
                         }
                     }
@@ -148,6 +166,8 @@ private fun ActivityRow(
     event: ActivityEvent,
     onEvent: (ActivityEvent) -> Unit,
     loadActorAvatar: suspend (UserId) -> ByteArray?,
+    paymentBusy: Boolean = false,
+    onPaymentAction: (ActivityEvent, Boolean) -> Unit = { _, _ -> },
 ) {
     val actionable = event.target !is ActivityTarget.Unavailable
     val actor = event.actor
@@ -176,11 +196,36 @@ private fun ActivityRow(
                     color = SetryTheme.colors.textSecondary,
                 )
             }
+            event.payment?.let { payment -> PaymentNoteDetail(payment) }
             Text(
                 DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(event.occurredAtEpochMillis)),
                 style = SetryTheme.typography.caption,
                 color = SetryTheme.colors.textTertiary,
             )
+            val payment = event.payment
+            // Only the note for the recording can be acted on; later notes describe the outcome.
+            if (event.type == ActivityEventType.PAYMENT_RECORDED && payment?.canConfirm == true) {
+                Row(
+                    modifier = Modifier.padding(top = SetryTheme.spacing.space8),
+                    horizontalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
+                ) {
+                    SetryButton(
+                        text = stringResource(R.string.activity_payment_confirm),
+                        onClick = { onPaymentAction(event, true) },
+                        size = SetryButtonSize.M,
+                        enabled = !paymentBusy,
+                    )
+                    if (payment.canMarkNotReceived) {
+                        SetryButton(
+                            text = stringResource(R.string.activity_payment_reject),
+                            onClick = { onPaymentAction(event, false) },
+                            style = SetryButtonStyle.Secondary,
+                            size = SetryButtonSize.M,
+                            enabled = !paymentBusy,
+                        )
+                    }
+                }
+            }
         }
         if (actionable) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
@@ -197,6 +242,37 @@ private fun eventCopy(event: ActivityEvent): String = when (event.type) {
     ActivityEventType.FRIENDSHIP_CREATED -> stringResource(
         R.string.activity_friendship_created,
         event.actor?.displayName.orEmpty(),
+    )
+    ActivityEventType.PAYMENT_RECORDED -> stringResource(
+        if (event.payment?.youPaid == true) R.string.activity_payment_recorded_you_paid
+        else R.string.activity_payment_recorded_they_paid,
+        event.actor?.displayName.orEmpty(),
+    )
+    ActivityEventType.PAYMENT_CONFIRMED -> stringResource(R.string.activity_payment_confirmed, event.actor?.displayName.orEmpty())
+    ActivityEventType.PAYMENT_UNDONE -> stringResource(R.string.activity_payment_undone, event.actor?.displayName.orEmpty())
+    ActivityEventType.PAYMENT_NOT_RECEIVED -> stringResource(
+        R.string.activity_payment_not_received,
+        event.actor?.displayName.orEmpty(),
+    )
+}
+
+@Composable
+private fun PaymentNoteDetail(payment: ActivityPayment) {
+    val method = when (payment.method) {
+        "CASH" -> stringResource(R.string.activity_payment_cash)
+        "BANK_TRANSFER" -> stringResource(R.string.activity_payment_bank)
+        else -> null
+    }
+    val status = when (payment.status) {
+        ActivityPaymentStatus.CONFIRMED -> stringResource(R.string.activity_payment_status_confirmed)
+        ActivityPaymentStatus.UNDONE -> stringResource(R.string.activity_payment_status_undone)
+        ActivityPaymentStatus.NOT_RECEIVED -> stringResource(R.string.activity_payment_status_not_received)
+        ActivityPaymentStatus.RECORDED -> null
+    }
+    Text(
+        listOfNotNull(formatMoney(payment.amountMinor, payment.currency), method, status).joinToString(" · "),
+        style = SetryTheme.typography.caption,
+        color = SetryTheme.colors.textSecondary,
     )
 }
 

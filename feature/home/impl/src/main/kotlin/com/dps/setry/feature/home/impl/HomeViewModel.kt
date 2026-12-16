@@ -8,17 +8,24 @@ import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.domain.account.api.Account
 import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.data.balance.api.BalanceRepository
+import com.dps.setry.domain.balance.api.BalancesOverview
+import com.dps.setry.domain.balance.api.FilterFriendBalancesUseCase
+import com.dps.setry.domain.balance.api.FriendBalance
+import com.dps.setry.domain.balance.api.OverallBalance
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
- * Home before balances exist (Redesign v2, Phase 1): greeting, avatar character, and the
- * Activity unread count for the bell. Amounts arrive with the Phase 3 balance read model.
+ * Home (Figma ui v2 › 08, 09): greeting, avatar character, the Activity unread count for the
+ * bell and, once balances with friends exist, the overall numbers and "Settle up next".
  */
 internal data class HomeUiState(
     /** First name for "Hi, name"; null shows the anonymous greeting. */
@@ -26,14 +33,36 @@ internal data class HomeUiState(
     /** Stable key that picks the avatar character; null uses the default character. */
     val characterKey: String? = null,
     val activityUnreadCount: Int = 0,
+    /** Null until balances are known; Home then shows the first-open state, never a guess. */
+    val balances: HomeBalances? = null,
 )
 
-internal fun homeUiState(session: AccountSessionState, activityUnreadCount: Int): HomeUiState {
+internal data class HomeBalances(
+    val overall: OverallBalance,
+    val settleNext: List<FriendBalance>,
+) {
+    /** Positive: overall you get money back; negative: overall you owe. */
+    val netMinor: Long get() = overall.owedToYouMinor - overall.youOweMinor
+}
+
+internal fun homeUiState(
+    session: AccountSessionState,
+    activityUnreadCount: Int,
+    overview: BalancesOverview? = null,
+    settleUpNext: (List<FriendBalance>) -> List<FriendBalance> = { emptyList() },
+): HomeUiState {
     val account = session.signedInAccount() ?: return HomeUiState()
+    val overall = overview?.overall
     return HomeUiState(
         firstName = account.profile?.displayName?.firstName(),
         characterKey = account.id.value,
         activityUnreadCount = activityUnreadCount.coerceAtLeast(0),
+        // Numbers appear only with at least one Setry friend and a total in the user's currency.
+        balances = if (overview != null && overall != null && overview.friends.isNotEmpty()) {
+            HomeBalances(overall, settleUpNext(overview.friends))
+        } else {
+            null
+        },
     )
 }
 
@@ -47,16 +76,43 @@ internal fun String.firstName(): String? = trim().split(Regex("\\s+")).firstOrNu
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class HomeViewModel(
-    accounts: AccountRepository,
+    private val accounts: AccountRepository,
     activity: ActivityRepository,
+    private val balances: BalanceRepository? = null,
+    private val displayCurrency: suspend () -> String = { "USD" },
+    private val filterBalances: FilterFriendBalancesUseCase? = null,
 ) : ViewModel() {
     val state: StateFlow<HomeUiState> = accounts.observeSession()
         .flatMapLatest { session ->
             val owner = session.signedInAccount()?.let { UserId(it.id.value) }
-            if (owner == null) flowOf(homeUiState(session, 0))
-            else activity.observeUnreadCount(owner).map { unread -> homeUiState(session, unread) }
+            if (owner == null) {
+                flowOf(homeUiState(session, 0))
+            } else {
+                combine(
+                    activity.observeUnreadCount(owner),
+                    balances?.observeOverview(owner) ?: flowOf(null),
+                ) { unread, overview ->
+                    homeUiState(session, unread, overview) { friends ->
+                        filterBalances?.settleUpNext(friends).orEmpty()
+                    }
+                }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        val repository = balances ?: return
+        viewModelScope.launch {
+            val owner = accounts.observeSession().first().signedInAccount()?.let { UserId(it.id.value) }
+                ?: return@launch
+            // A failed refresh keeps whatever was cached; Home never shows an error for numbers.
+            repository.refresh(owner, displayCurrency())
+        }
+    }
 }
 
 internal inline fun <reified T : ViewModel> homeViewModelFactory(crossinline create: () -> T) =

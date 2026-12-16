@@ -193,4 +193,19 @@
     <string name="friends_status_user_blocked">User blocked.</string>
     <string name="friends_status_user_unblocked">User unblocked.</string>
     <string name="friends_status_invite_created">Invitation ready.</string>
+    <string name="contacts_title">Find friends from contacts</string>
+    <string name="contacts_explanation">Setry checks the email addresses in your contacts against people on Setry who chose to be findable. Addresses are scrambled on your phone before anything is sent, and Setry keeps none of them. Names and phone numbers never leave your phone.</string>
+    <string name="contacts_findable">Let people who have my email find me</string>
+    <string name="contacts_check">Check my contacts</string>
+    <string name="contacts_permission_denied">Setry needs access to your contacts to check them. You can allow it in Settings, or invite friends with a link instead.</string>
+    <string name="contacts_none">None of your contacts are findable on Setry yet. Invite them with a link.</string>
+    <string name="contacts_found">On Setry</string>
+    <string name="contacts_add">Add</string>
+    <string name="contacts_requested">Requested</string>
+    <string name="contacts_already_friends">Friends</string>
+    <string name="contacts_request_failed">Couldn\'t send the friend request. Try again.</string>
+    <string name="contacts_offline">You\'re offline. Try again when you\'re connected.</string>
+    <string name="contacts_limit">You\'ve checked your contacts several times today. Try again tomorrow.</string>
+    <string name="contacts_unavailable">Finding friends from contacts isn\'t available right now.</string>
+    <string name="contacts_failed">Something went wrong. Try again.</string>
 </resources>

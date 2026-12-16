@@ -13,6 +13,8 @@ import com.dps.setry.domain.balance.api.PaymentMethod
 import com.dps.setry.domain.balance.api.PaymentStatus
 import com.dps.setry.domain.balance.api.SettleAmountError
 import com.dps.setry.domain.balance.api.SettleOption
+import com.dps.setry.domain.balance.api.contactEmailHash
+import com.dps.setry.domain.balance.api.resolveDisplayCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -36,6 +38,41 @@ class BalanceUseCasesTest {
         assertEquals(listOf(jaime), filter(everyone, BalanceFilter.YouOwe, ""))
         assertEquals(listOf(ervin), filter(everyone, BalanceFilter.Settled, ""))
         assertEquals(BalanceDirection.Mixed, filter.direction(mixedUnknown))
+    }
+
+    @Test
+    fun `settle up next skips settled friends and puts the largest converted total first`() {
+        val withTotals = listOf(
+            jaime.copy(total = ConvertedTotal("USD", -2400, approximate = false)),
+            ervin,
+            mixedUnknown,
+            maryann.copy(total = ConvertedTotal("USD", 6200, approximate = false)),
+        )
+
+        assertEquals(
+            listOf("maryann", "jaime", "nova"),
+            filter.settleUpNext(withTotals).map { it.friend.username },
+        )
+        assertEquals(listOf("maryann"), filter.settleUpNext(withTotals, limit = 1).map { it.friend.username })
+    }
+
+    @Test
+    fun `display currency falls back from the saved code to the locale to USD`() {
+        assertEquals("EUR", resolveDisplayCurrency("EUR", java.util.Locale.US))
+        assertEquals("USD", resolveDisplayCurrency("NOPE", java.util.Locale.US))
+        assertEquals("GBP", resolveDisplayCurrency(null, java.util.Locale.UK))
+        assertEquals("USD", resolveDisplayCurrency(null, java.util.Locale.ROOT))
+    }
+
+    @Test
+    fun `contact emails are normalized and hashed like the Worker, and non-emails are dropped`() {
+        // sha256("alice@example.com")
+        val expected = "ff8d9819fc0e12bf0d24892e45987e249a28dce836a85cad60e28eaaa8c6d976"
+        assertEquals(expected, contactEmailHash("alice@example.com"))
+        assertEquals(expected, contactEmailHash("  Alice@Example.COM "))
+        assertNull(contactEmailHash("not an email"))
+        assertNull(contactEmailHash("@example.com"))
+        assertNull(contactEmailHash("alice@"))
     }
 
     @Test

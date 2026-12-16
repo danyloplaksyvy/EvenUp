@@ -8,9 +8,12 @@ import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.data.expense.api.ExpenseRepository
 import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.domain.activity.api.ActivityEvent
+import com.dps.setry.domain.activity.api.ActivityEventId
 import com.dps.setry.domain.activity.api.ActivityFailure
 import com.dps.setry.domain.activity.api.ActivityFeed
 import com.dps.setry.domain.activity.api.ActivityResult
+import com.dps.setry.domain.activity.api.ActivityTarget
 import com.dps.setry.domain.expense.api.SavedExpense
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,12 +33,20 @@ internal data class ActivityUiState(
     val isLoadingMore: Boolean = false,
     val error: ActivityFailure? = null,
     val offline: Boolean = false,
+    val busyPaymentEvents: Set<ActivityEventId> = emptySet(),
+    val paymentActionFailed: Boolean = false,
 )
+
+/** Confirms (true) or rejects (false) a recorded payment; returns whether the server accepted it. */
+internal typealias PaymentResponder = suspend (owner: UserId, paymentId: String, confirm: Boolean) -> Boolean
 
 internal class ActivityViewModel(
     accounts: AccountRepository,
     private val repository: ActivityRepository,
+    private val respondToPayment: PaymentResponder = { _, _, _ -> false },
 ) : ViewModel() {
+    private val busyPayments = MutableStateFlow<Set<ActivityEventId>>(emptySet())
+    private val paymentFailed = MutableStateFlow(false)
     private val owner = MutableStateFlow<UserId?>(null)
     private val access = MutableStateFlow(ActivityAccess.RESOLVING)
     private val refreshing = MutableStateFlow(false)
@@ -51,6 +62,10 @@ internal class ActivityViewModel(
         ActivityUiState(resolvedAccess, cached, isRefreshing, isLoadingMore, failure)
     }.combine(offline) { current, isOffline ->
         current.copy(offline = isOffline)
+    }.combine(busyPayments) { current, busy ->
+        current.copy(busyPaymentEvents = busy)
+    }.combine(paymentFailed) { current, failed ->
+        current.copy(paymentActionFailed = failed)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
 
     init {
@@ -70,6 +85,20 @@ internal class ActivityViewModel(
                     else -> ActivityAccess.UNAVAILABLE
                 }
             }
+        }
+    }
+
+    fun respond(event: ActivityEvent, confirm: Boolean) {
+        val active = owner.value ?: return
+        val target = event.target as? ActivityTarget.Payment ?: return
+        if (event.id in busyPayments.value) return
+        viewModelScope.launch {
+            busyPayments.value = busyPayments.value + event.id
+            paymentFailed.value = false
+            val accepted = respondToPayment(active, target.paymentId, confirm)
+            // The feed shows each payment's current status, so a refresh updates the note.
+            if (accepted) repository.refresh(active) else paymentFailed.value = true
+            busyPayments.value = busyPayments.value - event.id
         }
     }
 

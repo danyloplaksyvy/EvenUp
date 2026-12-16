@@ -6,6 +6,7 @@ import com.dps.setry.core.network.api.WorkerApiResult
 import com.dps.setry.core.network.api.WorkerNetworkError
 import com.dps.setry.data.activity.api.ActivityCacheLifecycle
 import com.dps.setry.data.activity.api.ActivityRepository
+import com.dps.setry.domain.activity.api.ActivityEventType
 import com.dps.setry.domain.activity.api.ActivityFailure
 import com.dps.setry.domain.activity.api.ActivityFeed
 import com.dps.setry.domain.activity.api.ActivityResult
@@ -74,7 +75,8 @@ class WorkerActivityRepository(
                     pendingSeenCursor = previous?.pendingSeenCursor,
                     lastSuccessfulSyncEpochMillis = nowEpochMillis(),
                 )
-                val entities = page.events.map { it.toEntity(owner) }
+                // Event types this version doesn't know are skipped instead of breaking the whole feed.
+                val entities = page.events.filter { it.type in KNOWN_EVENT_TYPES }.map { it.toEntity(owner) }
                 if (replace) store.replace(owner, entities, state) else store.append(entities, state)
             }.fold(
                 onSuccess = { ActivityResult.Success(Unit) },
@@ -138,6 +140,7 @@ private data class ActivityEventDto(
     val target: ActivityTargetDto,
     val occurredAt: String,
     val expense: ActivityExpenseDto? = null,
+    val payment: ActivityPaymentDto? = null,
 ) {
     fun toEntity(owner: UserId) = ActivityEventEntity(
         ownerUserId = owner.value,
@@ -153,8 +156,25 @@ private data class ActivityEventDto(
         expenseAmountMinor = expense?.amountMinor,
         expenseCurrency = expense?.currency,
         expenseDate = expense?.date,
+        paymentAmountMinor = payment?.amountMinor,
+        paymentCurrency = payment?.currency,
+        paymentMethod = payment?.method,
+        paymentStatus = payment?.status,
+        paymentYouPaid = payment?.direction?.let { it == "YOU_PAID" },
+        paymentRecordedByYou = payment?.recordedByYou,
     )
 }
+
+private val KNOWN_EVENT_TYPES = ActivityEventType.entries.map { it.name }.toSet()
+
+@Serializable private data class ActivityPaymentDto(
+    val amountMinor: Long,
+    val currency: String,
+    val method: String,
+    val status: String,
+    val direction: String,
+    val recordedByYou: Boolean = false,
+)
 
 @Serializable private data class ActivityActorDto(
     val userId: String,

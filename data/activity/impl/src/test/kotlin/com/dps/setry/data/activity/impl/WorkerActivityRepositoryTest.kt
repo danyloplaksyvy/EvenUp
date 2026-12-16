@@ -6,12 +6,15 @@ import com.dps.setry.core.network.api.WorkerApiResponse
 import com.dps.setry.core.network.api.WorkerApiResult
 import com.dps.setry.core.network.api.WorkerBinaryResult
 import com.dps.setry.core.network.api.WorkerNetworkError
+import com.dps.setry.domain.activity.api.ActivityPaymentStatus
 import com.dps.setry.domain.activity.api.ActivityResult
+import com.dps.setry.domain.activity.api.ActivityTarget
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,6 +74,52 @@ class WorkerActivityRepositoryTest {
 
         assertNull(store.state(owner)?.pendingSeenCursor)
         assertEquals(2, client.seenCalls)
+    }
+
+    @Test
+    fun `payment notes map with their actions and unknown event types are skipped`() = runTest {
+        val client = FakeClient().apply {
+            getResults += WorkerApiResult.Success(
+                WorkerApiResponse(
+                    200,
+                    """{
+                      "events":[
+                        {"id":"p-1","type":"PAYMENT_RECORDED",
+                         "actor":{"userId":"friend-1","displayName":"Alice"},
+                         "target":{"kind":"PAYMENT","id":"payment-1"},
+                         "occurredAt":"2026-12-16T10:00:00Z",
+                         "payment":{"amountMinor":2500,"currency":"EUR","method":"CASH","status":"RECORDED",
+                                    "direction":"THEY_PAID","recordedByYou":false}},
+                        {"id":"p-2","type":"PAYMENT_RECORDED",
+                         "actor":{"userId":"friend-2","displayName":"Bo"},
+                         "target":{"kind":"PAYMENT","id":"payment-2"},
+                         "occurredAt":"2026-12-16T09:00:00Z",
+                         "payment":{"amountMinor":900,"currency":"USD","method":"BANK_TRANSFER","status":"RECORDED",
+                                    "direction":"YOU_PAID","recordedByYou":false}},
+                        {"id":"x-1","type":"SOMETHING_NEW","target":{"kind":"OTHER"},"occurredAt":"2026-12-16T08:00:00Z"}
+                      ],
+                      "unreadCount":2
+                    }""".trimIndent(),
+                ),
+            )
+        }
+        val repository = WorkerActivityRepository(client, RoomActivityStore(FakeDao()), enabled = true)
+        val owner = UserId("owner")
+
+        assertTrue(repository.refresh(owner) is ActivityResult.Success)
+
+        val events = repository.observeFeed(owner).first().events.associateBy { it.id.value }
+        assertEquals(setOf("p-1", "p-2"), events.keys)
+        val theyPaid = events.getValue("p-1")
+        assertEquals(ActivityTarget.Payment("payment-1", UserId("friend-1")), theyPaid.target)
+        assertEquals(2500L, theyPaid.payment?.amountMinor)
+        assertTrue(theyPaid.payment!!.canConfirm)
+        assertTrue(theyPaid.payment!!.canMarkNotReceived)
+        // When the friend recorded that you paid them, you can confirm but not reject it.
+        val youPaid = events.getValue("p-2").payment!!
+        assertTrue(youPaid.canConfirm)
+        assertFalse(youPaid.canMarkNotReceived)
+        assertEquals(ActivityPaymentStatus.RECORDED, youPaid.status)
     }
 
     private fun successPage(

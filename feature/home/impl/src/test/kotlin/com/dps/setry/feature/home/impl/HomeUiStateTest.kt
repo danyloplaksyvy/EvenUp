@@ -10,6 +10,13 @@ import com.dps.setry.domain.account.api.Profile
 import com.dps.setry.domain.account.api.ProfileAvatar
 import com.dps.setry.domain.account.api.ProfileVersion
 import com.dps.setry.domain.account.api.Username
+import com.dps.setry.core.model.UserId
+import com.dps.setry.domain.balance.api.BalanceFriend
+import com.dps.setry.domain.balance.api.BalancesOverview
+import com.dps.setry.domain.balance.api.ConvertedTotal
+import com.dps.setry.domain.balance.api.CurrencyAmount
+import com.dps.setry.domain.balance.api.FriendBalance
+import com.dps.setry.domain.balance.api.OverallBalance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -54,6 +61,27 @@ class HomeUiStateTest {
     @Test
     fun `negative unread count never reaches the badge`() {
         assertEquals(0, homeUiState(AccountSessionState.Ready(account("Olha")), -2).activityUnreadCount)
+    }
+
+    @Test
+    fun `numbers appear only with friends and a known overall total`() {
+        val session = AccountSessionState.Ready(account("Olha"))
+        val overall = OverallBalance("USD", owedToYouMinor = 11050, youOweMinor = 3600, approximate = false)
+        val friend = FriendBalance(
+            friend = BalanceFriend(UserId("f-1"), "Jaime Torphy", "jaime", avatarAvailable = false),
+            lastExpenseTitle = "Taxi from airport",
+            balances = listOf(CurrencyAmount("USD", -2400)),
+            total = ConvertedTotal("USD", -2400, approximate = false),
+        )
+
+        val ready = homeUiState(session, 0, BalancesOverview("USD", null, listOf(friend), overall)) { it }
+        assertEquals(7450L, ready.balances?.netMinor)
+        assertEquals(listOf(friend), ready.balances?.settleNext)
+
+        // No friends yet, or a missing exchange rate: first-open Home, never a guessed number.
+        assertNull(homeUiState(session, 0, BalancesOverview("USD", null, emptyList(), overall)).balances)
+        assertNull(homeUiState(session, 0, BalancesOverview("USD", null, listOf(friend), null)).balances)
+        assertNull(homeUiState(session, 0, null).balances)
     }
 
     private fun account(name: String?) = Account(

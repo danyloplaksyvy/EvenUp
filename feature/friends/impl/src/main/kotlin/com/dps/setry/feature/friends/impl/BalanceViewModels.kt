@@ -6,6 +6,7 @@ import com.dps.setry.core.model.UserId
 import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.balance.api.BalanceRepository
 import com.dps.setry.data.expenseinput.api.AiExpensePreferencesRepository
+import com.dps.setry.domain.balance.api.resolveDisplayCurrency
 import com.dps.setry.domain.balance.api.BalanceDirection
 import com.dps.setry.domain.balance.api.BalanceFailure
 import com.dps.setry.domain.balance.api.BalanceFilter
@@ -41,9 +42,7 @@ import kotlinx.coroutines.launch
 
 /** The user's default currency for converted totals: the one they last used, else the locale's. */
 internal suspend fun AiExpensePreferencesRepository.displayCurrency(): String =
-    getDefaultCurrency()?.takeIf { code -> runCatching { Currency.getInstance(code) }.isSuccess }
-        ?: runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrNull()?.takeUnless { it == "XXX" }
-        ?: "USD"
+    resolveDisplayCurrency(getDefaultCurrency(), Locale.getDefault())
 
 data class FriendBalancesUiState(
     val overview: BalancesOverview? = null,

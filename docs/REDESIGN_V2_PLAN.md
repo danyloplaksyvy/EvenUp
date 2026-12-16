@@ -196,7 +196,7 @@ Steps (one commit each, checked on the emulator and with backend tests):
 - 3e (done 2026-12-15; also includes the Settle up sheet and All square with Undo) Friends v2: list with search, chips and balances; first open ("Splitting takes two",
   Share invite link, Find from contacts); friend detail for "You owe" and "Owes you" with the
   character header, Settle up / Add expense, Mark as paid, and the "…" menu (remove, block).
-- 3f (next) Payment notes in Activity with Confirm / Not received, and Home numbers (overall, you get
+- 3f (done 2026-12-16) Payment notes in Activity with Confirm / Not received, and Home numbers (overall, you get
   back, you owe, settle up next). Contacts matching (opt-in setting, permission, match list).
 - 3g Push notifications (Firebase Cloud Messaging, already in the Firebase project) for payment
   notes, then "Send a reminder" (one per friend per 24 hours, only when they owe you).

@@ -17,6 +17,8 @@ import com.dps.setry.domain.activity.api.ActivityEvent
 import com.dps.setry.domain.activity.api.ActivityEventId
 import com.dps.setry.domain.activity.api.ActivityEventType
 import com.dps.setry.domain.activity.api.ActivityFeed
+import com.dps.setry.domain.activity.api.ActivityPayment
+import com.dps.setry.domain.activity.api.ActivityPaymentStatus
 import com.dps.setry.domain.activity.api.ActivityTarget
 import com.dps.setry.domain.social.api.FriendRequestId
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +39,12 @@ internal data class ActivityEventEntity(
     val expenseAmountMinor: Long?,
     val expenseCurrency: String?,
     val expenseDate: String?,
+    val paymentAmountMinor: Long? = null,
+    val paymentCurrency: String? = null,
+    val paymentMethod: String? = null,
+    val paymentStatus: String? = null,
+    val paymentYouPaid: Boolean? = null,
+    val paymentRecordedByYou: Boolean? = null,
 )
 
 @Entity(tableName = "activity_feed_state")
@@ -124,7 +132,7 @@ internal interface ActivityDao {
 
 @Database(
     entities = [ActivityEventEntity::class, ActivityFeedStateEntity::class, ActivityCacheSessionEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 internal abstract class ActivityDatabase : RoomDatabase() {
@@ -164,7 +172,10 @@ class RoomActivityStore internal constructor(private val dao: ActivityDao) {
                 context.applicationContext,
                 ActivityDatabase::class.java,
                 "setry_activity_cache.db",
-            ).build().dao(),
+            )
+                // The feed is a cache of the server; a schema change simply refetches it.
+                .fallbackToDestructiveMigration(dropAllTables = true)
+                .build().dao(),
         )
     }
 }
@@ -181,6 +192,11 @@ private fun ActivityEventEntity.toDomain(): ActivityEvent = ActivityEvent(
             ?: ActivityTarget.Unavailable
         "FRIEND_PROFILE" -> targetId?.let { ActivityTarget.FriendProfile(UserId(it)) }
             ?: ActivityTarget.Unavailable
+        "PAYMENT" -> if (targetId != null && actorUserId != null) {
+            ActivityTarget.Payment(targetId, UserId(actorUserId))
+        } else {
+            ActivityTarget.Unavailable
+        }
         else -> ActivityTarget.Unavailable
     },
     occurredAtEpochMillis = occurredAtEpochMillis,
@@ -188,4 +204,19 @@ private fun ActivityEventEntity.toDomain(): ActivityEvent = ActivityEvent(
     expenseAmountMinor = expenseAmountMinor,
     expenseCurrency = expenseCurrency,
     expenseDate = expenseDate,
+    payment = paymentAmountMinor?.let { amount ->
+        val status = paymentStatus?.let { runCatching { ActivityPaymentStatus.valueOf(it) }.getOrNull() }
+        if (paymentCurrency == null || status == null) {
+            null
+        } else {
+            ActivityPayment(
+                amountMinor = amount,
+                currency = paymentCurrency,
+                method = paymentMethod.orEmpty(),
+                status = status,
+                youPaid = paymentYouPaid == true,
+                recordedByYou = paymentRecordedByYou == true,
+            )
+        }
+    },
 )

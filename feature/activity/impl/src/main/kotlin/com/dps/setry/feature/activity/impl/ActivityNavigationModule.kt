@@ -8,9 +8,12 @@ import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
 import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
+import com.dps.setry.data.balance.api.BalanceRepository
 import com.dps.setry.data.expense.api.ExpenseRepository
 import com.dps.setry.data.social.api.PublicSocialAvatarRepository
 import com.dps.setry.domain.activity.api.ActivityTarget
+import com.dps.setry.domain.balance.api.BalanceResult
+import com.dps.setry.domain.balance.api.PaymentAction
 import com.dps.setry.domain.social.api.SocialResult
 import com.dps.setry.feature.account.api.AccountActivationReason
 import com.dps.setry.feature.account.api.AccountSetupDestination
@@ -37,11 +40,17 @@ object ActivityNavigationModule {
         activity: ActivityRepository,
         expenses: ExpenseRepository,
         avatars: PublicSocialAvatarRepository,
+        balances: BalanceRepository,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
             entry<ActivityDestination> {
                 val model: ActivityViewModel = viewModel(
-                    factory = activityViewModelFactory { ActivityViewModel(accounts, activity) },
+                    factory = activityViewModelFactory {
+                        ActivityViewModel(accounts, activity) { owner, paymentId, confirm ->
+                            val action = if (confirm) PaymentAction.Confirm else PaymentAction.NotReceived
+                            balances.changePayment(owner, paymentId, action) is BalanceResult.Success
+                        }
+                    },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
                 LaunchedEffect(state.feed.lastSuccessfulSyncEpochMillis) { model.firstPageDisplayed() }
@@ -54,6 +63,7 @@ object ActivityNavigationModule {
                             is ActivityTarget.Expense -> navigator.navigate(ActivityExpenseDestination(target.expenseId))
                             is ActivityTarget.FriendRequest -> navigator.navigate(FriendRequestsDestination)
                             is ActivityTarget.FriendProfile -> navigator.navigate(FriendProfileDestination(target.userId.value))
+                            is ActivityTarget.Payment -> navigator.navigate(FriendProfileDestination(target.friendUserId.value))
                             ActivityTarget.Unavailable -> Unit
                         }
                     },
@@ -63,6 +73,7 @@ object ActivityNavigationModule {
                     onSetUp = {
                         navigator.navigate(AccountSetupDestination(AccountActivationReason.Friends))
                     },
+                    onPaymentAction = model::respond,
                     loadActorAvatar = { userId ->
                         (avatars.loadAvatar(userId) as? SocialResult.Success)?.value
                     },

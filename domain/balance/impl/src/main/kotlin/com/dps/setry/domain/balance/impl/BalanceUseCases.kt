@@ -44,6 +44,13 @@ class DefaultFilterFriendBalancesUseCase @Inject constructor() : FilterFriendBal
             else -> BalanceDirection.Mixed
         }
     }
+
+    override fun settleUpNext(friends: List<FriendBalance>, limit: Int): List<FriendBalance> {
+        val open = friends.filter { direction(it) != BalanceDirection.Settled }
+        val (converted, unconverted) = open.partition { it.total != null }
+        return (converted.sortedByDescending { kotlin.math.abs(it.total!!.amountMinor) } + unconverted)
+            .take(limit.coerceAtLeast(0))
+    }
 }
 
 class DefaultSplitLedgerUseCase @Inject constructor() : SplitLedgerUseCase {
