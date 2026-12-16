@@ -197,6 +197,8 @@ dependencies {
     implementation(project(":core:speech:impl"))
     implementation(project(":core:auth:api"))
     implementation(project(":core:auth:impl"))
+    implementation(project(":core:push:api"))
+    implementation(project(":core:push:impl"))
     implementation(project(":core:database:api"))
     implementation(project(":core:database:impl"))
     implementation(project(":data:account:api"))

@@ -1,5 +1,7 @@
 package com.dps.setry.feature.friends.impl
 
+import java.util.Date
+import java.text.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -235,6 +237,8 @@ internal fun FriendDetailScreen(
     onRetry: () -> Unit,
     onRemove: () -> Unit,
     onBlock: () -> Unit,
+    onRemind: () -> Unit = {},
+    nowEpochMillis: Long = System.currentTimeMillis(),
 ) {
     val c = SetryTheme.colors
     val ledger = balance.ledger
@@ -313,6 +317,7 @@ internal fun FriendDetailScreen(
             Text(text = name, style = SetryTheme.typography.headingM, color = c.textPrimary, textAlign = TextAlign.Center)
             BalanceHeadline(balance)
             DetailActions(balance, addExpense, onSettleUp)
+            ReminderAction(balance, nowEpochMillis, onRemind)
             profile.error?.let { Text(stringResource(R.string.friends_profile_unavailable), style = SetryTheme.typography.captionRegular, color = c.statusDanger) }
             if (balance.failure != null && ledger == null) {
                 Text(stringResource(R.string.balance_detail_unavailable), style = SetryTheme.typography.bodyM, color = c.textSecondary)
@@ -450,6 +455,44 @@ private fun DetailActions(
             onClick = { onSettleUp(PaymentDirection.TheyPaid) },
             style = SetryButtonStyle.Text,
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/**
+ * "Send a reminder" (push only, never automatic): shown when the friend owes you; after one is
+ * sent, says when the next may go.
+ */
+@Composable
+private fun ReminderAction(state: FriendBalanceDetailUiState, nowEpochMillis: Long, onRemind: () -> Unit) {
+    val ledger = state.ledger ?: return
+    if (!ledger.friendOwesYou) return
+    val c = SetryTheme.colors
+    val next = ledger.nextReminderAtEpochMillis
+    when {
+        state.canRemind(nowEpochMillis) -> SetryButton(
+            text = stringResource(R.string.balance_detail_remind),
+            onClick = onRemind,
+            style = SetryButtonStyle.Text,
+            enabled = !state.reminderBusy,
+            leadingIcon = SetryIcon.Bell,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        next != null -> Text(
+            text = stringResource(
+                if (state.reminderSent) R.string.balance_detail_reminded_now else R.string.balance_detail_reminded,
+                DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(next)),
+            ),
+            style = SetryTheme.typography.captionRegular,
+            color = c.textSecondary,
+            textAlign = TextAlign.Center,
+        )
+    }
+    state.reminderFailure?.takeIf { it != BalanceFailure.RateLimited }?.let {
+        Text(
+            stringResource(if (it == BalanceFailure.Offline) R.string.balance_detail_remind_offline else R.string.balance_detail_remind_failed),
+            style = SetryTheme.typography.captionRegular,
+            color = c.statusDanger,
         )
     }
 }

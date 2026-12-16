@@ -23,6 +23,12 @@ interface BalanceRepository {
 
     suspend fun changePayment(owner: UserId, paymentId: String, action: PaymentAction): BalanceResult<LedgerEntry.Payment>
 
+    /**
+     * Sends a push reminder to a friend who owes the user, at most once a day per friend.
+     * Returns when the next one may be sent.
+     */
+    suspend fun sendReminder(owner: UserId, friend: UserId): BalanceResult<Long>
+
     /** Drops cached balances, for sign-out and account switches. */
     fun clear()
 }
@@ -41,4 +47,10 @@ interface ContactDiscoveryRepository {
 interface DeviceContactsReader {
     /** Raw addresses as stored; empty when the permission is missing or there are none. */
     suspend fun emails(): List<String>
+}
+
+/** This device's push registration for the signed-in account. */
+interface PushDeviceRepository {
+    /** Registers or moves [deviceId] with its FCM [token] to the signed-in account. */
+    suspend fun register(deviceId: String, token: String): BalanceResult<Unit>
 }

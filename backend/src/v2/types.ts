@@ -32,6 +32,10 @@ export interface WorkerEnv {
   PRIVACY_VERSION?: string;
   FIREBASE_SERVICE_ACCOUNT_EMAIL?: string;
   FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY?: string;
+  /** Queue that wakes push delivery after a mutation (optional; inline when absent). */
+  OUTBOX_QUEUE?: { send(message: unknown): Promise<void> };
+  /** Test hook for FCM and OAuth calls. */
+  FCM_FETCH?: typeof fetch;
 }
 
 export interface R2ObjectLike {

@@ -218,7 +218,8 @@ friends are listed; balances come only from signed-in expenses where both people
 "currency", "amountMinor" }` and payments `{ "kind": "PAYMENT", "id", "direction":
 "YOU_PAID" | "THEY_PAID", "recordedByYou", "amountMinor", "currency", "method": "CASH" |
 "BANK_TRANSFER", "status": "RECORDED" | "CONFIRMED" | "UNDONE" | "NOT_RECEIVED", "occurredAt",
-"display": { "currency", "rateScaled" } | null }`. Not a friend or blocked: 404.
+"display": { "currency", "rateScaled" } | null }`, and `nextReminderAt` (ISO time when the next
+reminder may be sent, or null when one may be sent now). Not a friend or blocked: 404.
 
 `POST /v2/payments`
 
@@ -246,7 +247,20 @@ up to 1000 hashes, rate-limited per day. Returns `{ "matches": [{ "userId", "dis
 "username", "avatarAvailable", "isFriend" }] }`. Hashes are compared in memory and never stored.
 
 `PUT /v2/push-devices/:deviceId` `{ "fcmToken": "..." }` and `DELETE /v2/push-devices/:deviceId` —
-register or remove this device for push notifications.
+register or remove this device for push notifications. A token moves with its device to the
+account that registered it last.
+
+`POST /v2/balances/:friendUserId/reminders` (no body) — sends the friend a push reminder. Only
+when the friend owes you in at least one currency (`409 NOTHING_OWED`), at most once per friend
+per 24 hours (`429 REMINDER_TOO_SOON`), never automatic, push only (no Activity note, email or
+SMS). Returns `201 { "reminder": { "sentAt", "nextReminderAt" } }`.
+
+Push delivery: `PAYMENT_RECORDED` (to the other person, while still `RECORDED`),
+`PAYMENT_NOT_RECEIVED` (to the recorder) and `PAYMENT_REMINDER` (with what is owed at send time)
+are sent from the outbox through FCM HTTP v1, at most once, never inline in a request. Each
+notification carries `data.friendUserId` (and `data.paymentId` for payments); the app opens that
+friend's balance. Notifications older than 24 hours are dropped; FCM `UNREGISTERED` tokens are
+deleted.
 
 ## GET /health
 

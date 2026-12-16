@@ -4,6 +4,7 @@ import { runAccountMaintenance } from "./v2/account";
 import { publicInviteLanding, runFriendsMaintenance } from "./friends/routes";
 import { runActivityProjection } from "./v2/activity";
 import { runExchangeRateRefresh } from "./v2/rates";
+import { notifyOutbox, runPushDelivery } from "./v2/push";
 import { database } from "./v2/platform";
 import type { WorkerEnv } from "./v2/types";
 
@@ -24,6 +25,12 @@ export default {
       if (v2Response.ok && context && shouldProjectAfterMutation(request)) {
         context.waitUntil(runActivityProjection(env).catch(() => {
           console.error(JSON.stringify({ event: "activity_projection_retry_scheduled", code: "PROJECTION_FAILED" }));
+        }));
+      }
+      if (v2Response.ok && context && shouldPushAfterMutation(request)) {
+        // The cron sweeper sends anything this misses.
+        context.waitUntil(notifyOutbox(env).catch(() => {
+          console.error(JSON.stringify({ event: "push_delivery_retry_scheduled", code: "PUSH_NOTIFY_FAILED" }));
         }));
       }
       return v2Response;
@@ -49,13 +56,51 @@ export default {
     }
     return legacyWorker.fetch(request, env);
   },
-  async scheduled(_controller: unknown, env: WorkerEnv): Promise<void> {
-    await runAccountMaintenance(env);
-    await runFriendsMaintenance(env);
-    await runActivityProjection(env);
-    await runExchangeRateRefresh(env);
+  async scheduled(controller: { cron?: string } | undefined, env: WorkerEnv): Promise<void> {
+    // Every few minutes: catch up on projection and pushes. Hourly: everything else as well.
+    // Jobs run side by side, so one failing job never stops the others.
+    const frequent = controller?.cron === FREQUENT_CRON;
+    const jobs: Array<[string, () => Promise<unknown>]> = [
+      ["activity_projection", () => runActivityProjection(env)],
+      ["push_delivery", () => runPushDelivery(env)],
+    ];
+    if (!frequent) {
+      jobs.push(
+        ["account_maintenance", () => runAccountMaintenance(env)],
+        ["friends_maintenance", () => runFriendsMaintenance(env)],
+        ["exchange_rates", () => runExchangeRateRefresh(env)],
+      );
+    }
+    const started = Date.now();
+    const results = await Promise.allSettled(jobs.map(([, job]) => job()));
+    console.log(JSON.stringify({
+      event: "maintenance_completed",
+      cron: controller?.cron ?? null,
+      durationMs: Date.now() - started,
+      failed: jobs.filter((_, index) => results[index].status === "rejected").map(([name]) => name),
+    }));
+  },
+  /** Outbox queue consumer: each message only wakes delivery, which claims rows itself. */
+  async queue(batch: { messages: Array<{ ack(): void; retry(): void }> }, env: WorkerEnv): Promise<void> {
+    try {
+      await runPushDelivery(env);
+      batch.messages.forEach((message) => message.ack());
+    } catch {
+      console.error(JSON.stringify({ event: "push_delivery_retry_scheduled", code: "QUEUE_DELIVERY_FAILED" }));
+      batch.messages.forEach((message) => message.retry());
+    }
   },
 };
+
+const FREQUENT_CRON = "*/5 * * * *";
+
+function shouldPushAfterMutation(request: Request): boolean {
+  if (request.method !== "POST") return false;
+  const path = new URL(request.url).pathname;
+  return path === "/v2/payments" ||
+    /^\/v2\/payments\/[0-9a-f-]{36}\/not-received$/iu.test(path) ||
+    /^\/v2\/balances\/[0-9a-f-]{36}\/reminders$/iu.test(path);
+}
 
 function shouldProjectAfterMutation(request: Request): boolean {
   if (request.method !== "POST") return false;

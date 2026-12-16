@@ -33,6 +33,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.dps.setry.core.designsystem.api.SetryIcon
+import com.dps.setry.core.push.api.PushExtras
+import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.domain.account.api.AccountSessionState
+import kotlinx.coroutines.flow.first
 import com.dps.setry.core.designsystem.api.SetryTab
 import com.dps.setry.core.designsystem.api.SetryTabBar
 import com.dps.setry.core.designsystem.api.SetryTheme
@@ -48,6 +52,7 @@ import javax.inject.Inject
 import com.dps.setry.data.social.api.FriendInviteInstallReferrer
 import com.dps.setry.data.social.api.PendingFriendInviteRepository
 import com.dps.setry.feature.friends.api.FriendInvitationDestination
+import com.dps.setry.feature.friends.api.FriendProfileDestination
 import com.dps.setry.feature.friends.api.FriendsDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
 import com.dps.setry.feature.expenseflow.impl.navigation.ExpenseFlowCloseEffect
@@ -62,6 +67,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var navigator: SetryNavigator
+
+    @Inject
+    lateinit var accountRepository: AccountRepository
 
     @Inject
     lateinit var entryProviderInstallers: Set<@JvmSuppressWildcards SetryEntryProviderInstaller>
@@ -208,12 +216,36 @@ class MainActivity : ComponentActivity() {
             }
         }
         restoreFriendInvitation(intent)
+        openNotificationTarget(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         restoreFriendInvitation(intent)
+        openNotificationTarget(intent)
+    }
+
+    /** A payment or reminder notification opens that friend's balance. */
+    private fun openNotificationTarget(sourceIntent: Intent?) {
+        if (!BuildConfig.FRIENDS_ENABLED) return
+        val friendUserId = sourceIntent?.getStringExtra(PushExtras.FRIEND_USER_ID)
+            ?.takeIf { NOTIFICATION_USER_ID.matches(it) } ?: return
+        // Consume it so a rotation or a recreated activity doesn't open it again.
+        sourceIntent.removeExtra(PushExtras.FRIEND_USER_ID)
+        lifecycleScope.launch {
+            val session = accountRepository.observeSession().first { it !is AccountSessionState.Resolving }
+            val signedIn = session is AccountSessionState.Ready || session is AccountSessionState.Offline
+            // Signed out (a notification from before sign-out): Friends asks to sign in first.
+            navigator.openDeepLink(
+                TopLevelDestination.FRIENDS,
+                if (signedIn) {
+                    listOf(FriendsDestination, FriendProfileDestination(friendUserId.lowercase()))
+                } else {
+                    listOf(FriendsDestination)
+                },
+            )
+        }
     }
 
     override fun onStart() {
@@ -243,6 +275,8 @@ class MainActivity : ComponentActivity() {
     }
 
 }
+
+private val NOTIFICATION_USER_ID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 /** Tab bar order: Home, Groups, (+), Friends, Activity. Matches [TopLevelDestination]. */
 private val TabOrder = listOf(

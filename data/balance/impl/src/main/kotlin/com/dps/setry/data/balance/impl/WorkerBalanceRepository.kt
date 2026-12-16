@@ -6,6 +6,7 @@ import com.dps.setry.core.network.api.WorkerApiResult
 import com.dps.setry.core.network.api.WorkerNetworkError
 import com.dps.setry.data.balance.api.BalanceRepository
 import com.dps.setry.data.balance.api.ContactDiscoveryRepository
+import com.dps.setry.data.balance.api.PushDeviceRepository
 import com.dps.setry.domain.balance.api.BalanceFailure
 import com.dps.setry.domain.balance.api.BalanceFriend
 import com.dps.setry.domain.balance.api.BalanceResult
@@ -41,7 +42,7 @@ class WorkerBalanceRepository(
     private val enabled: Boolean,
     private val idempotencyKey: () -> String = { "android-${UUID.randomUUID()}" },
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = false },
-) : BalanceRepository, ContactDiscoveryRepository {
+) : BalanceRepository, ContactDiscoveryRepository, PushDeviceRepository {
     private val overviews = MutableStateFlow<Map<String, BalancesOverview>>(emptyMap())
 
     override fun observeOverview(owner: UserId): Flow<BalancesOverview?> = overviews.map { it[owner.value] }
@@ -73,6 +74,18 @@ class WorkerBalanceRepository(
                 ),
             ),
         ) { body -> json.decodeFromString<PaymentEnvelopeDto>(body).payment.toDomain() }
+
+    override suspend fun sendReminder(owner: UserId, friend: UserId): BalanceResult<Long> {
+        require(UUID_PATTERN.matches(friend.value)) { "Friend ID must be a UUID." }
+        return send("POST", "/v2/balances/${friend.value}/reminders", null) { body ->
+            Instant.parse(json.decodeFromString<ReminderEnvelopeDto>(body).reminder.nextReminderAt).toEpochMilli()
+        }
+    }
+
+    override suspend fun register(deviceId: String, token: String): BalanceResult<Unit> {
+        require(UUID_PATTERN.matches(deviceId)) { "Device ID must be a UUID." }
+        return send("PUT", "/v2/push-devices/$deviceId", json.encodeToString(PushDeviceDto(token))) { }
+    }
 
     override suspend fun changePayment(owner: UserId, paymentId: String, action: PaymentAction): BalanceResult<LedgerEntry.Payment> {
         val segment = when (action) {
@@ -150,6 +163,7 @@ internal fun WorkerNetworkError.toFailure(): BalanceFailure = when (this) {
         body.contains("PAYMENT_ALREADY_RESOLVED") -> BalanceFailure.AlreadyResolved
         body.contains("PAYMENT_ACTION_NOT_ALLOWED") -> BalanceFailure.NotAllowed
         body.contains("RELATIONSHIP_NOT_FOUND") -> BalanceFailure.NotFriends
+        body.contains("NOTHING_OWED") -> BalanceFailure.NothingOwed
         statusCode == 429 -> BalanceFailure.RateLimited
         statusCode == 503 -> BalanceFailure.Unavailable
         else -> BalanceFailure.Unknown
@@ -210,7 +224,17 @@ internal data class LedgerDto(
     val balances: List<AmountDto> = emptyList(),
     val total: TotalDto? = null,
     val entries: List<EntryDto> = emptyList(),
+    val nextReminderAt: String? = null,
 )
+
+@Serializable
+internal data class ReminderDto(val sentAt: String, val nextReminderAt: String)
+
+@Serializable
+internal data class ReminderEnvelopeDto(val reminder: ReminderDto)
+
+@Serializable
+internal data class PushDeviceDto(val fcmToken: String)
 
 @Serializable
 internal data class RecordPaymentDto(
@@ -266,6 +290,7 @@ internal fun LedgerDto.toDomain() = FriendLedger(
     displayCurrency = displayCurrency,
     balances = balances.map { it.toDomain() },
     total = total?.toDomain(),
+    nextReminderAtEpochMillis = nextReminderAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
     entries = entries.mapNotNull { entry ->
         when (entry.kind) {
             "EXPENSE" -> LedgerEntry.Expense(

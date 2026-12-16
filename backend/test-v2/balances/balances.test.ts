@@ -5,6 +5,7 @@ import postgres from "postgres";
 import { projectActivityEvents } from "../../src/v2/activity";
 import { discoveryDigest, emailHash, handleBalancesRequest } from "../../src/v2/balances";
 import { handleExpenseRequest } from "../../src/v2/expense";
+import { deliverPendingPushes, formatMinor, type PushMessage, type PushSender, type PushSendResult } from "../../src/v2/push";
 import { convertedTotal, convertMinor, crossRateScaled, currencyDigits, divideHalfEven } from "../../src/v2/money";
 import type { VerifiedIdentity, WorkerEnv } from "../../src/v2/types";
 import { validExpensePayload } from "../../test/fixtures.js";
@@ -73,6 +74,7 @@ const MIGRATIONS = [
   "0004_activity_and_google_avatar_sync.sql",
   "0005_balances_payments_rates.sql",
   "0006_outbox_projection_and_lookups.sql",
+  "0007_push_and_reminders.sql",
 ];
 
 interface Users { owner: string; friend: string; stranger: string }
@@ -286,4 +288,104 @@ test("push devices register per account and move with their token", {
   const rows = await sql`SELECT fcm_token FROM push_devices`;
   assert.equal(rows.length, 1);
   assert.equal((await call(env, "friend", "DELETE", `/v2/push-devices/${deviceId}`)).status, 200);
+}));
+
+test("money formats from integer minor units without floating point", () => {
+  assert.equal(formatMinor(6025n, "EUR"), "€60.25");
+  assert.equal(formatMinor(5n, "USD"), "$0.05");
+  assert.equal(formatMinor(1000n, "JPY"), "¥1,000");
+});
+
+class FakeSender implements PushSender {
+  sent: Array<{ token: string; message: PushMessage }> = [];
+  constructor(private readonly results: Record<string, PushSendResult> = {}) {}
+  async send(token: string, message: PushMessage): Promise<PushSendResult> {
+    this.sent.push({ token, message });
+    return this.results[token] ?? "SENT";
+  }
+}
+
+test("reminders go only to a friend who owes you, at most once a day, by push", {
+  skip: skipReason,
+}, async () => withBalances(async (sql, env, users) => {
+  // Nothing owed yet: no reminder.
+  const early = await call(env, "owner", "POST", `/v2/balances/${users.friend}/reminders`);
+  assert.equal(early.status, 409);
+  assert.equal(early.body.error.code, "NOTHING_OWED");
+
+  await saveDinner(env, users);
+  // The friend owes the owner, so the friend can't remind the owner.
+  const wrongWay = await call(env, "friend", "POST", `/v2/balances/${users.owner}/reminders`);
+  assert.equal(wrongWay.status, 409);
+  // Strangers can't be reminded.
+  const stranger = await call(env, "owner", "POST", `/v2/balances/${users.stranger}/reminders`);
+  assert.equal(stranger.status, 404);
+
+  const sent = await call(env, "owner", "POST", `/v2/balances/${users.friend}/reminders`);
+  assert.equal(sent.status, 201, JSON.stringify(sent.body));
+  assert.ok(sent.body.reminder.nextReminderAt > sent.body.reminder.sentAt);
+
+  const again = await call(env, "owner", "POST", `/v2/balances/${users.friend}/reminders`);
+  assert.equal(again.status, 429);
+  assert.equal(again.body.error.code, "REMINDER_TOO_SOON");
+
+  const ledger = await call(env, "owner", "GET", `/v2/balances/${users.friend}?currency=EUR`);
+  assert.equal(ledger.body.nextReminderAt, sent.body.reminder.nextReminderAt);
+  const theirLedger = await call(env, "friend", "GET", `/v2/balances/${users.owner}?currency=EUR`);
+  assert.equal(theirLedger.body.nextReminderAt, null);
+
+  // The friend's device gets one push with what they owe now; Activity gets no reminder note.
+  await sql`INSERT INTO push_devices (id, user_id, fcm_token) VALUES (${crypto.randomUUID()}::uuid, ${users.friend}::uuid, 'friend-token')`;
+  const sender = new FakeSender();
+  const summary = await deliverPendingPushes(sql, sender);
+  assert.equal(summary.sent, 1);
+  assert.equal(sender.sent[0].token, "friend-token");
+  assert.equal(sender.sent[0].message.title, "Reminder from owner");
+  assert.match(sender.sent[0].message.body, /You owe owner €60\.25/u);
+  assert.equal(sender.sent[0].message.data.friendUserId, users.owner);
+  // Claimed rows are never sent twice.
+  assert.equal((await deliverPendingPushes(sql, sender)).claimed, 0);
+  await projectActivityEvents(sql);
+  const [{ count }] = await sql`SELECT count(*)::int AS count FROM activity_events WHERE event_type = 'PAYMENT_REMINDER'`;
+  assert.equal(count, 0);
+}));
+
+test("payment pushes reflect the current status and forget unregistered devices", {
+  skip: skipReason,
+}, async () => withBalances(async (sql, env, users) => {
+  await saveDinner(env, users);
+  await sql`INSERT INTO push_devices (id, user_id, fcm_token) VALUES
+    (${crypto.randomUUID()}::uuid, ${users.owner}::uuid, 'owner-phone'),
+    (${crypto.randomUUID()}::uuid, ${users.owner}::uuid, 'owner-old-tablet')`;
+
+  // The friend records paying the owner: the owner is asked to confirm.
+  const paid = await call(env, "friend", "POST", "/v2/payments", {
+    friendUserId: users.owner, direction: "YOU_PAID", amountMinor: 2000, currency: "EUR", method: "CASH",
+  });
+  assert.equal(paid.status, 201, JSON.stringify(paid.body));
+  // A second payment is undone before delivery: nothing is sent for it.
+  const undone = await call(env, "friend", "POST", "/v2/payments", {
+    friendUserId: users.owner, direction: "YOU_PAID", amountMinor: 100, currency: "EUR", method: "BANK_TRANSFER",
+  });
+  await call(env, "friend", "POST", `/v2/payments/${undone.body.payment.id}/undo`);
+
+  const sender = new FakeSender({ "owner-old-tablet": "UNREGISTERED" });
+  const summary = await deliverPendingPushes(sql, sender);
+  assert.equal(summary.claimed, 2);
+  assert.equal(summary.skipped, 1);
+  assert.equal(summary.sent, 1);
+  assert.equal(summary.removedDevices, 1);
+  assert.equal(sender.sent[0].message.title, "friend paid you €20.00");
+  assert.equal(sender.sent[0].message.data.paymentId, paid.body.payment.id);
+  const devices = await sql`SELECT fcm_token FROM push_devices WHERE user_id = ${users.owner}::uuid`;
+  assert.deepEqual(devices.map((row: any) => row.fcm_token), ["owner-phone"]);
+
+  // The owner says it never arrived: the friend hears about it.
+  await sql`INSERT INTO push_devices (id, user_id, fcm_token) VALUES (${crypto.randomUUID()}::uuid, ${users.friend}::uuid, 'friend-phone')`;
+  await call(env, "owner", "POST", `/v2/payments/${paid.body.payment.id}/not-received`);
+  const next = new FakeSender();
+  await deliverPendingPushes(sql, next);
+  assert.equal(next.sent.length, 1);
+  assert.equal(next.sent[0].token, "friend-phone");
+  assert.equal(next.sent[0].message.title, "owner didn't receive €20.00");
 }));

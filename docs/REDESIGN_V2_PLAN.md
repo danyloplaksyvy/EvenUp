@@ -135,7 +135,7 @@ Phase 2 steps (one commit each, checked on the emulator):
   logo exports read "SPLIT PAY", so the page keeps the current Setry logo until the name is
   decided.
 
-### Phase 3 — Balances and Settle up (backend + domain)
+### Phase 3 — Balances and Settle up (backend + domain) (done 2026-12-16)
 
 Figma: ui v2 › 09 Home (numbers), 19 Friends, 20 Friend you owe, 21 Settle up, 22 All square,
 23 Friend owes you, 28 Friends first open. Status: approved 2026-12-15; 3a done.
@@ -198,15 +198,19 @@ Steps (one commit each, checked on the emulator and with backend tests):
   character header, Settle up / Add expense, Mark as paid, and the "…" menu (remove, block).
 - 3f (done 2026-12-16) Payment notes in Activity with Confirm / Not received, and Home numbers (overall, you get
   back, you owe, settle up next). Contacts matching (opt-in setting, permission, match list).
-- 3g Push notifications (Firebase Cloud Messaging, already in the Firebase project) for payment
-  notes, then "Send a reminder" (one per friend per 24 hours, only when they owe you).
+- 3g (done 2026-12-16) Push notifications (Firebase Cloud Messaging, already in the Firebase
+  project) for payment notes, then "Send a reminder" (one per friend per 24 hours, only when they
+  owe you). Sent from the outbox through a Cloudflare Queue (`setry-dev-outbox`, with a DLQ) and a
+  5-minute cron sweeper; the notification permission is asked when recording a payment or sending
+  a reminder.
 
 Needs your decision before its step:
 
 - 3b (decided 2026-12-15): Open Exchange Rates, USD base, fetched once per UTC day on the
   hourly cron when the `OPEN_EXCHANGE_RATES_APP_ID` Worker secret is set.
 - 3f: the contacts-matching privacy text and default (opt-in proposed above).
-- 3g: push needs the FCM server key flow and Android 13 notification permission.
+- 3g (decided 2026-12-16): Firebase Messaging dependency and Cloudflare Queues approved. FCM
+  uses the existing Firebase service-account secrets.
 
 ### Phase 4 — Groups (backend + domain + UI)
 

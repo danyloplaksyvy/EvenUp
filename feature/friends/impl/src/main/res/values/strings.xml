@@ -26,6 +26,11 @@
     <string name="balance_detail_settle_up">Settle up</string>
     <string name="balance_detail_mark_paid">Mark as paid</string>
     <string name="balance_detail_add_expense">Add expense</string>
+    <string name="balance_detail_remind">Send a reminder</string>
+    <string name="balance_detail_reminded_now">Reminder sent. You can send another after %1$s tomorrow.</string>
+    <string name="balance_detail_reminded">Reminded. You can send another after %1$s.</string>
+    <string name="balance_detail_remind_offline">You\'re offline. Try again when you\'re connected.</string>
+    <string name="balance_detail_remind_failed">Couldn\'t send the reminder. Try again.</string>
     <string name="balance_detail_what_for">What it\'s for</string>
     <string name="balance_detail_earlier">Earlier</string>
     <string name="balance_detail_you_lent">you lent</string>

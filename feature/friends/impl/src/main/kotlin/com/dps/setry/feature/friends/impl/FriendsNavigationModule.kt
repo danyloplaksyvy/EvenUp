@@ -214,6 +214,7 @@ object FriendsNavigationModule {
                 )
             }
             entry<FriendProfileDestination> { destination ->
+                val askForNotifications = rememberNotificationPermissionRequest()
                 val model: FriendProfileViewModel = viewModel(
                     key = "friend-profile-${destination.userId}",
                     factory = friendViewModelFactory {
@@ -271,6 +272,10 @@ object FriendsNavigationModule {
                         onRetry = balanceModel::load,
                         onRemove = { model.remove(navigator::navigateBack) },
                         onBlock = { model.block(navigator::navigateBack) },
+                        onRemind = {
+                            askForNotifications()
+                            balanceModel.sendReminder()
+                        },
                     )
                 }
                 balance.settle?.let { sheet ->
@@ -282,7 +287,11 @@ object FriendsNavigationModule {
                         onEditAmount = balanceModel::editAmount,
                         onAmountChange = balanceModel::amountChanged,
                         onMethod = balanceModel::methodSelected,
-                        onRecord = balanceModel::record,
+                        onRecord = {
+                            // Asked here, in context: the friend's reply arrives as a notification.
+                            askForNotifications()
+                            balanceModel.record()
+                        },
                         onDismiss = balanceModel::dismissSettleUp,
                     )
                 }

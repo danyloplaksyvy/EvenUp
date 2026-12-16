@@ -6,6 +6,7 @@ import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
 import com.dps.setry.data.balance.api.BalanceRepository
 import com.dps.setry.data.balance.api.ContactDiscoveryRepository
 import com.dps.setry.data.balance.api.DeviceContactsReader
+import com.dps.setry.data.balance.api.PushDeviceRepository
 import com.dps.setry.data.balance.impl.AndroidDeviceContactsReader
 import com.dps.setry.data.balance.impl.WorkerBalanceRepository
 import com.dps.setry.domain.balance.api.FilterFriendBalancesUseCase
@@ -31,6 +32,7 @@ object BalanceModule {
         WorkerBalanceRepository(client = client, enabled = BuildConfig.FRIENDS_ENABLED)
 
     @Provides fun provideBalanceRepository(repository: WorkerBalanceRepository): BalanceRepository = repository
+    @Provides fun providePushDeviceRepository(repository: WorkerBalanceRepository): PushDeviceRepository = repository
     @Provides fun provideContactDiscoveryRepository(repository: WorkerBalanceRepository): ContactDiscoveryRepository = repository
     @Provides
     fun provideDeviceContactsReader(@ApplicationContext context: Context): DeviceContactsReader =

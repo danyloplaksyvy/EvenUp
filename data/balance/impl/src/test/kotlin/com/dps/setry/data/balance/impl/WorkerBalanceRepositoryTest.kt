@@ -57,6 +57,7 @@ class WorkerBalanceRepositoryTest {
             """
             {"friend":{"userId":"$friendId","displayName":"Jaime","username":"jaime"},
              "displayCurrency":"USD","balances":[{"currency":"USD","amountMinor":-2400}],"total":null,
+             "nextReminderAt":"2026-12-17T10:00:00Z",
              "entries":[
                {"kind":"PAYMENT","id":"p1","direction":"THEY_PAID","recordedByYou":false,"amountMinor":1550,
                 "currency":"USD","method":"BANK_TRANSFER","status":"CONFIRMED","occurredAt":"2026-10-18T10:00:00Z"},
@@ -74,6 +75,9 @@ class WorkerBalanceRepositoryTest {
         assertEquals(PaymentMethod.BankTransfer, payment.method)
         assertEquals(PaymentStatus.Confirmed, payment.status)
         assertEquals("Taxi", (ledger.entries[1] as LedgerEntry.Expense).title)
+        assertEquals(java.time.Instant.parse("2026-12-17T10:00:00Z").toEpochMilli(), ledger.nextReminderAtEpochMillis)
+        // The friend doesn't owe the user here (negative balance), so no reminder is offered.
+        assertEquals(false, ledger.friendOwesYou)
     }
 
     @Test
@@ -136,6 +140,30 @@ class WorkerBalanceRepositoryTest {
 
         assertEquals(BalanceResult.Failure(BalanceFailure.Unavailable), repository.refresh(owner, "USD"))
         assertTrue(client.paths.isEmpty())
+    }
+
+    @Test
+    fun `reminders and push devices use their routes and map refusals`() = runTest {
+        val client = FakeClient()
+        client.results += ok("""{"reminder":{"sentAt":"2026-12-16T10:00:00Z","nextReminderAt":"2026-12-17T10:00:00Z"}}""")
+        client.results += WorkerApiResult.Failure(WorkerNetworkError.HttpFailure(429, """{"error":{"code":"REMINDER_TOO_SOON"}}"""))
+        client.results += WorkerApiResult.Failure(WorkerNetworkError.HttpFailure(409, """{"error":{"code":"NOTHING_OWED"}}"""))
+        client.results += ok("""{"registered":true}""")
+        val repository = WorkerBalanceRepository(client, enabled = true)
+        val friend = UserId(friendId)
+
+        assertEquals(
+            BalanceResult.Success(java.time.Instant.parse("2026-12-17T10:00:00Z").toEpochMilli()),
+            repository.sendReminder(owner, friend),
+        )
+        assertEquals("POST /v2/balances/$friendId/reminders", client.sent[0].first)
+        assertEquals(BalanceResult.Failure(BalanceFailure.RateLimited), repository.sendReminder(owner, friend))
+        assertEquals(BalanceResult.Failure(BalanceFailure.NothingOwed), repository.sendReminder(owner, friend))
+
+        val device = "44444444-4444-4444-8444-444444444444"
+        assertTrue(repository.register(device, "fcm-token") is BalanceResult.Success)
+        assertEquals("PUT /v2/push-devices/$device", client.sent[3].first)
+        assertEquals("""{"fcmToken":"fcm-token"}""", client.bodies[3])
     }
 
     private fun ok(body: String) = WorkerApiResult.Success(WorkerApiResponse(200, body.trimIndent()))

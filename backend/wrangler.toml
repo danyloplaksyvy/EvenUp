@@ -31,7 +31,7 @@ TERMS_VERSION = "2026-07-23"
 PRIVACY_VERSION = "2026-07-23"
 
 [triggers]
-crons = ["17 * * * *"]
+crons = ["17 * * * *", "*/5 * * * *"]
 
 [[hyperdrive]]
 binding = "HYPERDRIVE"
@@ -48,3 +48,18 @@ binding = "EXPENSES_DB"
 database_name = "setry-dev-expenses"
 # Replace after provisioning the Setry development D1 database.
 database_id = "7bd1b422-8a7a-4b91-893c-66fb9ff8baf5"
+
+# Push delivery (Phase 3g). Create both queues before deploying:
+#   npx wrangler queues create setry-dev-outbox
+#   npx wrangler queues create setry-dev-outbox-dlq
+[[queues.producers]]
+binding = "OUTBOX_QUEUE"
+queue = "setry-dev-outbox"
+
+[[queues.consumers]]
+queue = "setry-dev-outbox"
+max_batch_size = 10
+max_batch_timeout = 2
+max_retries = 5
+retry_delay = 30
+dead_letter_queue = "setry-dev-outbox-dlq"

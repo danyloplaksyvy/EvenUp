@@ -25,12 +25,16 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const FRIEND_BALANCE_PATH = new RegExp(`^/v2/balances/(${UUID})$`, "iu");
 const PAYMENT_ACTION_PATH = new RegExp(`^/v2/payments/(${UUID})/(undo|confirm|not-received)$`, "iu");
 const PUSH_DEVICE_PATH = new RegExp(`^/v2/push-devices/(${UUID})$`, "iu");
+const REMINDER_PATH = new RegExp(`^/v2/balances/(${UUID})/reminders$`, "iu");
+/** At most one reminder per sender and friend in this window. */
+const REMINDER_INTERVAL_HOURS = 24;
 const MAX_CONTACT_HASHES = 1000;
 const LEDGER_LIMIT = 200;
 
 export function isBalancesPath(path: string): boolean {
   return path === "/v2/balances" ||
     FRIEND_BALANCE_PATH.test(path) ||
+    REMINDER_PATH.test(path) ||
     path === "/v2/payments" ||
     PAYMENT_ACTION_PATH.test(path) ||
     path === "/v2/contacts/matches" ||
@@ -68,6 +72,8 @@ export async function handleBalancesRequest(
       result = await listBalances(context, displayCurrency(url));
     } else if (request.method === "GET" && (match = FRIEND_BALANCE_PATH.exec(path))) {
       result = await friendLedger(context, match[1].toLowerCase(), displayCurrency(url));
+    } else if (request.method === "POST" && (match = REMINDER_PATH.exec(path))) {
+      result = await sendReminder(context, request, match[1].toLowerCase());
     } else if (request.method === "POST" && path === "/v2/payments") {
       result = await recordPayment(context, request);
     } else if (request.method === "POST" && (match = PAYMENT_ACTION_PATH.exec(path))) {
@@ -321,6 +327,7 @@ async function friendLedger(context: Context, friendId: string, currency: string
       rateDate,
       balances: renderAmounts(amounts),
       total: renderTotal(amounts, currency, rates),
+      nextReminderAt: await nextReminderAt(sql, account.userId, friendId),
       entries,
     },
   };
@@ -444,6 +451,55 @@ async function changePayment(
       payload: { audienceUserId: other },
     });
     return { status: 200, body: { payment: renderPayment(updated, account.userId) } };
+  }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Reminders: a push to a friend who owes you. Never automatic, never by email or SMS.
+
+/** When the next reminder to this friend may be sent, or null when it may be sent now. */
+async function nextReminderAt(sql: Sql | any, userId: string, friendId: string): Promise<string | null> {
+  const [last] = await sql`
+    SELECT created_at + make_interval(hours => ${REMINDER_INTERVAL_HOURS}) AS next_at
+    FROM payment_reminders
+    WHERE from_user_id = ${userId}::uuid AND to_user_id = ${friendId}::uuid
+      AND created_at > now() - make_interval(hours => ${REMINDER_INTERVAL_HOURS})
+    ORDER BY created_at DESC
+    LIMIT 1
+  `;
+  return last ? new Date(last.next_at).toISOString() : null;
+}
+
+async function sendReminder(context: Context, request: Request, friendId: string): Promise<ServiceResult> {
+  const { sql, account } = context;
+  return sql.begin(async (tx: any) => runIdempotent(tx, request, account.userId, "payment.remind", { friendId }, async () => {
+    await lockPair(tx, account.userId, friendId);
+    await requireFriend(tx, account.userId, friendId);
+    const owed = (await balanceRows(tx, account.userId, friendId)).some((row) => row.amountMinor > 0n);
+    if (!owed) throw new V2HttpError(409, "NOTHING_OWED");
+    if (await nextReminderAt(tx, account.userId, friendId)) throw new V2HttpError(429, "REMINDER_TOO_SOON");
+    const [reminder] = await tx`
+      INSERT INTO payment_reminders (from_user_id, to_user_id)
+      VALUES (${account.userId}::uuid, ${friendId}::uuid)
+      RETURNING id::text, created_at
+    `;
+    await insertOutbox(tx, {
+      actorUserId: account.userId,
+      aggregateType: "REMINDER",
+      aggregateId: String(reminder.id),
+      eventType: "PAYMENT_REMINDER",
+      payload: { audienceUserId: friendId },
+    });
+    const sentAt = new Date(reminder.created_at);
+    return {
+      status: 201,
+      body: {
+        reminder: {
+          sentAt: sentAt.toISOString(),
+          nextReminderAt: new Date(sentAt.getTime() + REMINDER_INTERVAL_HOURS * 3_600_000).toISOString(),
+        },
+      },
+    };
   }));
 }
 

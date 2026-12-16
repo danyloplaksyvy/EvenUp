@@ -319,6 +319,8 @@ function userMessage(code: string): string {
     case "INVALID_EXPENSE_PAYLOAD": return "The finalized expense is invalid.";
     case "SHARE_ID_CONFLICT": return "Could not create the share. Try again.";
     case "AVATAR_NOT_FOUND": return "Profile photo unavailable.";
+    case "NOTHING_OWED": return "Your friend doesn't owe you anything right now.";
+    case "REMINDER_TOO_SOON": return "You already reminded this friend today.";
     case "PAYMENT_EXCEEDS_BALANCE": return "That is more than is owed. Check the amount.";
     case "PAYMENT_NOT_FOUND": return "That payment is unavailable.";
     case "PAYMENT_ALREADY_RESOLVED": return "That payment was already confirmed or undone.";

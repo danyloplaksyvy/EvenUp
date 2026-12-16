@@ -99,7 +99,12 @@ data class FriendLedger(
     val total: ConvertedTotal?,
     /** Newest first. */
     val entries: List<LedgerEntry>,
-)
+    /** When the next reminder may be sent to this friend; null when it may be sent now. */
+    val nextReminderAtEpochMillis: Long? = null,
+) {
+    /** Reminders go only to a friend who owes the user something in some currency. */
+    val friendOwesYou: Boolean get() = balances.any { it.amountMinor > 0 }
+}
 
 data class RecordPaymentCommand(
     val friendUserId: UserId,
@@ -120,6 +125,8 @@ sealed interface BalanceFailure {
     data object AlreadyResolved : BalanceFailure
     data object NotAllowed : BalanceFailure
     data object Unavailable : BalanceFailure
+    /** There is nothing for the friend to settle (reminders). */
+    data object NothingOwed : BalanceFailure
     /** Too many requests today (for example contact checks); try again later. */
     data object RateLimited : BalanceFailure
     data object Unknown : BalanceFailure

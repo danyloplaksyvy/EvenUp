@@ -141,7 +141,18 @@ data class FriendBalanceDetailUiState(
     val settle: SettleUpSheetState? = null,
     val allSquare: AllSquareState? = null,
     val busyPaymentId: String? = null,
-)
+    val reminderBusy: Boolean = false,
+    /** True right after this screen sent a reminder. */
+    val reminderSent: Boolean = false,
+    val reminderFailure: BalanceFailure? = null,
+) {
+    /** A reminder can be sent now: the friend owes you and none was sent in the last day. */
+    fun canRemind(nowEpochMillis: Long): Boolean {
+        val ledger = ledger ?: return false
+        val next = ledger.nextReminderAtEpochMillis
+        return ledger.friendOwesYou && (next == null || next <= nowEpochMillis)
+    }
+}
 
 internal class FriendBalanceDetailViewModel(
     private val friendId: UserId,
@@ -273,6 +284,29 @@ internal class FriendBalanceDetailViewModel(
             val result = balances.changePayment(owner, paymentId, action)
             mutableState.update { it.copy(busyPaymentId = null, failure = (result as? BalanceResult.Failure)?.reason) }
             afterChange(owner)
+        }
+    }
+
+    fun sendReminder() {
+        val current = state.value
+        if (current.reminderBusy || current.ledger?.friendOwesYou != true) return
+        mutableState.update { it.copy(reminderBusy = true, reminderFailure = null) }
+        viewModelScope.launch {
+            val owner = owner() ?: return@launch
+            when (val result = balances.sendReminder(owner, friendId)) {
+                is BalanceResult.Success -> mutableState.update {
+                    it.copy(
+                        reminderBusy = false,
+                        reminderSent = true,
+                        ledger = it.ledger?.copy(nextReminderAtEpochMillis = result.value),
+                    )
+                }
+                is BalanceResult.Failure -> {
+                    mutableState.update { it.copy(reminderBusy = false, reminderFailure = result.reason) }
+                    // Already reminded (perhaps from another device) or settled: show the real state.
+                    if (result.reason == BalanceFailure.RateLimited || result.reason == BalanceFailure.NothingOwed) load()
+                }
+            }
         }
     }
 

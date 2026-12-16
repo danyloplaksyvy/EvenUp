@@ -622,6 +622,13 @@ export async function eraseSocialAccountState(tx: Sql | TransactionSql, userId: 
     WHERE requester_id = ${userId}::uuid OR recipient_id = ${userId}::uuid
   `;
   await tx`DELETE FROM friend_invites WHERE inviter_id = ${userId}::uuid`;
+  // Phase 3: devices, the findable-by-email digest and reminders go with the account.
+  await tx`DELETE FROM push_devices WHERE user_id = ${userId}::uuid`;
+  await tx`DELETE FROM contact_discovery WHERE user_id = ${userId}::uuid`;
+  await tx`
+    DELETE FROM payment_reminders
+    WHERE from_user_id = ${userId}::uuid OR to_user_id = ${userId}::uuid
+  `;
 }
 
 async function verifyFirebaseNotRevoked(identity: VerifiedIdentity, env: WorkerEnv): Promise<void> {
