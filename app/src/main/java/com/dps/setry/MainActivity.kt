@@ -43,6 +43,9 @@ import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.feature.activity.api.ActivityDestination
 import com.dps.setry.feature.groups.api.GroupsDestination
 import com.dps.setry.feature.home.api.HomeDestination
+import com.dps.setry.feature.account.api.OnboardingDestination
+import com.dps.setry.domain.account.api.StartScreen
+import com.dps.setry.core.designsystem.api.SetrySplash
 import com.dps.setry.core.designsystem.api.LocalSetryExpenseFlowClose
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
@@ -124,6 +127,14 @@ class MainActivity : ComponentActivity() {
                         navigator.startExpenseFlow(NewExpenseDestination.fresh())
                     }
                 }
+                val start by shellViewModel.start.collectAsStateWithLifecycle()
+                var onboardingOpened by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(start) {
+                    if (start == StartScreen.ONBOARDING && !onboardingOpened) {
+                        onboardingOpened = true
+                        navigator.navigate(OnboardingDestination)
+                    }
+                }
                 val selected by rememberUpdatedState(navigator.selectedTopLevel)
                 LaunchedEffect(selected) { restoredTopLevel = selected }
                 val expenseActive by rememberUpdatedState(navigator.isExpenseFlowActive)
@@ -196,6 +207,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                if (start == null) SetrySplash()
                 if (showDiscardConfirmation) {
                     AlertDialog(
                         onDismissRequest = expenseFlowCloseViewModel::cancelClose,

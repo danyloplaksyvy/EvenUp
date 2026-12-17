@@ -36,3 +36,11 @@ data object EditAccountProfileDestination : NavKey
 
 @Serializable
 data object DeleteAccountDestination : NavKey
+
+/** The three onboarding scenes of the first run (Figma 02–04). */
+@Serializable
+data object OnboardingDestination : NavKey
+
+/** Log in or sign up (Figma 05). */
+@Serializable
+data object SignUpDestination : NavKey

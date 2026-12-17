@@ -32,6 +32,8 @@ import com.dps.setry.domain.account.api.SignOutUseCase
 import com.dps.setry.feature.account.api.AccountDestination
 import com.dps.setry.feature.account.api.AccountActivationReason
 import com.dps.setry.feature.account.api.AccountSetupDestination
+import com.dps.setry.feature.account.api.OnboardingDestination
+import com.dps.setry.feature.account.api.SignUpDestination
 import com.dps.setry.feature.account.api.AuthenticationReason
 import com.dps.setry.feature.account.api.DeleteAccountDestination
 import com.dps.setry.feature.account.api.EditAccountProfileDestination
@@ -152,6 +154,35 @@ object AccountNavigationModule {
                         }
                     },
                     onCancel = cancelAuthentication,
+                )
+            }
+            entry<OnboardingDestination> {
+                OnboardingScreen(
+                    onSkip = { navigator.navigateBack() },
+                    onGetStarted = {
+                        navigator.navigateBack()
+                        navigator.navigate(SignUpDestination)
+                    },
+                )
+            }
+            entry<SignUpDestination> {
+                val model: AuthenticationViewModel = viewModel(factory = accountViewModelFactory())
+                val state by model.state.collectAsStateWithLifecycle()
+                val activity = LocalContext.current as Activity
+                SignUpScreen(
+                    state = state,
+                    termsUrl = legal.termsUrl,
+                    privacyUrl = legal.privacyUrl,
+                    onGoogle = {
+                        model.authenticate(activity) { accountState ->
+                            navigator.navigateBack()
+                            // New to Setry: set up the profile. Anyone else lands on Home.
+                            if (accountState == AccountSessionState.ActivationRequired) {
+                                navigator.navigate(AccountSetupDestination())
+                            }
+                        }
+                    },
+                    onNotNow = { navigator.navigateBack() },
                 )
             }
             entry<AccountDestination> {

@@ -1,5 +1,21 @@
 <resources>
     <string name="account_title">Profile</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="sign_up_title">Log in or sign up</string>
+    <string name="sign_up_body">Use your Google account to keep balances with friends and settle up.</string>
+    <string name="sign_up_not_now">Not now</string>
+    <string name="sign_up_terms_line">By continuing you agree to the Setry %1$s and %2$s.</string>
+    <string name="sign_up_terms">Terms of Service</string>
+    <string name="sign_up_privacy">Privacy Policy</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_page">Page %1$d of %2$d</string>
+    <string name="onboarding_split_title">Less math,\nmore moments</string>
+    <string name="onboarding_split_body">Type the total once. Setry works out who owes what, down to the cent.</string>
+    <string name="onboarding_friends_title">Stay connected\nwith friends</string>
+    <string name="onboarding_friends_body">Make a group for a trip, a flat or a birthday. Everyone sees the same numbers.</string>
+    <string name="onboarding_settle_title">Debt-free,\nhassle-free</string>
+    <string name="onboarding_settle_body">See one balance per friend and settle it in two taps. No awkward messages.</string>
     <string name="profile_change_character">Change character</string>
     <string name="profile_character_title">Pick your character</string>
     <string name="profile_character_body">Friends see it next to your name.</string>
