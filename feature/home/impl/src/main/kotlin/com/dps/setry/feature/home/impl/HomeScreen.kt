@@ -67,6 +67,7 @@ internal fun HomeScreen(
     onProfile: () -> Unit,
     onActivity: () -> Unit,
     onAddExpense: () -> Unit,
+    onCreateGroup: () -> Unit = {},
     onFriend: (String) -> Unit = {},
     onSeeAllFriends: () -> Unit = {},
 ) {
@@ -83,9 +84,11 @@ internal fun HomeScreen(
                 scene = SetryScene.FirstGroup,
                 title = stringResource(R.string.home_empty_title),
                 body = stringResource(R.string.home_empty_body),
-                actionLabel = stringResource(R.string.home_add_expense),
-                onAction = onAddExpense,
+                actionLabel = stringResource(R.string.home_create_group),
+                onAction = onCreateGroup,
                 actionIcon = SetryIcon.Plus,
+                secondaryLabel = stringResource(R.string.home_add_expense),
+                onSecondary = onAddExpense,
                 modifier = Modifier.weight(1f),
             )
         }

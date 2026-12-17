@@ -19,6 +19,7 @@ dependencies {
     implementation(project(":domain:account:api"))
     implementation(project(":feature:account:api"))
     implementation(project(":feature:expense-flow:api"))
+    implementation(project(":feature:groups:api"))
     implementation(project(":feature:home:api"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
