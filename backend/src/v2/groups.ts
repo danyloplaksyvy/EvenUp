@@ -217,7 +217,7 @@ export async function groupDebts(sql: Sql | any, groupIds: string[]): Promise<Ma
 async function members(sql: Sql | any, groupId: string, userId: string): Promise<any[]> {
   return sql`
     SELECT u.id::text AS user_id, p.display_name, p.username,
-           p.avatar_object_key IS NOT NULL AS avatar_available,
+           p.avatar_object_key IS NOT NULL AS avatar_available, p.character_key,
            EXISTS (
              SELECT 1 FROM friendships f
              WHERE f.user_low_id = LEAST(${userId}::uuid, u.id)
@@ -354,6 +354,7 @@ async function groupDetail(context: Context, groupId: string, currency: string):
           displayName: String(row.display_name),
           username: String(row.username),
           avatarAvailable: Boolean(row.avatar_available),
+          character: row.character_key ? String(row.character_key) : null,
           isYou: String(row.user_id) === account.userId,
           isFriend: Boolean(row.is_friend),
         })),

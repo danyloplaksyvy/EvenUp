@@ -20,7 +20,7 @@ export async function lockFriendCapacity(tx: any, firstUserId: string, secondUse
 
 export async function requireActiveTarget(sql: Sql | any, userId: string): Promise<Record<string, any>> {
   const [row] = await sql`
-    SELECT u.id::text AS user_id, p.username, p.display_name, p.avatar_object_key
+    SELECT u.id::text AS user_id, p.username, p.display_name, p.avatar_object_key, p.character_key
     FROM users u
     JOIN profiles p ON p.user_id = u.id
     WHERE u.id = ${userId}::uuid AND u.status = 'ACTIVE'

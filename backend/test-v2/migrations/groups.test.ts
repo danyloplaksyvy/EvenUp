@@ -20,6 +20,7 @@ const CHAIN = [
   "0006_outbox_projection_and_lookups.sql",
   "0007_push_and_reminders.sql",
   "0008_groups.sql",
+  "0009_profile_character.sql",
 ];
 
 const rejected = (error: { code?: string }) => error.code === "23514";
