@@ -16,6 +16,7 @@ import com.dps.setry.domain.participant.api.SavedParticipantName
 import com.dps.setry.domain.participant.api.ValidateParticipantsUseCase
 import com.dps.setry.domain.social.api.Friend
 import com.dps.setry.domain.social.api.ObserveFriendsUseCase
+import com.dps.setry.domain.social.api.RefreshFriendsUseCase
 import com.dps.setry.domain.social.api.RelationshipState
 import com.dps.setry.domain.social.api.SearchUserByUsernameUseCase
 import com.dps.setry.domain.social.api.SelectFriendForExpenseCommand
@@ -32,7 +33,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ChoosePeoplePresenter(
@@ -41,6 +44,7 @@ class ChoosePeoplePresenter(
     private val validateParticipants: ValidateParticipantsUseCase,
     private val accountRepository: AccountRepository? = null,
     private val observeFriends: ObserveFriendsUseCase? = null,
+    private val refreshFriends: RefreshFriendsUseCase? = null,
     private val searchUserByUsername: SearchUserByUsernameUseCase? = null,
     private val selectFriendForExpense: SelectFriendForExpenseUseCase? = null,
     private val sendFriendRequest: SendFriendRequestUseCase? = null,
@@ -92,7 +96,12 @@ class ChoosePeoplePresenter(
             if (owner == null || friends == null) {
                 flowOf(base)
             } else {
-                friends(owner).map { base.copy(friends = it) }
+                channelFlow {
+                    // The saved list may predate a request accepted on another phone: refresh it
+                    // in the background; the observed list updates when the refresh lands.
+                    if (session is AccountSessionState.Ready) launch { refreshFriends?.invoke(owner) }
+                    friends(owner).collect { send(base.copy(friends = it)) }
+                }
             }
         }
     }

@@ -22,6 +22,7 @@ import com.dps.setry.domain.participant.api.ValidateParticipantsUseCase
 import com.dps.setry.domain.sharing.api.GenerateGuestPasscodeUseCase
 import com.dps.setry.domain.social.api.ConvertLinkedParticipantsToGuestsUseCase
 import com.dps.setry.domain.social.api.ObserveFriendsUseCase
+import com.dps.setry.domain.social.api.RefreshFriendsUseCase
 import com.dps.setry.domain.social.api.SearchUserByUsernameUseCase
 import com.dps.setry.domain.social.api.SelectFriendForExpenseUseCase
 import com.dps.setry.domain.social.api.SendFriendRequestUseCase
@@ -40,6 +41,7 @@ class SplitDependencies(
     val validateParticipants: ValidateParticipantsUseCase,
     val generateGuestPasscode: GenerateGuestPasscodeUseCase,
     val observeFriends: ObserveFriendsUseCase,
+    val refreshFriends: RefreshFriendsUseCase,
     val searchUserByUsername: SearchUserByUsernameUseCase,
     val selectFriendForExpense: SelectFriendForExpenseUseCase,
     val sendFriendRequest: SendFriendRequestUseCase,
@@ -66,6 +68,7 @@ fun SplitRoute(
                         validateParticipants = validateParticipants,
                         accountRepository = accountRepository,
                         observeFriends = observeFriends,
+                        refreshFriends = refreshFriends,
                         searchUserByUsername = searchUserByUsername,
                         selectFriendForExpense = selectFriendForExpense,
                         sendFriendRequest = sendFriendRequest,

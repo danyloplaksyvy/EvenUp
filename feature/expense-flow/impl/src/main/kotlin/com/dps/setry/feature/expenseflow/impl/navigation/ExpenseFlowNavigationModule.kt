@@ -33,6 +33,7 @@ import com.dps.setry.domain.receipt.api.NormalizeReceiptUseCase
 import com.dps.setry.domain.receipt.api.ValidateReceiptUseCase
 import com.dps.setry.domain.sharing.api.GenerateGuestPasscodeUseCase
 import com.dps.setry.domain.social.api.ObserveFriendsUseCase
+import com.dps.setry.domain.social.api.RefreshFriendsUseCase
 import com.dps.setry.domain.social.api.ConvertLinkedParticipantsToGuestsUseCase
 import com.dps.setry.domain.social.api.SearchUserByUsernameUseCase
 import com.dps.setry.domain.social.api.SelectFriendForExpenseUseCase
@@ -94,6 +95,7 @@ object ExpenseFlowNavigationModule {
         accountRepository: AccountRepository,
         profileRepository: ProfileRepository,
         observeFriends: ObserveFriendsUseCase,
+        refreshFriends: RefreshFriendsUseCase,
         searchUserByUsername: SearchUserByUsernameUseCase,
         selectFriendForExpense: SelectFriendForExpenseUseCase,
         sendFriendRequest: SendFriendRequestUseCase,
@@ -119,6 +121,7 @@ object ExpenseFlowNavigationModule {
             validateParticipants = validateParticipants,
             generateGuestPasscode = generateGuestPasscode,
             observeFriends = observeFriends,
+            refreshFriends = refreshFriends,
             searchUserByUsername = searchUserByUsername,
             selectFriendForExpense = selectFriendForExpense,
             sendFriendRequest = sendFriendRequest,

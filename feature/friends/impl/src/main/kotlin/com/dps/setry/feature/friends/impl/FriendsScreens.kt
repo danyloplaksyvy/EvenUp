@@ -605,7 +605,7 @@ internal fun FriendRequestsScreen(
                             )
                         }
                     }
-                    if (state.hasMore && requests.isNotEmpty()) {
+                    if ((if (selectedTab == 0) state.hasMoreIncoming else state.hasMoreOutgoing) && requests.isNotEmpty()) {
                         item {
                             SetryTextButton(
                                 text = stringResource(

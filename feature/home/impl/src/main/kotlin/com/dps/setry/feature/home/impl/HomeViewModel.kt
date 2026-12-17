@@ -100,14 +100,13 @@ internal class HomeViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    init {
-        refresh()
-    }
-
     fun refresh() {
         val repository = balances ?: return
         viewModelScope.launch {
-            val owner = accounts.observeSession().first().signedInAccount()?.let { UserId(it.id.value) }
+            // At app start the session is still Resolving: wait for it, or Home never loads numbers.
+            val owner = accounts.observeSession()
+                .first { it !is AccountSessionState.Resolving }
+                .signedInAccount()?.let { UserId(it.id.value) }
                 ?: return@launch
             // A failed refresh keeps whatever was cached; Home never shows an error for numbers.
             repository.refresh(owner, displayCurrency())

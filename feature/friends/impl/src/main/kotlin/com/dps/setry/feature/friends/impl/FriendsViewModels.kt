@@ -71,7 +71,7 @@ data class FriendsUiState(
     val error: SocialFailure? = null,
     val invite: FriendInvite? = null,
     val isLoadingMore: Boolean = false,
-    val hasMore: Boolean = true,
+    val hasMore: Boolean = false,
     val status: SocialActionStatus? = null,
     val access: FriendsAccess = FriendsAccess.Resolving,
     val incomingRequestCount: Int = 0,
@@ -128,7 +128,8 @@ internal class FriendsViewModel(
     private val error = MutableStateFlow<SocialFailure?>(null)
     private val invite = MutableStateFlow<FriendInvite?>(null)
     private val loadingMore = MutableStateFlow(false)
-    private val hasMore = MutableStateFlow(true)
+    // Known only after a refresh tells us the server has another page.
+    private val hasMore = MutableStateFlow(false)
     private val status = MutableStateFlow<SocialActionStatus?>(null)
     private val access = MutableStateFlow<FriendsAccess>(FriendsAccess.Resolving)
 
@@ -158,10 +159,14 @@ internal class FriendsViewModel(
         incomingCount,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
+        val friends = values[1] as List<Friend>
         FriendsUiState(
             query = values[0] as String,
-            localFriends = values[1] as List<Friend>,
-            remoteResult = values[2] as PublicUserProfile?,
+            localFriends = friends,
+            // Someone who is already a friend shows in the list itself; an older search result
+            // (for example "Request pending" from before they accepted) would contradict it.
+            remoteResult = (values[2] as PublicUserProfile?)
+                ?.takeUnless { result -> friends.any { it.profile.userId == result.userId } },
             isRefreshing = values[3] as Boolean,
             isSearching = values[4] as Boolean,
             isOffline = values[5] as Boolean,
@@ -266,7 +271,7 @@ internal class FriendsViewModel(
         refreshing.value = false
         searching.value = false
         loadingMore.value = false
-        hasMore.value = true
+        hasMore.value = false
     }
 
     fun onEnter() = resolveAccountAndRefresh(forceRefresh = false)
@@ -297,7 +302,9 @@ internal class FriendsViewModel(
         when (val result = refreshFriends(userId)) {
             is SocialResult.Success -> {
                 error.value = null
-                hasMore.value = true
+                hasMore.value = result.value.hasMoreFriends
+                // Re-run an open username search so its relationship state is current.
+                if (query.value.isNotBlank()) searchInput.value = (searchInput.value.first + 1L) to query.value
             }
             is SocialResult.Failure -> error.value = result.reason
         }
@@ -447,7 +454,8 @@ data class RequestsUiState(
     val isOffline: Boolean = false,
     val error: SocialFailure? = null,
     val isLoadingMore: Boolean = false,
-    val hasMore: Boolean = true,
+    val hasMoreIncoming: Boolean = false,
+    val hasMoreOutgoing: Boolean = false,
     val status: SocialActionStatus? = null,
 )
 
@@ -467,7 +475,7 @@ internal class FriendRequestsViewModel(
     private val offline = MutableStateFlow(false)
     private val error = MutableStateFlow<SocialFailure?>(null)
     private val loadingMore = MutableStateFlow(false)
-    private val hasMore = MutableStateFlow(true)
+    private val hasMore = MutableStateFlow(emptyMap<FriendRequestDirection, Boolean>())
     private val status = MutableStateFlow<SocialActionStatus?>(null)
     private val incoming = owner.flatMapLatest { id ->
         id?.let { observeRequests(it, FriendRequestDirection.INCOMING) } ?: flowOf(emptyList())
@@ -483,7 +491,12 @@ internal class FriendRequestsViewModel(
         RequestsUiState(incoming = a, outgoing = b, incomingCount = c, isRefreshing = d, isOffline = e)
     }.combine(error) { current, currentError -> current.copy(error = currentError) }
         .combine(loadingMore) { current, loading -> current.copy(isLoadingMore = loading) }
-        .combine(hasMore) { current, more -> current.copy(hasMore = more) }
+        .combine(hasMore) { current, more ->
+            current.copy(
+                hasMoreIncoming = more[FriendRequestDirection.INCOMING] == true,
+                hasMoreOutgoing = more[FriendRequestDirection.OUTGOING] == true,
+            )
+        }
         .combine(status) { current, value -> current.copy(status = value) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RequestsUiState())
 
@@ -507,18 +520,23 @@ internal class FriendRequestsViewModel(
             refreshing.value = true
             val result = refreshFriends(id)
             error.value = (result as? SocialResult.Failure)?.reason
-            if (result is SocialResult.Success) hasMore.value = true
+            if (result is SocialResult.Success) {
+                hasMore.value = mapOf(
+                    FriendRequestDirection.INCOMING to result.value.hasMoreIncomingRequests,
+                    FriendRequestDirection.OUTGOING to result.value.hasMoreOutgoingRequests,
+                )
+            }
             refreshing.value = false
         }
     }
 
     fun loadMore(direction: FriendRequestDirection) {
         val id = owner.value ?: return
-        if (loadingMore.value || !hasMore.value || offline.value) return
+        if (loadingMore.value || hasMore.value[direction] != true || offline.value) return
         viewModelScope.launch {
             loadingMore.value = true
             when (val result = loadNextRequests(id, direction)) {
-                is SocialResult.Success -> hasMore.value = result.value.nextCursor != null
+                is SocialResult.Success -> hasMore.value = hasMore.value + (direction to (result.value.nextCursor != null))
                 is SocialResult.Failure -> error.value = result.reason
             }
             loadingMore.value = false
@@ -680,7 +698,7 @@ data class BlockedUsersUiState(
     val isRefreshing: Boolean = false,
     val error: SocialFailure? = null,
     val isLoadingMore: Boolean = false,
-    val hasMore: Boolean = true,
+    val hasMore: Boolean = false,
     val isOffline: Boolean = false,
     val status: SocialActionStatus? = null,
 )
@@ -698,7 +716,7 @@ internal class BlockedUsersViewModel(
     private val refreshing = MutableStateFlow(false)
     private val error = MutableStateFlow<SocialFailure?>(null)
     private val loadingMore = MutableStateFlow(false)
-    private val hasMore = MutableStateFlow(true)
+    private val hasMore = MutableStateFlow(false)
     private val offline = MutableStateFlow(false)
     private val status = MutableStateFlow<SocialActionStatus?>(null)
     private val users = owner.flatMapLatest { id -> id?.let(observeBlocked::invoke) ?: flowOf(emptyList()) }
@@ -735,7 +753,7 @@ internal class BlockedUsersViewModel(
             refreshing.value = true
             val result = refreshFriends(id)
             error.value = (result as? SocialResult.Failure)?.reason
-            if (result is SocialResult.Success) hasMore.value = true
+            if (result is SocialResult.Success) hasMore.value = result.value.hasMoreBlockedUsers
             refreshing.value = false
         }
     }

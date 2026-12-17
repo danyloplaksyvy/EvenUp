@@ -33,6 +33,7 @@ import com.dps.setry.domain.social.api.SelectFriendForExpenseCommand
 import com.dps.setry.domain.social.api.SelectFriendForExpenseUseCase
 import com.dps.setry.domain.social.api.SendFriendRequestUseCase
 import com.dps.setry.domain.social.api.SocialFailure
+import com.dps.setry.domain.social.api.SocialRefresh
 import com.dps.setry.domain.social.api.SocialResult
 import com.dps.setry.domain.social.api.UnblockUserUseCase
 import javax.inject.Inject
@@ -147,13 +148,22 @@ class DefaultRefreshFriendsUseCase @Inject constructor(
     private val requestsRepository: FriendRequestsRepository,
     private val blockedUsersRepository: BlockedUsersRepository,
 ) : RefreshFriendsUseCase {
-    override suspend fun invoke(ownerUserId: UserId): SocialResult<Unit> {
-        val results = listOf(
-            friendsRepository.refreshFriends(ownerUserId),
-            requestsRepository.refreshRequests(ownerUserId),
-            blockedUsersRepository.refreshBlockedUsers(ownerUserId),
+    override suspend fun invoke(ownerUserId: UserId): SocialResult<SocialRefresh> {
+        val friends = friendsRepository.refreshFriends(ownerUserId)
+        val requests = requestsRepository.refreshRequests(ownerUserId)
+        val blocked = blockedUsersRepository.refreshBlockedUsers(ownerUserId)
+        listOf(friends, requests, blocked).firstOrNull { it is SocialResult.Failure }?.let {
+            return it as SocialResult.Failure
+        }
+        val pages = (requests as SocialResult.Success).value
+        return SocialResult.Success(
+            SocialRefresh(
+                hasMoreFriends = (friends as SocialResult.Success).value,
+                hasMoreIncomingRequests = pages.hasMoreIncoming,
+                hasMoreOutgoingRequests = pages.hasMoreOutgoing,
+                hasMoreBlockedUsers = (blocked as SocialResult.Success).value,
+            ),
         )
-        return results.firstOrNull { it is SocialResult.Failure } ?: SocialResult.Success(Unit)
     }
 }
 

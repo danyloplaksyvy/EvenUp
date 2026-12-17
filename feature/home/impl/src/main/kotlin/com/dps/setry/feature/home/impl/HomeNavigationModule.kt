@@ -1,5 +1,6 @@
 package com.dps.setry.feature.home.impl
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,6 +53,8 @@ object HomeNavigationModule {
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
+                // Every visit refreshes the numbers (a payment may have changed them meanwhile).
+                LaunchedEffect(model) { model.refresh() }
                 HomeScreen(
                     state = state,
                     onProfile = { navigator.navigate(AccountDestination) },

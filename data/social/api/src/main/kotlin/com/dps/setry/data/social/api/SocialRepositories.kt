@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.Flow
 interface FriendsRepository {
     fun observeFriends(ownerUserId: UserId): Flow<List<Friend>>
     fun searchFriendsLocally(ownerUserId: UserId, query: String): Flow<List<Friend>>
-    suspend fun refreshFriends(ownerUserId: UserId): SocialResult<Unit>
+    /** Reloads the first page; succeeds with true when the server has another page. */
+    suspend fun refreshFriends(ownerUserId: UserId): SocialResult<Boolean>
     suspend fun loadNextFriends(ownerUserId: UserId): SocialResult<SocialPage<Friend>>
     suspend fun removeFriend(userId: UserId): SocialResult<Unit>
 }
@@ -26,7 +27,8 @@ interface FriendsRepository {
 interface FriendRequestsRepository {
     fun observeRequests(ownerUserId: UserId, direction: FriendRequestDirection): Flow<List<FriendRequest>>
     fun observeIncomingCount(ownerUserId: UserId): Flow<Int>
-    suspend fun refreshRequests(ownerUserId: UserId): SocialResult<Unit>
+    /** Reloads the first page of both directions and says which has another page. */
+    suspend fun refreshRequests(ownerUserId: UserId): SocialResult<RequestPagesRefresh>
     suspend fun loadNextRequests(
         ownerUserId: UserId,
         direction: FriendRequestDirection,
@@ -54,7 +56,7 @@ interface FriendInvitesRepository {
 
 interface BlockedUsersRepository {
     fun observeBlockedUsers(ownerUserId: UserId): Flow<List<BlockedUser>>
-    suspend fun refreshBlockedUsers(ownerUserId: UserId): SocialResult<Unit>
+    suspend fun refreshBlockedUsers(ownerUserId: UserId): SocialResult<Boolean>
     suspend fun loadNextBlockedUsers(ownerUserId: UserId): SocialResult<SocialPage<BlockedUser>>
     suspend fun blockUser(userId: UserId): SocialResult<Unit>
     suspend fun unblockUser(userId: UserId): SocialResult<Unit>
@@ -86,3 +88,6 @@ interface PendingExpenseFriendSelection {
     suspend fun consume(): UserId?
     suspend fun clear()
 }
+
+/** Whether each request direction has another page after a refresh. */
+data class RequestPagesRefresh(val hasMoreIncoming: Boolean, val hasMoreOutgoing: Boolean)

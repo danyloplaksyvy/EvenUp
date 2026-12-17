@@ -26,6 +26,7 @@ import com.dps.setry.domain.social.api.InviteToken
 import com.dps.setry.domain.social.api.LoadNextFriendsUseCase
 import com.dps.setry.domain.social.api.PublicUserProfile
 import com.dps.setry.domain.social.api.RefreshFriendsUseCase
+import com.dps.setry.domain.social.api.SocialRefresh
 import com.dps.setry.domain.social.api.RelationshipState
 import com.dps.setry.domain.social.api.ResolvedFriendInvite
 import com.dps.setry.domain.social.api.ResolveFriendInviteUseCase
@@ -88,6 +89,43 @@ class FriendsViewModelTest {
 
         assertEquals("bob", model.state.value.remoteResult?.username?.value)
         assertEquals(localFriend, model.state.value.localFriends.single())
+        collection.cancel()
+    }
+
+    @Test
+    fun `a search result for someone already in the friends list is not shown twice`() = runTest(dispatcher.scheduler) {
+        val alice = friend("alice", "Alice")
+        val model = createModel(alice) { SocialResult.Success(profile("alice", "Alice")) }
+        val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.state.collect {} }
+
+        model.setQuery("alice")
+        advanceTimeBy(600)
+        runCurrent()
+
+        assertEquals(null, model.state.value.remoteResult)
+        assertEquals(alice, model.state.value.localFriends.single())
+        collection.cancel()
+    }
+
+    @Test
+    fun `Load more shows only when the refresh says another page exists`() = runTest(dispatcher.scheduler) {
+        var more = false
+        val model = createModel(
+            localFriend = friend("cachedfriend", "Cached Friend"),
+            refresh = { SocialResult.Success(SocialRefresh(hasMoreFriends = more)) },
+            remote = { SocialResult.Success(null) },
+        )
+        val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.state.collect {} }
+        runCurrent()
+
+        model.refresh()
+        runCurrent()
+        assertEquals(false, model.state.value.hasMore)
+
+        more = true
+        model.refresh()
+        runCurrent()
+        assertEquals(true, model.state.value.hasMore)
         collection.cancel()
     }
 
@@ -447,6 +485,7 @@ class FriendsViewModelTest {
         accountRepository: AccountRepository = FakeAccountRepository(),
         send: suspend (UserId) -> SocialResult<Unit> = { SocialResult.Success(Unit) },
         accept: suspend (FriendRequestId) -> SocialResult<Unit> = { SocialResult.Success(Unit) },
+        refresh: suspend () -> SocialResult<SocialRefresh> = { SocialResult.Success(SocialRefresh()) },
         remote: suspend (String) -> SocialResult<PublicUserProfile?>,
     ) = FriendsViewModel(
         accountRepository = accountRepository,
@@ -458,7 +497,7 @@ class FriendsViewModelTest {
             override suspend fun invoke(username: String) = remote(username)
         },
         refreshFriends = object : RefreshFriendsUseCase {
-            override suspend fun invoke(ownerUserId: UserId) = SocialResult.Success(Unit)
+            override suspend fun invoke(ownerUserId: UserId) = refresh()
         },
         sendRequest = object : SendFriendRequestUseCase {
             override suspend fun invoke(userId: UserId) = send(userId)

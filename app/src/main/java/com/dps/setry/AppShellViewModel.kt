@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.dps.setry.core.model.UserId
 import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
-import com.dps.setry.data.social.api.BlockedUsersRepository
-import com.dps.setry.data.social.api.FriendRequestsRepository
 import com.dps.setry.domain.account.api.AccountSessionState
 import com.dps.setry.domain.social.api.ObserveFriendRequestsUseCase
 import com.dps.setry.domain.social.api.RefreshFriendsUseCase
@@ -36,8 +34,6 @@ data class AppShellUiState(
 class AppShellViewModel @Inject constructor(
     private val accounts: AccountRepository,
     observeRequests: ObserveFriendRequestsUseCase,
-    private val requests: FriendRequestsRepository,
-    private val blockedUsers: BlockedUsersRepository,
     private val refreshFriends: RefreshFriendsUseCase,
     private val activity: ActivityRepository,
 ) : ViewModel() {
@@ -78,9 +74,8 @@ class AppShellViewModel @Inject constructor(
                 } ?: return@launch
                 if (resolved is AccountSessionState.Offline) return@launch
                 supervisorScope {
+                    // Refreshes friends, requests and blocked users together.
                     launch { refreshFriends(active) }
-                    launch { requests.refreshRequests(active) }
-                    launch { blockedUsers.refreshBlockedUsers(active) }
                     launch { activity.refresh(active) }
                 }
             } finally {

@@ -71,8 +71,16 @@ interface DeclineFriendInviteUseCase {
 }
 
 interface RefreshFriendsUseCase {
-    suspend operator fun invoke(ownerUserId: UserId): SocialResult<Unit>
+    suspend operator fun invoke(ownerUserId: UserId): SocialResult<SocialRefresh>
 }
+
+/** After a refresh: which Friends lists have another page on the server. */
+data class SocialRefresh(
+    val hasMoreFriends: Boolean = false,
+    val hasMoreIncomingRequests: Boolean = false,
+    val hasMoreOutgoingRequests: Boolean = false,
+    val hasMoreBlockedUsers: Boolean = false,
+)
 
 interface LoadNextFriendsUseCase {
     suspend operator fun invoke(ownerUserId: UserId): SocialResult<SocialPage<Friend>>

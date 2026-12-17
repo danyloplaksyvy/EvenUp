@@ -9,6 +9,7 @@ import com.dps.setry.data.social.api.BlockedUsersRepository
 import com.dps.setry.data.social.api.FriendInvitesRepository
 import com.dps.setry.data.social.api.FriendRequestsRepository
 import com.dps.setry.data.social.api.FriendsRepository
+import com.dps.setry.data.social.api.RequestPagesRefresh
 import com.dps.setry.data.social.api.UserDiscoveryRepository
 import com.dps.setry.data.social.api.PublicSocialAvatarRepository
 import com.dps.setry.domain.account.api.Username
@@ -60,8 +61,8 @@ class WorkerSocialRepository(
     override fun searchFriendsLocally(ownerUserId: UserId, query: String): Flow<List<Friend>> =
         if (query.isBlank()) store.observeFriends(ownerUserId) else store.searchFriends(ownerUserId, query.trim())
 
-    override suspend fun refreshFriends(ownerUserId: UserId): SocialResult<Unit> = friendsSync.withLock {
-        fetchFriends(ownerUserId, cursor = null, replace = true).toUnit()
+    override suspend fun refreshFriends(ownerUserId: UserId): SocialResult<Boolean> = friendsSync.withLock {
+        fetchFriends(ownerUserId, cursor = null, replace = true).hasMore()
     }
 
     override suspend fun loadNextFriends(ownerUserId: UserId): SocialResult<SocialPage<Friend>> =
@@ -86,10 +87,18 @@ class WorkerSocialRepository(
 
     override fun observeIncomingCount(ownerUserId: UserId): Flow<Int> = store.observeIncomingCount(ownerUserId)
 
-    override suspend fun refreshRequests(ownerUserId: UserId): SocialResult<Unit> = requestsSync.withLock {
+    override suspend fun refreshRequests(ownerUserId: UserId): SocialResult<RequestPagesRefresh> = requestsSync.withLock {
         val incoming = fetchRequests(ownerUserId, FriendRequestDirection.INCOMING, null, replace = true)
         if (incoming is SocialResult.Failure) return@withLock incoming
-        fetchRequests(ownerUserId, FriendRequestDirection.OUTGOING, null, replace = true).toUnit()
+        when (val outgoing = fetchRequests(ownerUserId, FriendRequestDirection.OUTGOING, null, replace = true)) {
+            is SocialResult.Failure -> outgoing
+            is SocialResult.Success -> SocialResult.Success(
+                RequestPagesRefresh(
+                    hasMoreIncoming = (incoming as SocialResult.Success).value.nextCursor != null,
+                    hasMoreOutgoing = outgoing.value.nextCursor != null,
+                ),
+            )
+        }
     }
 
     override suspend fun loadNextRequests(
@@ -217,8 +226,8 @@ class WorkerSocialRepository(
     override fun observeBlockedUsers(ownerUserId: UserId): Flow<List<BlockedUser>> =
         store.observeBlockedUsers(ownerUserId)
 
-    override suspend fun refreshBlockedUsers(ownerUserId: UserId): SocialResult<Unit> = blockedSync.withLock {
-        fetchBlockedUsers(ownerUserId, cursor = null, replace = true).toUnit()
+    override suspend fun refreshBlockedUsers(ownerUserId: UserId): SocialResult<Boolean> = blockedSync.withLock {
+        fetchBlockedUsers(ownerUserId, cursor = null, replace = true).hasMore()
     }
 
     override suspend fun loadNextBlockedUsers(ownerUserId: UserId): SocialResult<SocialPage<BlockedUser>> =
@@ -342,6 +351,11 @@ class WorkerSocialRepository(
     }
 
     private fun <T> disabled(): SocialResult<T> = SocialResult.Failure(SocialFailure.DependencyUnavailable)
+
+    private fun <T> SocialResult<SocialPage<T>>.hasMore(): SocialResult<Boolean> = when (this) {
+        is SocialResult.Success -> SocialResult.Success(value.nextCursor != null)
+        is SocialResult.Failure -> this
+    }
 
     private fun <T> SocialResult<T>.toUnit(): SocialResult<Unit> = when (this) {
         is SocialResult.Success -> SocialResult.Success(Unit)

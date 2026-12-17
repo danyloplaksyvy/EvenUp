@@ -3,6 +3,7 @@ package com.dps.setry.feature.friends.impl
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -152,6 +153,14 @@ object FriendsNavigationModule {
                     },
                 )
                 val balances by balancesModel.state.collectAsStateWithLifecycle()
+                // Each visit refreshes friends and requests (a request or acceptance may have
+                // arrived since the app came to the foreground).
+                LaunchedEffect(model) { model.onEnter() }
+                AskForNotificationsWhenOwed(
+                    moneyOwedToYou = balances.overview?.friends.orEmpty().any { friend ->
+                        friend.balances.any { it.amountMinor > 0 }
+                    },
+                )
                 FriendsScreen(
                     balances = balances,
                     rows = balancesModel.rows(state.localFriends, balances),
