@@ -1,5 +1,10 @@
 package com.dps.setry.feature.home.impl
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
 import com.dps.setry.core.designsystem.api.forUser
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -117,14 +122,14 @@ internal fun HomeScreen(
         ) {
             TotalTile(
                 label = stringResource(R.string.home_you_get_back),
-                amount = balances.overall.money(balances.overall.owedToYouMinor),
+                amount = balances.overall.money(balances.overall.owedToYouMinor, SetryTheme.typography.bodyM),
                 icon = SetryIcon.ArrowIn,
                 tone = SetryMoneyTone.Owed,
                 modifier = Modifier.weight(1f),
             )
             TotalTile(
                 label = stringResource(R.string.home_you_owe),
-                amount = balances.overall.money(balances.overall.youOweMinor),
+                amount = balances.overall.money(balances.overall.youOweMinor, SetryTheme.typography.bodyM),
                 icon = SetryIcon.ArrowOut,
                 tone = SetryMoneyTone.Owe,
                 modifier = Modifier.weight(1f),
@@ -178,10 +183,12 @@ private fun OverallHeadline(balances: HomeBalances) {
             color = SetryTheme.colors.textPrimary,
         )
         Text(
-            text = balances.overall.money(kotlin.math.abs(net)),
+            text = balances.overall.money(kotlin.math.abs(net), SetryTheme.typography.headingM),
             style = SetryTheme.typography.displayAmount,
             color = SetryTheme.colors.textInverse,
             maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -189,7 +196,7 @@ private fun OverallHeadline(balances: HomeBalances) {
 @Composable
 private fun TotalTile(
     label: String,
-    amount: String,
+    amount: AnnotatedString,
     icon: SetryIcon,
     tone: SetryMoneyTone,
     modifier: Modifier = Modifier,
@@ -207,7 +214,14 @@ private fun TotalTile(
                 SetryIconImage(icon = icon, contentDescription = null, modifier = Modifier.size(SetryIconSize.M), tint = tone.color())
                 Text(label, style = SetryTheme.typography.bodyM, color = SetryTheme.colors.textSecondary, maxLines = 1)
             }
-            Text(amount, style = SetryTheme.typography.headingL, color = tone.color(), maxLines = 1)
+            Text(
+                amount,
+                style = SetryTheme.typography.headingL,
+                color = tone.color(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -246,11 +260,27 @@ private fun SettleNextRow(friend: FriendBalance, onClick: () -> Unit) {
     )
 }
 
+/**
+ * The amount, with "about" in front when it was converted at a daily rate. "about" is drawn in
+ * [qualifierStyle] (smaller than the amount) and never wraps away from the number.
+ */
 @Composable
-private fun OverallBalance.money(minor: Long): String {
+private fun OverallBalance.money(minor: Long, qualifierStyle: TextStyle): AnnotatedString {
     val value = formatMoney(minor, currency)
-    return if (approximate) stringResource(R.string.home_approximate, value) else value
+    // Nothing is converted in a zero, so it is exact.
+    if (!approximate || minor == 0L) return AnnotatedString(value)
+    val template = stringResource(R.string.home_approximate, VALUE_MARK).replace(' ', NO_BREAK_SPACE)
+    val at = template.indexOf(VALUE_MARK)
+    val qualifier = qualifierStyle.toSpanStyle()
+    return buildAnnotatedString {
+        withStyle(qualifier) { append(template.substring(0, at)) }
+        append(value)
+        withStyle(qualifier) { append(template.substring(at + VALUE_MARK.length)) }
+    }
 }
+
+private const val VALUE_MARK = "\u0000"
+private const val NO_BREAK_SPACE = '\u00A0'
 
 internal fun formatMoney(minor: Long, currency: String, locale: Locale = Locale.getDefault()): String {
     val digits = runCatching { Currency.getInstance(currency).defaultFractionDigits }.getOrNull()?.takeIf { it >= 0 } ?: 2
