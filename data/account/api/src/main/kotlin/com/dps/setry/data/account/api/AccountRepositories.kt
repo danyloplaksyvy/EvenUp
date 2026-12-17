@@ -54,3 +54,9 @@ interface PendingAuthActionRepository {
     suspend fun update(action: PendingAuthAction)
     suspend fun clear()
 }
+
+/** Whether this install has been through the first run (onboarding). Kept on the device. */
+interface FirstRunRepository {
+    suspend fun isSeen(): Boolean
+    suspend fun markSeen()
+}

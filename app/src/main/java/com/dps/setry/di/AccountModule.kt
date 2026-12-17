@@ -29,7 +29,11 @@ import com.dps.setry.data.account.api.PendingAuthActionRepository
 import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.account.api.ProfileRepository
 import com.dps.setry.data.account.api.LegalAcceptanceRepository
+import com.dps.setry.data.account.api.FirstRunRepository
+import com.dps.setry.data.account.impl.DataStoreFirstRunRepository
 import com.dps.setry.data.account.impl.DataStorePendingAuthActionRepository
+import com.dps.setry.domain.account.api.FirstRunRules
+import com.dps.setry.domain.account.impl.DefaultFirstRunRules
 import com.dps.setry.data.account.impl.WorkerAccountRepository
 import com.dps.setry.data.social.api.SocialCacheLifecycle
 import com.dps.setry.data.social.impl.RoomSocialStore
@@ -125,6 +129,12 @@ object AccountModule {
         appAttestation: AppAttestationTokenProvider,
     ): AuthenticatedWorkerApiClient =
         DefaultAuthenticatedWorkerApiClient(workerApiClient, tokenProvider, appAttestation)
+
+    @Provides
+    @Singleton
+    fun provideFirstRunRepository(store: StringDataStore): FirstRunRepository = DataStoreFirstRunRepository(store)
+
+    @Provides fun provideFirstRunRules(): FirstRunRules = DefaultFirstRunRules()
 
     @Provides
     @Singleton
