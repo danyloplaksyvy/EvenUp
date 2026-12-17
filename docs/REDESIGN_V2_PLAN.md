@@ -289,7 +289,10 @@ Steps (one commit each, checked on both devices and with backend tests):
 ### Phase 6 — First run and sign-in
 
 Figma: ui v2 › 01 Splash, 02–04 Onboarding, 05 Log in or sign up, 07 Pick your character,
-08 Home first open. Status: approved 2026-12-17; branch `feature/first-run`.
+08 Home first open. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/first-run`
+(no backend change). Checked on the emulator from a fresh install: splash, onboarding, Log in or
+sign up, Google sign-in back to Home, first run shown once, Home first open, friends' picked
+characters. Pick your character needs a Google account new to Setry and is still to be tried by hand.
 
 Today the app opens straight on Home. Sign-in starts from a feature that needs it (Friends,
 Activity, Profile) and then a setup screen asks for a display name, a username, an optional
