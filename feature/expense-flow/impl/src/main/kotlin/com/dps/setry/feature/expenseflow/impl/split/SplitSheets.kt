@@ -1,5 +1,6 @@
 package com.dps.setry.feature.expenseflow.impl.split
 
+import com.dps.setry.core.designsystem.api.forUser
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -207,7 +208,7 @@ private fun AddPeopleSheet(uiState: SplitUiState, onEvent: (SplitUiEvent) -> Uni
 private fun SuggestionRow(person: SocialPersonSuggestionUiState, onAdd: () -> Unit) {
     SetryPersonRow(
         name = person.name,
-        character = SetryCharacter.forKey(person.userId),
+        character = SetryCharacter.forUser(person.userId),
         detail = person.username.takeIf { it.isNotBlank() }?.let { "@$it" },
         onClick = onAdd,
     )

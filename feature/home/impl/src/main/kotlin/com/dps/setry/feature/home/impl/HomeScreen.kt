@@ -1,5 +1,6 @@
 package com.dps.setry.feature.home.impl
 
+import com.dps.setry.core.designsystem.api.forUser
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -218,7 +219,7 @@ private fun SettleNextRow(friend: FriendBalance, onClick: () -> Unit) {
     val signed = total?.amountMinor ?: single?.amountMinor
     SetryPersonRow(
         name = friend.friend.displayName,
-        character = SetryCharacter.forKey(friend.friend.userId.value),
+        character = SetryCharacter.forUser(friend.friend.userId.value),
         detail = friend.lastExpenseTitle ?: "@${friend.friend.username}",
         onClick = onClick,
         trailing = {

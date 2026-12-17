@@ -15,6 +15,7 @@ import com.dps.setry.domain.balance.api.SplitLedgerUseCase
 import com.dps.setry.domain.balance.impl.DefaultFilterFriendBalancesUseCase
 import com.dps.setry.domain.balance.impl.DefaultSettleUpUseCase
 import com.dps.setry.domain.balance.impl.DefaultSplitLedgerUseCase
+import com.dps.setry.core.model.PickedCharacterDirectory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,8 +29,11 @@ import javax.inject.Singleton
 object BalanceModule {
     @Provides
     @Singleton
-    fun provideWorkerBalanceRepository(client: AuthenticatedWorkerApiClient): WorkerBalanceRepository =
-        WorkerBalanceRepository(client = client, enabled = BuildConfig.FRIENDS_ENABLED)
+    fun provideWorkerBalanceRepository(
+        client: AuthenticatedWorkerApiClient,
+        characters: PickedCharacterDirectory,
+    ): WorkerBalanceRepository =
+        WorkerBalanceRepository(client = client, enabled = BuildConfig.FRIENDS_ENABLED, characters = characters)
 
     @Provides fun provideBalanceRepository(repository: WorkerBalanceRepository): BalanceRepository = repository
     @Provides fun providePushDeviceRepository(repository: WorkerBalanceRepository): PushDeviceRepository = repository

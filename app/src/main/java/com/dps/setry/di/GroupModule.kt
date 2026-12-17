@@ -7,6 +7,7 @@ import com.dps.setry.data.group.api.GroupRepository
 import com.dps.setry.data.group.impl.WorkerGroupRepository
 import com.dps.setry.domain.group.api.GroupRules
 import com.dps.setry.domain.group.impl.DefaultGroupRules
+import com.dps.setry.core.model.PickedCharacterDirectory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,8 +20,12 @@ import javax.inject.Singleton
 object GroupModule {
     @Provides
     @Singleton
-    fun provideGroupRepository(client: AuthenticatedWorkerApiClient, store: StringDataStore): GroupRepository =
-        WorkerGroupRepository(client = client, store = store, enabled = BuildConfig.FRIENDS_ENABLED)
+    fun provideGroupRepository(
+        client: AuthenticatedWorkerApiClient,
+        store: StringDataStore,
+        characters: PickedCharacterDirectory,
+    ): GroupRepository =
+        WorkerGroupRepository(client = client, store = store, enabled = BuildConfig.FRIENDS_ENABLED, characters = characters)
 
     @Provides fun provideGroupRules(): GroupRules = DefaultGroupRules()
 }

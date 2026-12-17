@@ -46,6 +46,8 @@ import com.dps.setry.feature.home.api.HomeDestination
 import com.dps.setry.feature.account.api.OnboardingDestination
 import com.dps.setry.domain.account.api.StartScreen
 import com.dps.setry.core.designsystem.api.SetrySplash
+import com.dps.setry.core.designsystem.api.LocalPickedCharacters
+import com.dps.setry.characters.ComposePickedCharacters
 import com.dps.setry.core.designsystem.api.LocalSetryExpenseFlowClose
 import com.dps.setry.core.navigation.api.SetryEntryProviderInstaller
 import com.dps.setry.core.navigation.api.SetryNavigator
@@ -70,6 +72,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var navigator: SetryNavigator
+
+    @Inject
+    lateinit var pickedCharacters: ComposePickedCharacters
 
     @Inject
     lateinit var accountRepository: AccountRepository
@@ -97,133 +102,135 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             SetryTheme {
-                val shellState by shellViewModel.state.collectAsStateWithLifecycle()
-                val showDiscardConfirmation by
-                    expenseFlowCloseViewModel.showConfirmation.collectAsStateWithLifecycle()
-                val homeBackStack = rememberNavBackStack(HomeDestination)
-                val groupsBackStack = rememberNavBackStack(GroupsDestination)
-                val friendsBackStack = rememberNavBackStack(FriendsDestination)
-                val activityBackStack = rememberNavBackStack(ActivityDestination)
-                val tabBackStacks = mapOf(
-                    TopLevelDestination.HOME to homeBackStack,
-                    TopLevelDestination.GROUPS to groupsBackStack,
-                    TopLevelDestination.FRIENDS to friendsBackStack,
-                    TopLevelDestination.ACTIVITY to activityBackStack,
-                )
-                val expenseBackStack = rememberNavBackStack(NewExpenseDestination.fresh())
-                var restoredTopLevel by rememberSaveable {
-                    mutableStateOf(navigator.selectedTopLevel)
-                }
-                var restoredExpenseActive by rememberSaveable {
-                    mutableStateOf(navigator.isExpenseFlowActive)
-                }
-                LaunchedEffect(tabBackStacks, expenseBackStack) {
-                    navigator.attachTopLevelStacks(
-                        stacks = tabBackStacks,
-                        selected = restoredTopLevel,
+                CompositionLocalProvider(LocalPickedCharacters provides pickedCharacters.characters) {
+                    val shellState by shellViewModel.state.collectAsStateWithLifecycle()
+                    val showDiscardConfirmation by
+                        expenseFlowCloseViewModel.showConfirmation.collectAsStateWithLifecycle()
+                    val homeBackStack = rememberNavBackStack(HomeDestination)
+                    val groupsBackStack = rememberNavBackStack(GroupsDestination)
+                    val friendsBackStack = rememberNavBackStack(FriendsDestination)
+                    val activityBackStack = rememberNavBackStack(ActivityDestination)
+                    val tabBackStacks = mapOf(
+                        TopLevelDestination.HOME to homeBackStack,
+                        TopLevelDestination.GROUPS to groupsBackStack,
+                        TopLevelDestination.FRIENDS to friendsBackStack,
+                        TopLevelDestination.ACTIVITY to activityBackStack,
                     )
-                    navigator.attachExpenseFlowStack(expenseBackStack, restoredExpenseActive)
-                    if (!BuildConfig.FRIENDS_ENABLED || !BuildConfig.ACTIVITY_ENABLED) {
-                        navigator.startExpenseFlow(NewExpenseDestination.fresh())
+                    val expenseBackStack = rememberNavBackStack(NewExpenseDestination.fresh())
+                    var restoredTopLevel by rememberSaveable {
+                        mutableStateOf(navigator.selectedTopLevel)
                     }
-                }
-                val start by shellViewModel.start.collectAsStateWithLifecycle()
-                var onboardingOpened by rememberSaveable { mutableStateOf(false) }
-                LaunchedEffect(start) {
-                    if (start == StartScreen.ONBOARDING && !onboardingOpened) {
-                        onboardingOpened = true
-                        navigator.navigate(OnboardingDestination)
+                    var restoredExpenseActive by rememberSaveable {
+                        mutableStateOf(navigator.isExpenseFlowActive)
                     }
-                }
-                val selected by rememberUpdatedState(navigator.selectedTopLevel)
-                LaunchedEffect(selected) { restoredTopLevel = selected }
-                val expenseActive by rememberUpdatedState(navigator.isExpenseFlowActive)
-                LaunchedEffect(expenseActive) { restoredExpenseActive = expenseActive }
-                LaunchedEffect(Unit) {
-                    expenseFlowCloseViewModel.effects.collect { effect ->
-                        if (effect == ExpenseFlowCloseEffect.DISMISS) navigator.dismissExpenseFlow()
+                    LaunchedEffect(tabBackStacks, expenseBackStack) {
+                        navigator.attachTopLevelStacks(
+                            stacks = tabBackStacks,
+                            selected = restoredTopLevel,
+                        )
+                        navigator.attachExpenseFlowStack(expenseBackStack, restoredExpenseActive)
+                        if (!BuildConfig.FRIENDS_ENABLED || !BuildConfig.ACTIVITY_ENABLED) {
+                            navigator.startExpenseFlow(NewExpenseDestination.fresh())
+                        }
                     }
-                }
-                val entryProvider = remember(entryProviderInstallers) {
-                    entryProvider {
-                        entryProviderInstallers.forEach { installer -> installer.install(this) }
+                    val start by shellViewModel.start.collectAsStateWithLifecycle()
+                    var onboardingOpened by rememberSaveable { mutableStateOf(false) }
+                    LaunchedEffect(start) {
+                        if (start == StartScreen.ONBOARDING && !onboardingOpened) {
+                            onboardingOpened = true
+                            navigator.navigate(OnboardingDestination)
+                        }
                     }
-                }
-                val tabEntries = tabBackStacks.mapValues { (_, stack) ->
-                    rememberDecoratedNavEntries(
-                        backStack = stack,
+                    val selected by rememberUpdatedState(navigator.selectedTopLevel)
+                    LaunchedEffect(selected) { restoredTopLevel = selected }
+                    val expenseActive by rememberUpdatedState(navigator.isExpenseFlowActive)
+                    LaunchedEffect(expenseActive) { restoredExpenseActive = expenseActive }
+                    LaunchedEffect(Unit) {
+                        expenseFlowCloseViewModel.effects.collect { effect ->
+                            if (effect == ExpenseFlowCloseEffect.DISMISS) navigator.dismissExpenseFlow()
+                        }
+                    }
+                    val entryProvider = remember(entryProviderInstallers) {
+                        entryProvider {
+                            entryProviderInstallers.forEach { installer -> installer.install(this) }
+                        }
+                    }
+                    val tabEntries = tabBackStacks.mapValues { (_, stack) ->
+                        rememberDecoratedNavEntries(
+                            backStack = stack,
+                            entryDecorators = listOf(
+                                rememberSaveableStateHolderNavEntryDecorator(),
+                                rememberViewModelStoreNavEntryDecorator(),
+                            ),
+                            entryProvider = entryProvider,
+                        )
+                    }
+                    val expenseEntries = rememberDecoratedNavEntries(
+                        backStack = expenseBackStack,
                         entryDecorators = listOf(
                             rememberSaveableStateHolderNavEntryDecorator(),
                             rememberViewModelStoreNavEntryDecorator(),
                         ),
                         entryProvider = entryProvider,
                     )
-                }
-                val expenseEntries = rememberDecoratedNavEntries(
-                    backStack = expenseBackStack,
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = entryProvider,
-                )
-                val renderedEntries = buildList {
-                    addAll(tabEntries.getValue(TopLevelDestination.HOME))
-                    if (selected != TopLevelDestination.HOME) addAll(tabEntries.getValue(selected))
-                    if (expenseActive) addAll(expenseEntries)
-                }
-                val showBottomBar = BuildConfig.FRIENDS_ENABLED && BuildConfig.ACTIVITY_ENABLED &&
-                    navigator.isAtTopLevelRoot
-                Scaffold(
-                    bottomBar = {
-                        if (showBottomBar) {
-                            SetryBottomBar(
-                                selected = selected,
-                                incomingRequestCount = shellState.incomingRequestCount,
-                                activityUnreadCount = shellState.activityUnreadCount,
-                                onSelect = navigator::selectTopLevel,
-                                onAdd = { navigator.startExpenseFlow(NewExpenseDestination.fresh()) },
+                    val renderedEntries = buildList {
+                        addAll(tabEntries.getValue(TopLevelDestination.HOME))
+                        if (selected != TopLevelDestination.HOME) addAll(tabEntries.getValue(selected))
+                        if (expenseActive) addAll(expenseEntries)
+                    }
+                    val showBottomBar = BuildConfig.FRIENDS_ENABLED && BuildConfig.ACTIVITY_ENABLED &&
+                        navigator.isAtTopLevelRoot
+                    Scaffold(
+                        bottomBar = {
+                            if (showBottomBar) {
+                                SetryBottomBar(
+                                    selected = selected,
+                                    incomingRequestCount = shellState.incomingRequestCount,
+                                    activityUnreadCount = shellState.activityUnreadCount,
+                                    onSelect = navigator::selectTopLevel,
+                                    onAdd = { navigator.startExpenseFlow(NewExpenseDestination.fresh()) },
+                                )
+                            }
+                        },
+                    ) { padding ->
+                        CompositionLocalProvider(
+                            LocalSetryExpenseFlowClose provides if (
+                                navigator.isExpenseFlowActive && BuildConfig.ACTIVITY_ENABLED
+                            ) expenseFlowCloseViewModel::requestClose else null,
+                        ) {
+                            NavDisplay(
+                                entries = renderedEntries,
+                                modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
+                                onBack = {
+                                    if (!navigator.navigateBack()) {
+                                        if (navigator.isExpenseFlowActive && BuildConfig.ACTIVITY_ENABLED) {
+                                            expenseFlowCloseViewModel.requestClose()
+                                        } else {
+                                            finishAfterTransition()
+                                        }
+                                    }
+                                },
                             )
                         }
-                    },
-                ) { padding ->
-                    CompositionLocalProvider(
-                        LocalSetryExpenseFlowClose provides if (
-                            navigator.isExpenseFlowActive && BuildConfig.ACTIVITY_ENABLED
-                        ) expenseFlowCloseViewModel::requestClose else null,
-                    ) {
-                        NavDisplay(
-                            entries = renderedEntries,
-                            modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
-                            onBack = {
-                                if (!navigator.navigateBack()) {
-                                    if (navigator.isExpenseFlowActive && BuildConfig.ACTIVITY_ENABLED) {
-                                        expenseFlowCloseViewModel.requestClose()
-                                    } else {
-                                        finishAfterTransition()
-                                    }
+                    }
+                    if (start == null) SetrySplash()
+                    if (showDiscardConfirmation) {
+                        AlertDialog(
+                            onDismissRequest = expenseFlowCloseViewModel::cancelClose,
+                            title = { Text(stringResource(R.string.discard_expense_title)) },
+                            text = { Text(stringResource(R.string.discard_expense_body)) },
+                            confirmButton = {
+                                TextButton(onClick = expenseFlowCloseViewModel::confirmClose) {
+                                    Text(stringResource(R.string.discard_expense_confirm))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = expenseFlowCloseViewModel::cancelClose) {
+                                    Text(stringResource(R.string.discard_expense_cancel))
                                 }
                             },
                         )
                     }
-                }
-                if (start == null) SetrySplash()
-                if (showDiscardConfirmation) {
-                    AlertDialog(
-                        onDismissRequest = expenseFlowCloseViewModel::cancelClose,
-                        title = { Text(stringResource(R.string.discard_expense_title)) },
-                        text = { Text(stringResource(R.string.discard_expense_body)) },
-                        confirmButton = {
-                            TextButton(onClick = expenseFlowCloseViewModel::confirmClose) {
-                                Text(stringResource(R.string.discard_expense_confirm))
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = expenseFlowCloseViewModel::cancelClose) {
-                                Text(stringResource(R.string.discard_expense_cancel))
-                            }
-                        },
-                    )
                 }
             }
         }

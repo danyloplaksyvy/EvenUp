@@ -8,6 +8,7 @@ import com.dps.setry.data.activity.impl.RoomActivityStore
 import com.dps.setry.data.activity.impl.WorkerActivityRepository
 import com.dps.setry.domain.activity.api.ActivityRules
 import com.dps.setry.domain.activity.impl.DefaultActivityRules
+import com.dps.setry.core.model.PickedCharacterDirectory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,10 +23,12 @@ object ActivityModule {
     fun provideWorkerActivityRepository(
         client: AuthenticatedWorkerApiClient,
         store: RoomActivityStore,
+        characters: PickedCharacterDirectory,
     ): WorkerActivityRepository = WorkerActivityRepository(
         client = client,
         store = store,
         enabled = BuildConfig.ACTIVITY_ENABLED,
+        characters = characters,
     )
 
     @Provides fun provideActivityRepository(repository: WorkerActivityRepository): ActivityRepository = repository

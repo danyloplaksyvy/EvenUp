@@ -190,3 +190,11 @@ fun SetrySceneImage(
         contentScale = contentScale,
     )
 }
+
+/** Picked characters by user id ("CLOVER"…), provided by the app for every screen. */
+val LocalPickedCharacters = androidx.compose.runtime.compositionLocalOf<Map<String, String>> { emptyMap() }
+
+/** A person's picked character, else the one derived from their user id. */
+@Composable
+fun SetryCharacter.Companion.forUser(userId: String): SetryCharacter =
+    forPerson(LocalPickedCharacters.current[userId], userId)

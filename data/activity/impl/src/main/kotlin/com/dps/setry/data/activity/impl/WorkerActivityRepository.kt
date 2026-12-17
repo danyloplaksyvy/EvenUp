@@ -1,5 +1,6 @@
 package com.dps.setry.data.activity.impl
 
+import com.dps.setry.core.model.PickedCharacterDirectory
 import com.dps.setry.core.model.UserId
 import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
 import com.dps.setry.core.network.api.WorkerApiResult
@@ -28,6 +29,7 @@ class WorkerActivityRepository(
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
     private val idempotencyKey: () -> String = { "android-${UUID.randomUUID()}" },
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = false },
+    private val characters: PickedCharacterDirectory = PickedCharacterDirectory.None,
 ) : ActivityRepository, ActivityCacheLifecycle {
     private val syncMutex = Mutex()
 
@@ -66,6 +68,7 @@ class WorkerActivityRepository(
             is WorkerApiResult.Failure -> ActivityResult.Failure(response.error.toFailure())
             is WorkerApiResult.Success -> runCatching {
                 val page = json.decodeFromString<ActivityPageDto>(response.response.body)
+                page.events.forEach { event -> event.actor?.let { characters.record(it.userId, it.character) } }
                 val previous = store.state(owner)
                 val state = ActivityFeedStateEntity(
                     ownerUserId = owner.value,

@@ -1,5 +1,6 @@
 package com.dps.setry.data.social.impl
 
+import com.dps.setry.core.model.PickedCharacterDirectory
 import com.dps.setry.core.model.UserId
 import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
 import com.dps.setry.core.network.api.WorkerApiResult
@@ -44,6 +45,7 @@ class WorkerSocialRepository(
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
     private val idempotencyKey: () -> String = { "android-${UUID.randomUUID()}" },
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = false },
+    private val characters: PickedCharacterDirectory = PickedCharacterDirectory.None,
 ) : FriendsRepository,
     FriendRequestsRepository,
     UserDiscoveryRepository,
@@ -142,11 +144,13 @@ class WorkerSocialRepository(
         path = "/v2/friend-requests/${requestId.value}",
     ) { store.removeRequest(requestId.value) }
 
+    private fun record(profile: PublicProfileDto) = characters.record(profile.userId, profile.character)
+
     override suspend fun searchExactUsername(username: Username): SocialResult<PublicUserProfile?> {
         if (!enabled) return disabled()
         return decode(
             client.get("/v2/users/search?username=${username.value.urlEncode()}"),
-        ) { body -> json.decodeFromString<SearchResponseDto>(body).result?.toDomain() }
+        ) { body -> json.decodeFromString<SearchResponseDto>(body).result?.also(::record)?.toDomain() }
     }
 
     override suspend fun loadAvatar(userId: UserId): SocialResult<ByteArray?> {
@@ -207,6 +211,7 @@ class WorkerSocialRepository(
         if (!enabled) return disabled()
         return decode(client.get("/v2/friend-invites/${token.value.urlEncode()}")) { body ->
             val dto = json.decodeFromString<ResolveInviteResponseDto>(body)
+            record(dto.inviter)
             ResolvedFriendInvite(dto.inviter.toDomain(), dto.expiresAt.epochMillis())
         }
     }
@@ -258,6 +263,7 @@ class WorkerSocialRepository(
         val path = pagedPath("/v2/friends", cursor)
         return decode(client.get(path)) { body ->
             val dto = json.decodeFromString<FriendsPageDto>(body)
+            dto.items.forEach { characters.record(it.userId, it.character) }
             val page = SocialPage(dto.items.map(FriendDto::toDomain), dto.nextCursor)
             store.writeFriends(ownerUserId, page.cached(), replace)
             page
@@ -275,6 +281,7 @@ class WorkerSocialRepository(
         val path = pagedPath("/v2/friend-requests?direction=$directionValue", cursor, hasQuery = true)
         return decode(client.get(path)) { body ->
             val dto = json.decodeFromString<RequestsPageDto>(body)
+            dto.items.forEach { record(it.profile) }
             val page = SocialPage(dto.items.map(FriendRequestDto::toDomain), dto.nextCursor)
             store.writeRequests(
                 ownerUserId,
@@ -444,6 +451,7 @@ private data class PublicProfileDto(
     val relationshipState: String,
     val avatar: AvatarDto,
     val pendingRequestId: String? = null,
+    val character: String? = null,
 )
 
 @Serializable
@@ -455,6 +463,7 @@ private data class FriendDto(
     val avatar: AvatarDto,
     val friendshipCreatedAt: String,
     val lastUsedAt: String? = null,
+    val character: String? = null,
 ) {
     val profile: PublicProfileDto
         get() = PublicProfileDto(userId, username, displayName, relationshipState, avatar)
