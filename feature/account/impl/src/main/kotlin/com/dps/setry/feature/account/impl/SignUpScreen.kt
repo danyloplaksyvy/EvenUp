@@ -89,7 +89,7 @@ internal fun SignUpScreen(
 }
 
 @Composable
-private fun TermsLine(termsUrl: String, privacyUrl: String) {
+internal fun TermsLine(termsUrl: String, privacyUrl: String) {
     val terms = stringResource(R.string.sign_up_terms)
     val privacy = stringResource(R.string.sign_up_privacy)
     val template = stringResource(R.string.sign_up_terms_line, TERMS, PRIVACY)

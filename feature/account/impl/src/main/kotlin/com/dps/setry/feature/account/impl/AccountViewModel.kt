@@ -2,6 +2,8 @@ package com.dps.setry.feature.account.impl
 
 import android.app.Activity
 import androidx.lifecycle.ViewModel
+import com.dps.setry.domain.account.api.FirstRunRules
+import kotlin.random.Random
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dps.setry.core.auth.api.AuthConfiguration
@@ -78,6 +80,8 @@ class AuthenticationViewModel(
     private val signOut: SignOutUseCase,
     val legal: LegalAcceptanceRepository,
     private val configuration: AuthConfiguration,
+    private val firstRunRules: FirstRunRules,
+    private val random: Random = Random.Default,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(AuthenticationUiState())
     val state: StateFlow<AuthenticationUiState> = mutableState.asStateFlow()
@@ -180,6 +184,41 @@ class AuthenticationViewModel(
             )
             applyAccountState(accountState)
             if (accountState is AccountSessionState.Ready) onReady()
+        }
+    }
+
+    /**
+     * Pick your character: activates the account with a username made from the name (the first
+     * free suggestion), no Google photo, and the terms accepted on the way in; then saves the
+     * character. A character that fails to save leaves the derived one; it can be changed later.
+     */
+    fun startSplitting(characterKey: String, onReady: () -> Unit) {
+        val name = state.value.displayName.trim()
+        if (name.isEmpty()) {
+            showUiError(AuthenticationErrorCategory.InvalidProfile, "NAME_REQUIRED")
+            return
+        }
+        launchBusy(AuthenticationOperation.ActivateAccount) {
+            val numbers = List(USERNAME_NUMBERS) { random.nextInt(10, 10_000) }
+            val username = firstRunRules.usernameSuggestions(name, numbers)
+                .firstOrNull { profileRepository.isUsernameAvailable(it.value) }
+            if (username == null) {
+                showUiError(AuthenticationErrorCategory.UsernameUnavailable, "USERNAME_UNAVAILABLE")
+                return@launchBusy
+            }
+            val accountState = activateAccount.activate(
+                ActivateAccountCommand(
+                    displayName = name,
+                    username = username.value,
+                    importGooglePhoto = false,
+                    acceptedTerms = true,
+                ),
+            )
+            applyAccountState(accountState)
+            if (accountState is AccountSessionState.Ready) {
+                runCatching { profileRepository.updateCharacter(characterKey) }.onSuccess(::replaceProfile)
+                onReady()
+            }
         }
     }
 
@@ -342,12 +381,13 @@ class AuthenticationViewModel(
             signOut: SignOutUseCase,
             legal: LegalAcceptanceRepository,
             configuration: AuthConfiguration,
+            firstRunRules: FirstRunRules,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = AuthenticationViewModel(
                 authenticationProvider, reauthenticationManager, authStateObserver, resolveAccount,
                 activateAccount, profileRepository, updateProfile, googlePhoto, requestDeletion,
-                cancelDeletion, signOut, legal, configuration,
+                cancelDeletion, signOut, legal, configuration, firstRunRules,
             ) as T
         }
     }
@@ -363,3 +403,6 @@ private fun String?.usernameSuggestion(): String {
     val base = orEmpty().lowercase().filter(Char::isLetterOrDigit).take(18)
     return (base.ifBlank { "setry" } + "_user").take(24)
 }
+
+/** Numbered usernames to try when the plain one is taken. */
+private const val USERNAME_NUMBERS = 4

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -161,5 +162,28 @@ fun SetryPersonPick(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** A square character tile to pick from (Figma `Pick your character`); green ring when selected. */
+@Composable
+fun SetryCharacterTile(
+    character: SetryCharacter,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = SetryTheme.colors
+    val shape = SetryTheme.shapes.medium
+    Box(
+        modifier
+            .aspectRatio(1f)
+            .clip(shape)
+            .background(if (selected) c.bgBrandSoft else c.bgSurface)
+            .border(BorderStroke(2.dp, if (selected) c.actionPrimary else c.borderSubtle), shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SetryCharacterAvatar(character, contentDescription = character.name)
     }
 }
