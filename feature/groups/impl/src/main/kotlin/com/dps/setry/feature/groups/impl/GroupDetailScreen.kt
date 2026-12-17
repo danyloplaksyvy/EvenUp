@@ -133,6 +133,13 @@ internal fun GroupDetailScreen(state: GroupDetailUiState, actions: GroupDetailAc
             )
             Box(Modifier.weight(1f))
             if (detail != null) {
+                SetryIconButton(
+                    icon = SetryIcon.Plus,
+                    contentDescription = stringResource(R.string.group_add_expense),
+                    onClick = actions.onAddExpense,
+                    style = SetryIconButtonStyle.Primary,
+                )
+                Box(Modifier.size(spacing.space8))
                 Box {
                     SetryIconButton(
                         icon = SetryIcon.More,

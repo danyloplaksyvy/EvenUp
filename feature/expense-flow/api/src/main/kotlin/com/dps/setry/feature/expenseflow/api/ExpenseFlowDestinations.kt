@@ -8,11 +8,14 @@ import kotlinx.serialization.Serializable
 data class NewExpenseDestination(
     val instanceId: String,
     val preselectedFriendId: String? = null,
+    /** Started from a group: the expense goes into it (the chip can still change it). */
+    val groupId: String? = null,
 ) : NavKey {
     companion object {
-        fun fresh(preselectedFriendId: String? = null): NewExpenseDestination = NewExpenseDestination(
+        fun fresh(preselectedFriendId: String? = null, groupId: String? = null): NewExpenseDestination = NewExpenseDestination(
             instanceId = UUID.randomUUID().toString(),
             preselectedFriendId = preselectedFriendId,
+            groupId = groupId,
         )
     }
 }
@@ -43,4 +46,6 @@ data class AiExtractedDetailsDestination(
 data class ExpenseSavedDestination(
     val shareUrl: String,
     val guestPasscode: String,
+    /** The group the expense went into; Saved then offers "Back to the group". */
+    val groupId: String? = null,
 ) : NavKey

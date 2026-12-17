@@ -46,6 +46,18 @@ import com.dps.setry.domain.receipt.api.MoneyMinor
 import com.dps.setry.domain.receipt.api.Receipt
 import com.dps.setry.domain.sharing.api.GenerateGuestPasscodeUseCase
 import com.dps.setry.domain.sharing.api.ShareLink
+import com.dps.setry.domain.balance.api.ConvertedTotal
+import com.dps.setry.domain.balance.api.CurrencyAmount
+import com.dps.setry.domain.group.api.GroupDetail
+import com.dps.setry.domain.group.api.GroupId
+import com.dps.setry.domain.group.api.GroupNameError
+import com.dps.setry.domain.group.api.GroupRules
+import com.dps.setry.domain.group.api.GroupStanding
+import com.dps.setry.domain.group.api.GroupSummary
+import com.dps.setry.domain.group.api.GroupsOverview
+import com.dps.setry.domain.group.api.MemberBalance
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupSelection
+import com.dps.setry.feature.expenseflow.impl.group.FakeGroupRepository
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -219,6 +231,38 @@ class ExpenseSaverTest {
         assertEquals(ParticipantSource.REGISTERED_GUEST, repository.savedPayload?.participants?.first { it.id == participantId }?.source)
     }
 
+    @Test
+    fun `a signed-in save sends the chosen group and remembers it for next time`() = runBlocking {
+        val groups = FakeGroupRepository()
+        val accounts = FakeAccountRepository(activeAccountSession())
+        val selection = ExpenseGroupSelection(accounts, groups, PreselectLastUsed) { "USD" }
+        selection.start("flow-1", explicitGroupId = "g-1", forFriend = false)
+        val repository = FakeExpenseRepository()
+
+        val result = presenter(expenseRepository = repository, accountRepository = accounts, groupSelection = selection).saveDraft()
+
+        assertEquals("g-1", repository.savedPayload?.groupId)
+        assertEquals("g-1", (result as SaveExpenseResult.Saved).groupId)
+        assertEquals(GroupId("g-1"), groups.lastUsed)
+    }
+
+    @Test
+    fun `an anonymous save never carries a group`() = runBlocking {
+        val groups = FakeGroupRepository()
+        val selection = ExpenseGroupSelection(FakeAccountRepository(activeAccountSession()), groups, PreselectLastUsed) { "USD" }
+        selection.start("flow-1", explicitGroupId = "g-1", forFriend = false)
+        val repository = FakeExpenseRepository()
+
+        presenter(
+            expenseRepository = repository,
+            accountRepository = FakeAccountRepository(AccountSessionState.SignedOut),
+            groupSelection = selection,
+        ).saveDraft()
+
+        assertNull(repository.savedPayload?.groupId)
+        assertNull(groups.lastUsed)
+    }
+
     private fun presenter(
         currencyCode: String = "USD",
         draft: ExpenseDraft = reviewExpenseDraft(currencyCode = currencyCode),
@@ -231,6 +275,7 @@ class ExpenseSaverTest {
         accountRepository: AccountRepository? = null,
         observeFriends: ObserveFriendsUseCase? = null,
         convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase? = null,
+        groupSelection: ExpenseGroupSelection? = null,
     ): ExpenseSaver {
         return ExpenseSaver(
             draftRepository = draftRepository,
@@ -241,6 +286,7 @@ class ExpenseSaverTest {
             accountRepository = accountRepository,
             observeFriends = observeFriends,
             convertLinkedParticipantsToGuests = convertLinkedParticipantsToGuests,
+            groupSelection = groupSelection,
         )
     }
 
@@ -509,4 +555,14 @@ private fun reviewSettledExpenseSummary(): ExpenseSummary {
         ),
         settlementRows = emptyList(),
     )
+}
+
+private object PreselectLastUsed : GroupRules {
+    override fun validateName(name: String): Pair<String?, GroupNameError?> = name to null
+    override fun standing(balances: List<CurrencyAmount>, total: ConvertedTotal?): GroupStanding = GroupStanding.AllSquare
+    override fun overallStanding(overview: GroupsOverview): GroupStanding = GroupStanding.AllSquare
+    override fun orderMemberBalances(balances: List<MemberBalance>): List<MemberBalance> = balances
+    override fun canLeave(detail: GroupDetail): Boolean = true
+    override fun preselectGroup(lastUsed: GroupId?, groups: List<GroupSummary>): GroupSummary? =
+        groups.firstOrNull { it.id == lastUsed }
 }

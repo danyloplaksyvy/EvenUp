@@ -25,6 +25,7 @@ fun ExpenseSavedRoute(
     aiSessionRepository: AiExpenseSessionRepository,
     onAddAnother: () -> Unit,
     modifier: Modifier = Modifier,
+    onBackToGroup: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -33,6 +34,7 @@ fun ExpenseSavedRoute(
             ExpenseSavedUiState(
                 shareUrl = shareUrl,
                 guestPasscode = guestPasscode,
+                inGroup = onBackToGroup != null,
             ),
         )
     }
@@ -74,6 +76,7 @@ fun ExpenseSavedRoute(
                         uiState = uiState.withSnackbar("Breakdown link is not ready yet")
                     }
                 }
+                ExpenseSavedUiEvent.BackToGroupClick -> onBackToGroup?.invoke()
                 ExpenseSavedUiEvent.AddAnotherClick -> {
                     coroutineScope.launch {
                         uiState = uiState.copy(isWorking = true, snackbarMessage = null)

@@ -1,5 +1,6 @@
 package com.dps.setry.feature.expenseflow.impl.expensesaved
 
+import com.dps.setry.feature.expenseflow.impl.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -383,7 +385,14 @@ private fun ShareActions(
                 .fillMaxWidth()
                 .semantics { contentDescription = "Share invite with link and guest code" },
         )
-        if (close != null) {
+        if (uiState.inGroup) {
+            SetryButton(
+                text = stringResource(R.string.saved_back_to_group),
+                onClick = { onEvent(ExpenseSavedUiEvent.BackToGroupClick) },
+                style = SetryButtonStyle.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else if (close != null) {
             SetryButton(
                 text = "Done",
                 onClick = close,

@@ -51,13 +51,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 
-/** Figma: ui v2 › 10 New expense, amount. The group picker (Phase 4) and PRO pill (Phase 7) wait. */
+/** Figma: ui v2 › 10 New expense, amount, with the group chip on top. The PRO pill (Phase 7) waits. */
 @Composable
 fun AmountScreen(
     uiState: AmountUiState,
     onEvent: (AmountUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     locale: Locale = Locale.getDefault(),
+    groupChip: @Composable () -> Unit = {},
 ) {
     val c = SetryTheme.colors
     val spacing = SetryTheme.spacing
@@ -93,10 +94,11 @@ fun AmountScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.space16),
         ) {
+            groupChip()
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.space8),
-                modifier = Modifier.padding(top = spacing.space24),
+                modifier = Modifier.padding(top = spacing.space8),
             ) {
                 SetryAmountDisplay(
                     text = amountText,

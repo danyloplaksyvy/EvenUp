@@ -28,6 +28,7 @@ import com.dps.setry.domain.social.api.SocialAnalyticsEventName
 import com.dps.setry.domain.social.api.SocialAnalyticsOutcome
 import com.dps.setry.domain.social.api.SocialFailure
 import com.dps.setry.domain.social.api.SocialResult
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupPerson
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -50,6 +51,8 @@ class ChoosePeoplePresenter(
     private val sendFriendRequest: SendFriendRequestUseCase? = null,
     private val analytics: SocialAnalytics? = null,
     private val pendingExpenseFriend: PendingExpenseFriendSelection? = null,
+    /** The chosen group's members, when the expense goes into a group. */
+    private val groupMembers: (suspend () -> List<ExpenseGroupPerson>?)? = null,
 ) {
     suspend fun load(): ChoosePeopleUiState {
         val draft = draftRepository.getDraft() ?: return ChoosePeopleUiState(
@@ -68,7 +71,9 @@ class ChoosePeoplePresenter(
             ?: participants.firstOrNull()?.id
         if (participants.isEmpty() && context?.self != null) {
             val self = context.self.toSelfParticipant(colorIndex = 0)
-            participants = listOf(self)
+            // In a group everyone in it starts on the expense; people are left out on Split.
+            val others = groupMembers?.invoke().orEmpty().filterNot { it.isYou || it.userId == self.linkedUserId }
+            participants = listOf(self) + others.mapIndexed { index, member -> member.toParticipant(colorIndex = index + 1) }
             payerId = self.id
         }
 
@@ -457,6 +462,15 @@ class ChoosePeoplePresenter(
         ),
         friendshipCreatedAtEpochMillis = 0,
         lastUsedAtEpochMillis = lastUsedAtEpochMillis,
+    )
+
+    /** Friends are linked as friends; other members only through the group. */
+    private fun ExpenseGroupPerson.toParticipant(colorIndex: Int) = ChoosePeopleParticipantUiState(
+        id = newParticipantId(),
+        name = name,
+        colorIndex = colorIndex,
+        linkedUserId = userId,
+        source = if (isFriend) ParticipantSource.FRIEND else ParticipantSource.GROUP_MEMBER,
     )
 
     private fun SocialPersonSuggestionUiState.toSelfParticipant(colorIndex: Int) = ChoosePeopleParticipantUiState(

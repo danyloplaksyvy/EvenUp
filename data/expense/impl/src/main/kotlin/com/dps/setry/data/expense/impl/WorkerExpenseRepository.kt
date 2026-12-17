@@ -90,7 +90,9 @@ class WorkerExpenseRepository(
         payload: FinalizedExpensePayload,
         target: ExpenseSaveTarget,
     ): ExpenseSaveResult {
-        val requestBody = json.encodeToString(payload.toDto())
+        // Groups exist only for accounts: an anonymous share never carries one.
+        val sent = if (target == ExpenseSaveTarget.AnonymousV1) payload.copy(groupId = null) else payload
+        val requestBody = json.encodeToString(sent.toDto())
         val response = when (target) {
             ExpenseSaveTarget.AnonymousV1 -> workerApiClient.postJson("/v1/expenses", requestBody)
             ExpenseSaveTarget.AuthenticatedV2 -> {
@@ -170,6 +172,7 @@ private fun FinalizedExpensePayload.toDto(): SaveExpenseRequestDto = SaveExpense
     summary = summary.toDto(includeBaseShare = receipt.pricingMode == ExpensePricingMode.TotalOnly),
     guestAccess = guestPasscode?.let { passcode -> GuestAccessDto(passcode) },
     baseAllocation = baseAllocation?.toDto(),
+    groupId = groupId,
 )
 
 private fun Receipt.toDto(): ReceiptDto = ReceiptDto(
@@ -283,6 +286,7 @@ private data class SaveExpenseRequestDto(
     val summary: ExpenseSummaryDto,
     val guestAccess: GuestAccessDto? = null,
     val baseAllocation: BaseAllocationDto? = null,
+    val groupId: String? = null,
 )
 
 @Serializable

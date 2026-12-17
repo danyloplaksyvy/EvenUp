@@ -118,4 +118,5 @@ internal val ParticipantSource.label: String
         ParticipantSource.REGISTERED_GUEST -> "Registered guest"
         ParticipantSource.SAVED_LOCAL_NAME -> "Saved name"
         ParticipantSource.MANUAL_GUEST -> "Guest"
+        ParticipantSource.GROUP_MEMBER -> "Group member"
     }

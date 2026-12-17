@@ -18,6 +18,7 @@ import com.dps.setry.domain.participant.api.ParticipantSource
 import com.dps.setry.domain.sharing.api.GenerateGuestPasscodeUseCase
 import com.dps.setry.domain.social.api.ConvertLinkedParticipantsToGuestsUseCase
 import com.dps.setry.domain.social.api.ObserveFriendsUseCase
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupSelection
 import kotlinx.coroutines.flow.first
 
 /**
@@ -33,6 +34,7 @@ class ExpenseSaver(
     private val accountRepository: AccountRepository? = null,
     private val observeFriends: ObserveFriendsUseCase? = null,
     private val convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase? = null,
+    private val groupSelection: ExpenseGroupSelection? = null,
 ) {
     private var pendingSavedResult: SaveExpenseResult.Saved? = null
 
@@ -60,14 +62,19 @@ class ExpenseSaver(
         return when (val result = validateExpenseBeforeSave.validateAndBuildPayload(draft)) {
             is FinalExpenseValidationResult.Valid -> {
                 val guestPasscode = generateGuestPasscode.generate()
+                val signedIn = saveContext.target == ExpenseSaveTarget.AuthenticatedV2
+                val groupId = if (signedIn) groupSelection?.selectedGroupId else null
                 when (val saveResult = expenseRepository.saveFinalizedExpense(
-                    result.payload.copy(guestPasscode = guestPasscode),
+                    result.payload.copy(guestPasscode = guestPasscode, groupId = groupId),
                     saveContext.target,
                 )) {
                     is ExpenseSaveResult.Saved -> {
+                        // The group (or no group) becomes the default for the next expense.
+                        if (signedIn) runCatching { groupSelection?.rememberChoice(groupId) }
                         val saved = SaveExpenseResult.Saved(
                             shareUrl = saveResult.share.shareLink.publicUrl,
                             guestPasscode = guestPasscode,
+                            groupId = groupId,
                         )
                         pendingSavedResult = saved
                         clearExpenseStateAfterSave()
@@ -154,6 +161,8 @@ sealed interface SaveExpenseResult {
     data class Saved(
         val shareUrl: String,
         val guestPasscode: String,
+        /** The group the expense went into, if any. */
+        val groupId: String? = null,
     ) : SaveExpenseResult
 
     data object MissingDraft : SaveExpenseResult

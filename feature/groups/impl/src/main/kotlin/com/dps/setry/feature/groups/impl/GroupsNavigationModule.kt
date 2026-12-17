@@ -129,7 +129,7 @@ object GroupsNavigationModule {
                         onShareInvite = { navigator.navigate(FriendInviteShareDestination) },
                         onLeave = model::leave,
                         onDismissLeaveFailure = model::dismissLeaveFailure,
-                        onAddExpense = { navigator.startExpenseFlow(NewExpenseDestination.fresh()) },
+                        onAddExpense = { navigator.startExpenseFlow(NewExpenseDestination.fresh(groupId = key.groupId)) },
                     ),
                 )
             }
