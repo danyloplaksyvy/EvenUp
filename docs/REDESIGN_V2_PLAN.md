@@ -252,8 +252,36 @@ Steps (one commit each, checked on both devices and with backend tests):
 
 ### Phase 5 — Activity and Profile
 
-- Activity chips (All, You paid, Settled) and filter sheet (when, who, category).
-- Profile: character, currency, notifications, appearance, PRO entry.
+Figma: ui v2 › 24 Activity, 25 Activity filter, 27 Profile (from the avatar on Home). Status:
+approved 2026-12-17; branch `feature/activity-profile`.
+
+Decided 2026-12-17 for Phase 5:
+
+- Category comes from the expense name through a fixed keyword list (Taxi → Transport,
+  Dinner → Food, anything else → Other). It is a tested domain function, nothing new is stored,
+  and older expenses get one too.
+- The Receipt section of the filter waits for Phase 7, when receipts are recorded with PRO.
+- The chosen character is saved on the server profile (migration 0009) so friends see it.
+  People who have not chosen keep the character derived from their account.
+- Appearance shows Light only; the dark theme and the PRO card wait for Phase 7. Help and
+  feedback stays hidden until there is a support address.
+- The Notifications switch is for this device: off removes its push token, on registers it
+  again. Currency uses the existing default-currency setting.
+- Filters run on the device over the notes already loaded; "Show N results" counts those.
+
+Steps (one commit each, checked on both devices and with backend tests):
+
+- 5a Docs: these decisions. No code.
+- 5b Backend: Activity expense notes carry who paid, the viewer's share and the group name;
+  migration 0009 adds the profile character, set through the profile API. API_CONTRACT.md
+  updated; route tests.
+- 5c Domain: category from name and the chip and filter rules (All / You paid / You owe /
+  Settled; Today / Week / Month / Pick dates; who; category), with unit tests.
+- 5d Activity screen: chips, notes grouped by day in cards, character avatars, amounts coloured
+  by lent or owed, group names.
+- 5e Filter activity sheet: When, Who, Category, Clear all and Show N results.
+- 5f Profile: character, name and email, Change character, Notifications, Currency,
+  Appearance, Privacy and security (blocked users, privacy, terms, delete account), Log out.
 
 ### Phase 6 — First run and sign-in
 
