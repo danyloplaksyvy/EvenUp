@@ -192,7 +192,7 @@ object AccountNavigationModule {
                             navigator.navigateBack()
                             // New to Setry: set up the profile. Anyone else lands on Home.
                             if (accountState == AccountSessionState.ActivationRequired) {
-                                navigator.navigate(AccountSetupDestination())
+                                navigator.navigate(AccountSetupDestination(termsShown = true))
                             }
                         }
                     },
@@ -253,11 +253,12 @@ object AccountNavigationModule {
                     onBack = navigator::navigateBack,
                 )
             }
-            entry<AccountSetupDestination> {
+            entry<AccountSetupDestination> { destination ->
                 val model: AuthenticationViewModel = viewModel(factory = accountViewModelFactory())
                 val state by model.state.collectAsStateWithLifecycle()
                 PickCharacterScreen(
                     state = state,
+                    showTerms = !destination.termsShown,
                     termsUrl = legal.termsUrl,
                     privacyUrl = legal.privacyUrl,
                     onNameChange = model::setDisplayName,

@@ -29,6 +29,8 @@ enum class AccountActivationReason {
 @Serializable
 data class AccountSetupDestination(
     val reason: AccountActivationReason = AccountActivationReason.Account,
+    /** True when the person just saw the terms line on Log in or sign up (Figma 07 has none). */
+    val termsShown: Boolean = false,
 ) : NavKey
 
 @Serializable
