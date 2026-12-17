@@ -1,4 +1,4 @@
-# EvenUp API Contract
+# Setry API Contract
 
 ## Base URL
 
@@ -53,7 +53,10 @@ authenticated Android rollout, legacy anonymous AI/receipt routes return
 
 Account activation is optional and does not gate AI/receipt calls. All account routes require
 Google-backed Firebase authentication and App Check. PostgreSQL maps Firebase `sub` to an
-internal UUID; requests never accept a UID, email, or Google photo URL from Android.
+internal UUID; requests never accept a UID, email, or Google photo URL from Android. Google photo
+synchronization uses the verified server-side `picture` claim, validates and copies changed
+content into private R2, and exposes only the Setry avatar endpoint. Removing a photo persists an
+automatic-sync opt-out; `POST /v2/profile/avatar/google-import` explicitly opts back in.
 
 ```http
 GET    /v2/account
@@ -68,14 +71,196 @@ DELETE /v2/account
 POST   /v2/account/deletion/cancel
 ```
 
-Bootstrap contains `displayName`, normalized `username`, `importGooglePhoto`, and the current
-Terms/Privacy versions. Bootstrap, Google-photo import, and deletion require an
+Bootstrap contains `displayName`, normalized `username`, the legacy-compatible
+`importGooglePhoto` field, and the current Terms/Privacy versions. The server treats verified
+Google-photo synchronization as enabled for every newly activated account regardless of that
+legacy field and the setup UI discloses its Friends visibility. Bootstrap, Google-photo import, and deletion require an
 `Idempotency-Key`; profile updates require `If-Match`. Deletion additionally requires recent
 Google authentication and the literal confirmation `DELETE`.
 
 `GET /v2/account` returns `ACTIVATION_REQUIRED`, `READY`, or `DELETION_PENDING`. Stable errors
 include `ACCOUNT_ACTIVATION_REQUIRED`, `ACCOUNT_DELETION_PENDING`, `USERNAME_UNAVAILABLE`,
 `PROFILE_VERSION_CONFLICT`, `RECENT_AUTHENTICATION_REQUIRED`, and `DATABASE_UNAVAILABLE`.
+
+## Friends API
+
+Friends routes require an active Setry account, Firebase authentication, App Check, and the
+`ACCOUNT_FOUNDATION_ENABLED` and `FRIENDS_ENABLED` flags. Collection routes use opaque keyset
+cursors and return `{ "items": [], "nextCursor": null }`. Request pages additionally return the
+exact `pendingIncomingCount`.
+
+```http
+GET    /v2/friends?cursor=<opaque>&limit=<1..100>
+GET    /v2/friend-requests?direction=incoming|outgoing&cursor=<opaque>&limit=<1..100>
+POST   /v2/friend-requests
+POST   /v2/friend-requests/:requestId/accept
+POST   /v2/friend-requests/:requestId/decline
+DELETE /v2/friend-requests/:requestId
+DELETE /v2/friends/:userId
+GET    /v2/blocks?cursor=<opaque>&limit=<1..100>
+POST   /v2/blocks
+DELETE /v2/blocks/:userId
+POST   /v2/friend-invites
+GET    /v2/friend-invites/:token
+POST   /v2/friend-invites/:token/accept
+POST   /v2/friend-invites/:token/decline
+GET    /v2/users/search?username=<exact-normalized-value>
+GET    /v2/users/:userId/avatar
+```
+
+Request and block creation bodies are respectively
+`{ "recipientUserId": "uuid" }` and `{ "userId": "uuid" }`. All social mutations require an
+`Idempotency-Key`; action endpoints accept an empty object or no body. Reusing a key with the same
+validated payload returns its stored response, while reusing it with a different payload returns
+`409 IDEMPOTENCY_KEY_REUSED`.
+
+Exact search returns `{ "result": null }` or one public profile containing only user ID, username,
+display name, authenticated avatar URL, relationship state, and nullable `pendingRequestId`.
+The pending ID is populated only when the authenticated viewer is that active request's requester
+or recipient; unrelated viewers receive `null`. Search never reveals blocked, deleted, or
+otherwise protected account existence. Defaults are 30 searches/minute, 20 friend requests/day,
+10 invitations/day, and a 2,000-friend safety limit.
+
+Invitation creation returns the 32-byte base64url token and `https://setry.app/i/{token}` once.
+Only its SHA-256 hash is stored. An idempotent replay reports `tokenAlreadyReturned` without the raw
+token. Public `GET /i/{token}` is a generic no-store install landing page; inviter profile data is
+available only through authenticated `GET /v2/friend-invites/:token`.
+
+Stable social errors include `FRIENDS_DISABLED`, `INVALID_CURSOR`, `RATE_LIMITED`,
+`RELATIONSHIP_NOT_FOUND`, `REQUEST_COOLDOWN_ACTIVE`, `FRIEND_LIMIT_REACHED`,
+`INVITE_UNAVAILABLE`, `IDEMPOTENCY_KEY_REQUIRED`, and `IDEMPOTENCY_KEY_REUSED`.
+
+## POST /v2/expenses
+
+This route requires an active Setry account and `V2_EXPENSES_ENABLED`. It accepts the existing
+finalized immutable expense snapshot plus identity fields on every participant:
+
+```json
+{
+  "id": "local-participant-reference",
+  "linkedUserId": "uuid-or-null",
+  "displayNameSnapshot": "Dana",
+  "source": "SELF|FRIEND|REGISTERED_GUEST|SAVED_LOCAL_NAME|MANUAL_GUEST",
+  "creationOrder": 0
+}
+```
+
+Only `SELF` may link to the authenticated account and only `FRIEND` may link to another active
+mutual friend. Guest sources must use `linkedUserId: null`. The Worker revalidates all money,
+allocation, payer, summary, linked-identity, and four-letter guest-passcode invariants inside the
+save transaction. The mutation requires `Idempotency-Key` and returns the existing shape:
+
+```json
+{
+  "expenseId": "immutable-expense-reference",
+  "shareId": "random-base62-id",
+  "shareUrl": "https://setry.app/e/random-base62-id"
+}
+```
+
+An ineligible linked participant returns `409 LINKED_PARTICIPANT_NOT_ELIGIBLE` with only local
+participant references in `error.details.participantRefs`; account UUIDs are not echoed. The
+authoritative snapshot and normalized participants are written to PostgreSQL, never dual-written
+to D1. Guest share reads check active PostgreSQL v2 expenses first, then anonymous D1 v1 expenses.
+
+## Activity and authenticated expense reads
+
+These routes require an active Setry account plus `ACTIVITY_ENABLED` (and
+`V2_EXPENSES_ENABLED` for expense detail):
+
+```http
+GET  /v2/activity?cursor=<opaque>&limit=<1..100>
+POST /v2/activity/seen
+GET  /v2/expenses/:expenseId
+```
+
+The feed response contains `items`, nullable `nextCursor`, exact `unreadCount`, and nullable opaque
+`markSeenCursor`. Supported event types are `EXPENSE_CREATED`, `FRIEND_REQUEST_RECEIVED`, and
+`FRIENDSHIP_CREATED`. Events contain safe actor/reference metadata only. Social actors are filtered
+through current block/deletion policy; stale targets are non-actionable or resolve to an active
+friend when valid.
+
+Seen requests contain the returned `cursor` and require `Idempotency-Key`. The account watermark
+advances monotonically to that cursor and never marks later events. Authenticated expense detail is
+available only to the owner or a linked registered participant and returns the immutable saved
+snapshot, server metadata, and viewer role. It excludes passcodes, hashes, share tokens, and guest
+credentials.
+
+## Balances, payments, contacts, and push (Redesign v2 Phase 3)
+
+All routes need a signed-in active account and `ACCOUNT_FOUNDATION_ENABLED`, `FRIENDS_ENABLED`,
+and `V2_EXPENSES_ENABLED`. Mutations need an `Idempotency-Key`. Money is integer minor units;
+no money moves through Setry. Sign: positive `amountMinor` means the friend owes you.
+
+`GET /v2/balances?currency=EUR` — the user's default currency for converted totals (default USD).
+
+```json
+{
+  "displayCurrency": "EUR",
+  "rateDate": "2026-12-15",
+  "friends": [
+    {
+      "userId": "uuid", "displayName": "Jaime", "username": "jaime", "avatarAvailable": true,
+      "lastExpenseTitle": "Taxi from airport",
+      "balances": [{ "currency": "USD", "amountMinor": -2400 }],
+      "total": { "currency": "EUR", "amountMinor": -2045, "approximate": true }
+    }
+  ],
+  "overall": { "currency": "EUR", "owedToYouMinor": 6200, "youOweMinor": 2045, "approximate": true }
+}
+```
+
+`total` and `overall` are null when a needed exchange rate is missing. Only active, unblocked
+friends are listed; balances come only from signed-in expenses where both people are linked.
+
+`GET /v2/balances/:friendUserId?currency=EUR` — `friend`, `balances`, `total`, and `entries`
+(newest first, up to 200): expenses `{ "kind": "EXPENSE", "id", "title", "date", "occurredAt",
+"currency", "amountMinor" }` and payments `{ "kind": "PAYMENT", "id", "direction":
+"YOU_PAID" | "THEY_PAID", "recordedByYou", "amountMinor", "currency", "method": "CASH" |
+"BANK_TRANSFER", "status": "RECORDED" | "CONFIRMED" | "UNDONE" | "NOT_RECEIVED", "occurredAt",
+"display": { "currency", "rateScaled" } | null }`, and `nextReminderAt` (ISO time when the next
+reminder may be sent, or null when one may be sent now). Not a friend or blocked: 404.
+
+`POST /v2/payments`
+
+```json
+{ "friendUserId": "uuid", "direction": "YOU_PAID", "amountMinor": 2400, "currency": "USD",
+  "method": "CASH", "displayCurrency": "EUR" }
+```
+
+Returns `201 { "payment": { ... } }`. A payment settles one currency and may not exceed what is
+owed in that currency and direction (`409 PAYMENT_EXCEEDS_BALANCE`). It counts immediately. The
+display rate is frozen on the payment.
+
+`POST /v2/payments/:id/undo` (the recorder), `/confirm` (the other person), `/not-received`
+(the other person, when they are the receiver). Only a `RECORDED` payment can change
+(`409 PAYMENT_ALREADY_RESOLVED`); otherwise `403 PAYMENT_ACTION_NOT_ALLOWED`. Each change sends a
+note to the other person in Activity (`PAYMENT_RECORDED`, `PAYMENT_CONFIRMED`, `PAYMENT_UNDONE`,
+`PAYMENT_NOT_RECEIVED`, with `target.kind = "PAYMENT"` and a `payment` object).
+
+`GET` / `PUT /v2/settings/discoverability` `{ "enabled": true }` — opt in to being found by
+contacts. Needs a verified Google email and the `CONTACT_DISCOVERY_KEY` secret; only a keyed
+digest is stored.
+
+`POST /v2/contacts/matches` `{ "emailHashes": ["<sha256 hex of trimmed, lowercased email>"] }` —
+up to 1000 hashes, rate-limited per day. Returns `{ "matches": [{ "userId", "displayName",
+"username", "avatarAvailable", "isFriend" }] }`. Hashes are compared in memory and never stored.
+
+`PUT /v2/push-devices/:deviceId` `{ "fcmToken": "..." }` and `DELETE /v2/push-devices/:deviceId` —
+register or remove this device for push notifications. A token moves with its device to the
+account that registered it last.
+
+`POST /v2/balances/:friendUserId/reminders` (no body) — sends the friend a push reminder. Only
+when the friend owes you in at least one currency (`409 NOTHING_OWED`), at most once per friend
+per 24 hours (`429 REMINDER_TOO_SOON`), never automatic, push only (no Activity note, email or
+SMS). Returns `201 { "reminder": { "sentAt", "nextReminderAt" } }`.
+
+Push delivery: `PAYMENT_RECORDED` (to the other person, while still `RECORDED`),
+`PAYMENT_NOT_RECEIVED` (to the recorder) and `PAYMENT_REMINDER` (with what is owed at send time)
+are sent from the outbox through FCM HTTP v1, at most once, never inline in a request. Each
+notification carries `data.friendUserId` (and `data.paymentId` for payments); the app opens that
+friend's balance. Notifications older than 24 hours are dropped; FCM `UNREGISTERED` tokens are
+deleted.
 
 ## GET /health
 
@@ -355,7 +540,7 @@ Response:
 {
   "expenseId": "expense_123",
   "shareId": "A8xQ2Lm9",
-  "shareUrl": "https://evenup.app/e/A8xQ2Lm9"
+  "shareUrl": "https://setry.app/e/A8xQ2Lm9"
 }
 ```
 
@@ -381,7 +566,7 @@ Auth:
 For rows with passcode metadata, require either:
 
 - A valid remembered guest-access cookie set by `POST /e/:shareId/access`.
-- A valid `X-EvenUp-Guest-Passcode` header.
+- A valid `X-Setry-Guest-Passcode` header.
 
 Rows without passcode metadata remain public legacy rows.
 
@@ -441,7 +626,7 @@ Success behavior:
 
 ```http
 303 See Other
-Set-Cookie: evenup_guest_access=...
+Set-Cookie: setry_guest_access=...
 Location: /e/:shareId
 ```
 
@@ -480,7 +665,7 @@ Requirements:
 - Legacy no-passcode rows remain public.
 - Mobile-friendly.
 - Read-only.
-- White/black styling.
+- Styling from the Figma design system (`docs/design/figma/tokens.md`).
 - Show everyone balances.
 - Show transparent person-level breakdown.
 
@@ -497,11 +682,11 @@ Page sections:
 - Per-person fee allocations with allocation method labels
 - Per-person discount credits
 - Paid amount, total share, and net settlement result
-- Powered by EvenUp
+- Powered by Setry
 
 Guest gate sections:
 
-- EvenUp brand
+- Setry brand
 - Short prompt to enter the four-letter code from the share message
 - Four-letter passcode input
 - Submit button

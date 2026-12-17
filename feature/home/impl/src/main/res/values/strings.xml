@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_greeting_anonymous">Hi there</string>
+    <string name="home_open_profile">Open profile</string>
+    <string name="home_activity">Activity</string>
+    <plurals name="home_activity_unread">
+        <item quantity="one">Activity, %1$d unread</item>
+        <item quantity="other">Activity, %1$d unread</item>
+    </plurals>
+    <string name="home_empty_title">Split your first bill</string>
+    <string name="home_empty_body">A trip, a flat, a dinner. Add friends and Setry does the math.</string>
+    <string name="home_add_expense">Add a single expense</string>
+    <string name="home_overall_get_back">Overall you get back</string>
+    <string name="home_overall_owe">Overall you owe</string>
+    <string name="home_overall_square">You\'re all square</string>
+    <string name="home_approximate">about %1$s</string>
+    <string name="home_you_get_back">You get back</string>
+    <string name="home_you_owe">You owe</string>
+    <string name="home_settle_next">Settle up next</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_owes_you">owes you</string>
+    <string name="home_you_owe_short">you owe</string>
+    <string name="home_mixed">Several currencies</string>
+</resources>

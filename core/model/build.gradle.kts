@@ -1,3 +1,3 @@
 plugins {
-    id("evenup.kotlin.library")
+    id("setry.kotlin.library")
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Groups</string>
+    <string name="groups_empty_title">No groups yet</string>
+    <string name="groups_empty_body">A trip, a flat, a dinner. Add an expense and split it with friends.</string>
+    <string name="groups_add_expense">Add a single expense</string>
+</resources>

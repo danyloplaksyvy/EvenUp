@@ -1,0 +1,49 @@
+name: Backend tests
+
+on:
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: setry_test
+          POSTGRES_PASSWORD: setry_test
+          POSTGRES_DB: setry_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U setry_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      TEST_DATABASE_URL: postgresql://setry_test:setry_test@127.0.0.1:5432/setry_test
+      MIGRATION_TEST_ACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Run tests (database tests must not be skipped)
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-output.txt
+          if grep -E "^ℹ skipped [1-9]" test-output.txt; then
+            echo "::error::Some tests were skipped; the database tests must run in CI."
+            exit 1
+          fi

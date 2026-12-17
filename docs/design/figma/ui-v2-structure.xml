@@ -1,0 +1,1084 @@
+<canvas id="2001:7257" name="ui v2" x="0" y="0" width="0" height="0">
+  <section id="2001:35573" name="1 Welcome" x="0" y="0" width="4670" height="1092">
+    <frame id="2001:26069" name="01 Splash" x="80" y="80" width="430" height="932">
+      <instance id="2005:36881" name="Illustration/Splash" x="0" y="0" width="430" height="932" />
+      <instance id="2001:26070" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2005:37112" name="Logo" x="25.493515014648438" y="88" width="379.0129699707031" height="200.3000030517578" />
+    </frame>
+    <frame id="2001:26256" name="02 Onboarding, split" x="590" y="80" width="430" height="932">
+      <instance id="2005:37114" name="Illustration/Split the bill" x="0" y="0" width="430" height="620" />
+      <instance id="2001:26257" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:26344" name="Button" x="338" y="60" width="72" height="44" />
+      <frame id="2001:26364" name="Message" x="0" y="560" width="430" height="372">
+        <frame id="2001:26354" name="Progress" x="24" y="32" width="60" height="8">
+          <frame id="2001:26351" name="Dot" x="0" y="0" width="28" height="8" />
+          <frame id="2001:26352" name="Dot" x="36" y="0" width="8" height="8" />
+          <frame id="2001:26353" name="Dot" x="52" y="0" width="8" height="8" />
+        </frame>
+        <text id="2001:26355" name="Less math,
+more moments" x="24" y="56" width="382" height="88" />
+        <text id="2001:26356" name="Type the total once. Split Pay" x="24" y="160" width="382" height="48" />
+        <frame id="2001:26357" name="Spacer" x="24" y="224" width="382" height="30" />
+        <instance id="2001:26358" name="Button" x="24" y="270" width="382" height="56" />
+        <frame id="2001:26363" name="Home indicator" x="24" y="342" width="382" height="30">
+          <frame id="2001:26362" name="Bar" x="121" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:26365" name="03 Onboarding, friends" x="1100" y="80" width="430" height="932">
+      <instance id="2005:37216" name="Illustration/Group hug" x="0" y="0" width="430" height="620" />
+      <instance id="2001:26366" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:26503" name="Button" x="338" y="60" width="72" height="44" />
+      <frame id="2001:26523" name="Message" x="0" y="560" width="430" height="372">
+        <frame id="2001:26513" name="Progress" x="24" y="32" width="60" height="8">
+          <frame id="2001:26510" name="Dot" x="0" y="0" width="8" height="8" />
+          <frame id="2001:26511" name="Dot" x="16" y="0" width="28" height="8" />
+          <frame id="2001:26512" name="Dot" x="52" y="0" width="8" height="8" />
+        </frame>
+        <text id="2001:26514" name="Stay connected
+with friends" x="24" y="56" width="382" height="88" />
+        <text id="2001:26515" name="Make a group for a trip, a fla" x="24" y="160" width="382" height="48" />
+        <frame id="2001:26516" name="Spacer" x="24" y="224" width="382" height="30" />
+        <instance id="2001:26517" name="Button" x="24" y="270" width="382" height="56" />
+        <frame id="2001:26522" name="Home indicator" x="24" y="342" width="382" height="30">
+          <frame id="2001:26521" name="Bar" x="121" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:26524" name="04 Onboarding, settle" x="1610" y="80" width="430" height="932">
+      <instance id="2005:37333" name="Illustration/Debt free" x="0" y="0" width="430" height="620" />
+      <instance id="2001:26525" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:26612" name="Message" x="0" y="560" width="430" height="372">
+        <frame id="2001:26602" name="Progress" x="24" y="32" width="60" height="8">
+          <frame id="2001:26599" name="Dot" x="0" y="0" width="8" height="8" />
+          <frame id="2001:26600" name="Dot" x="16" y="0" width="8" height="8" />
+          <frame id="2001:26601" name="Dot" x="32" y="0" width="28" height="8" />
+        </frame>
+        <text id="2001:26603" name="Debt-free,
+hassle-free" x="24" y="56" width="382" height="88" />
+        <text id="2001:26604" name="See one balance per friend and" x="24" y="160" width="382" height="48" />
+        <frame id="2001:26605" name="Spacer" x="24" y="224" width="382" height="30" />
+        <instance id="2001:26606" name="Button" x="24" y="270" width="382" height="56" />
+        <frame id="2001:26611" name="Home indicator" x="24" y="342" width="382" height="30">
+          <frame id="2001:26610" name="Bar" x="121" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:26613" name="05 Log in or sign up" x="2120" y="80" width="430" height="932">
+      <instance id="2005:37425" name="Illustration/Sign in" x="0" y="0" width="430" height="340" />
+      <instance id="2001:26614" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:26777" name="Form" x="0" y="320" width="430" height="612">
+        <frame id="2001:26755" name="Title" x="20" y="48" width="390" height="94">
+          <text id="2001:26753" name="Log in or sign up" x="0" y="0" width="253" height="38" />
+          <text id="2001:26754" name="Enter your email and we&#39;ll sen" x="0" y="46" width="390" height="48" />
+        </frame>
+        <instance id="2001:26756" name="Input" x="20" y="162" width="390" height="86" />
+        <instance id="2001:26765" name="Button" x="20" y="268" width="390" height="56" />
+        <frame id="2001:26772" name="Divider" x="20" y="344" width="390" height="22">
+          <frame id="2001:26769" name="Line" x="0" y="10.5" width="176" height="1" />
+          <text id="2001:26770" name="or" x="188" y="0" width="14" height="22" />
+          <frame id="2001:26771" name="Line" x="214" y="10.5" width="176" height="1" />
+        </frame>
+        <instance id="2001:26746" name="Button" x="20" y="386" width="390" height="56" />
+        <frame id="2001:26773" name="Spacer" x="20" y="462" width="390" height="44" />
+        <text id="2001:26774" name="By continuing you agree to the" x="20" y="526" width="390" height="36" />
+        <frame id="2001:26776" name="Home indicator" x="20" y="582" width="390" height="30">
+          <frame id="2001:26775" name="Bar" x="125" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+      <instance id="2001:29647" name="Google" x="100" y="724" width="20" height="20" />
+      <instance id="2005:37472" name="Illustration/Sign in, fingers" x="0" y="306" width="430" height="60" hidden="true" />
+    </frame>
+    <frame id="2001:29712" name="06 Enter code" x="2630" y="80" width="430" height="932">
+      <instance id="2001:29713" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:29679" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:29709" name="Content" x="0" y="114" width="430" height="548">
+        <frame id="2001:29689" name="Title" x="20" y="16" width="390" height="70">
+          <text id="2001:29687" name="Check your email" x="0" y="0" width="266" height="38" />
+          <text id="2001:29688" name="We sent a 6-digit code to olha" x="0" y="46" width="390" height="24" />
+        </frame>
+        <frame id="2001:29707" name="Code" x="20" y="110" width="390" height="64">
+          <instance id="2001:29690" name="Code cell" x="0" y="0" width="56" height="64" />
+          <instance id="2001:29693" name="Code cell" x="66.80000305175781" y="0" width="56" height="64" />
+          <instance id="2001:29696" name="Code cell" x="133.60000610351562" y="0" width="56" height="64" />
+          <instance id="2001:29699" name="Code cell" x="200.40000915527344" y="0" width="56" height="64" />
+          <instance id="2001:29702" name="Code cell" x="267.20001220703125" y="0" width="56" height="64" />
+          <instance id="2001:29705" name="Code cell" x="334" y="0" width="56" height="64" />
+        </frame>
+        <text id="2001:29708" name="New code in 0:42" x="20" y="198" width="116" height="22" />
+      </frame>
+      <instance id="2001:29649" name="Keypad" x="0" y="662" width="430" height="240" />
+      <frame id="2001:29711" name="Home indicator" x="0" y="902" width="430" height="30">
+        <frame id="2001:29710" name="Bar" x="145" y="12.5" width="140" height="5" />
+      </frame>
+    </frame>
+    <frame id="2001:29798" name="06b Enter code, wrong" x="3140" y="80" width="430" height="932">
+      <instance id="2001:29799" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:29754" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:29795" name="Content" x="0" y="114" width="430" height="548">
+        <frame id="2001:29764" name="Title" x="20" y="16" width="390" height="70">
+          <text id="2001:29762" name="Check your email" x="0" y="0" width="266" height="38" />
+          <text id="2001:29763" name="We sent a 6-digit code to olha" x="0" y="46" width="390" height="24" />
+        </frame>
+        <frame id="2001:29783" name="Code" x="20" y="110" width="390" height="64">
+          <instance id="2001:29765" name="Code cell" x="0" y="0" width="56" height="64" />
+          <instance id="2001:29768" name="Code cell" x="66.80000305175781" y="0" width="56" height="64" />
+          <instance id="2001:29771" name="Code cell" x="133.60000610351562" y="0" width="56" height="64" />
+          <instance id="2001:29774" name="Code cell" x="200.40000915527344" y="0" width="56" height="64" />
+          <instance id="2001:29777" name="Code cell" x="267.20001220703125" y="0" width="56" height="64" />
+          <instance id="2001:29780" name="Code cell" x="334" y="0" width="56" height="64" />
+        </frame>
+        <frame id="2001:29787" name="Error" x="20" y="198" width="390" height="44">
+          <instance id="2001:29784" name="Icon/alert" x="0" y="12" width="20" height="20" />
+          <text id="2001:29786" name="That code didn&#39;t match. Check " x="28" y="0" width="362" height="44" />
+        </frame>
+        <instance id="2001:29788" name="Button" x="20" y="266" width="390" height="56" />
+      </frame>
+      <instance id="2001:29724" name="Keypad" x="0" y="662" width="430" height="240" />
+      <frame id="2001:29797" name="Home indicator" x="0" y="902" width="430" height="30">
+        <frame id="2001:29796" name="Bar" x="145" y="12.5" width="140" height="5" />
+      </frame>
+    </frame>
+    <frame id="2001:30098" name="07 Pick your character" x="3650" y="80" width="430" height="932">
+      <instance id="2001:30099" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:30095" name="Content" x="0" y="54" width="430" height="848">
+        <frame id="2001:29860" name="Title" x="20" y="16" width="390" height="70">
+          <text id="2001:29858" name="Pick your character" x="0" y="0" width="307" height="38" />
+          <text id="2001:29859" name="Friends see it next to your na" x="0" y="46" width="390" height="24" />
+        </frame>
+        <frame id="2001:29810" name="Stage" x="20" y="106" width="390" height="248">
+          <instance id="2001:29811" name="Character" x="75" y="-10" width="240" height="260" />
+        </frame>
+        <frame id="2001:30080" name="Grid" x="20" y="374" width="390" height="176">
+          <frame id="2001:29966" name="Row" x="0" y="0" width="390" height="84">
+            <frame id="2001:29886" name="Boo" x="0" y="0" width="91.5" height="84">
+              <instance id="2001:29861" name="Avatar" x="13.75" y="10" width="64" height="64" />
+            </frame>
+            <frame id="2001:29914" name="Puff" x="99.5" y="0" width="91.5" height="84">
+              <instance id="2001:29887" name="Avatar" x="13.75" y="10" width="64" height="64" />
+            </frame>
+            <frame id="2001:29942" name="Rosie" x="199" y="0" width="91.5" height="84">
+              <instance id="2001:29915" name="Avatar" x="13.75" y="10" width="64" height="64" />
+            </frame>
+            <frame id="2001:29965" name="Nova" x="298.5" y="0" width="91.5" height="84">
+              <instance id="2001:29943" name="Avatar" x="13.75" y="10" width="64" height="64" />
+            </frame>
+          </frame>
+          <frame id="2001:30079" name="Row" x="0" y="92" width="390" height="84">
+            <frame id="2001:29996" name="Tri" x="0" y="0" width="91" height="84">
+              <instance id="2001:29967" name="Avatar" x="13.5" y="10" width="64" height="64" />
+            </frame>
+            <frame id="2001:30020" name="Lovey" x="99" y="0" width="91" height="84">
+              <instance id="2001:29997" name="Avatar" x="13.5" y="10" width="64" height="64" />
+            </frame>
+            <frame id="2001:30048" name="Clover" x="198" y="0" width="93" height="84">
+              <instance id="2001:30021" name="Avatar" x="14.5" y="10" width="64" height="64" />
+            </frame>
+            <frame id="2001:30078" name="Gum" x="299" y="0" width="91" height="84">
+              <instance id="2001:30049" name="Avatar" x="13.5" y="10" width="64" height="64" />
+            </frame>
+          </frame>
+        </frame>
+        <instance id="2001:30081" name="Input" x="20" y="570" width="390" height="86" />
+        <frame id="2001:30090" name="Spacer" x="20" y="676" width="390" height="96" />
+        <instance id="2001:30091" name="Button" x="20" y="792" width="390" height="56" />
+      </frame>
+      <frame id="2001:30097" name="Home indicator" x="0" y="902" width="430" height="30">
+        <frame id="2001:30096" name="Bar" x="145" y="12.5" width="140" height="5" />
+      </frame>
+    </frame>
+    <frame id="2001:30110" name="08 Home, first open" x="4160" y="80" width="430" height="932">
+      <frame id="2001:30241" name="Hero" x="0" y="0" width="430" height="238">
+        <frame id="2001:30237" name="Top bar" x="0" y="54" width="430" height="60">
+          <instance id="2001:30203" name="Avatar" x="20" y="8" width="44" height="44" />
+          <text id="2001:30230" name="Hi, Olha" x="76" y="17" width="278" height="26" />
+          <instance id="2001:30231" name="Icon button" x="366" y="8" width="44" height="44" />
+        </frame>
+        <frame id="2001:30240" name="Net balance" x="0" y="114" width="430" height="104">
+          <text id="2001:30238" name="You&#39;re all square" x="20" y="12" width="124" height="24" />
+          <text id="2001:30239" name="$0.00" x="20" y="36" width="182" height="68" />
+        </frame>
+      </frame>
+      <instance id="2001:30111" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:30202" name="Hero space" x="0" y="54" width="430" height="184" />
+      <frame id="2001:30201" name="Empty state" x="0" y="238" width="430" height="592">
+        <instance id="2001:30156" name="Illustration/First group" x="55" y="42" width="320" height="250" />
+        <text id="2001:30186" name="Start your first group" x="32" y="304" width="366" height="30" />
+        <text id="2001:30187" name="A trip, a flat, a dinner. Add " x="32" y="346" width="366" height="48" />
+        <frame id="2001:30188" name="Gap" x="32" y="406" width="366" height="8" />
+        <instance id="2001:30189" name="Button" x="32" y="426" width="366" height="56" />
+        <instance id="2001:30194" name="Button" x="32" y="494" width="366" height="56" />
+      </frame>
+      <instance id="2001:30132" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+  </section>
+  <section id="2001:35574" name="2 Home and new expense" x="0" y="1192" width="3140" height="1092">
+    <frame id="2001:30242" name="09 Home" x="80" y="80" width="430" height="932">
+      <frame id="2001:30984" name="Hero" x="0" y="0" width="430" height="354">
+        <frame id="2001:30980" name="Top bar" x="0" y="54" width="430" height="60">
+          <instance id="2001:30946" name="Avatar" x="20" y="8" width="44" height="44" />
+          <text id="2001:30973" name="Hi, Olha" x="76" y="17" width="278" height="26" />
+          <instance id="2001:30974" name="Icon button" x="366" y="8" width="44" height="44" />
+        </frame>
+        <frame id="2001:30983" name="Net balance" x="0" y="114" width="430" height="104">
+          <text id="2001:30981" name="Overall you get back" x="20" y="12" width="155" height="24" />
+          <text id="2001:30982" name="$74.50" x="20" y="36" width="213" height="68" />
+        </frame>
+        <frame id="2001:30760" name="Peeking friends" x="0" y="218" width="430" height="150">
+          <instance id="2001:30761" name="Character" x="-30.852096557617188" y="-8.61883544921875" width="173.0019989013672" height="187.4188232421875" />
+          <instance id="2001:30808" name="Character" x="73.99759674072266" y="-39.19999694824219" width="173.0019989013672" height="187.4188232421875" />
+          <instance id="2001:30857" name="Character" x="183.21603393554688" y="-15.171941757202148" width="173.0019989013672" height="187.4188232421875" />
+          <instance id="2001:30899" name="Character" x="290.2500915527344" y="-10.803204536437988" width="173.0019989013672" height="187.4188232421875" />
+        </frame>
+      </frame>
+      <instance id="2001:30243" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:30288" name="Hero space" x="0" y="54" width="430" height="268" />
+      <frame id="2001:30759" name="Content" x="0" y="322" width="430" height="508">
+        <frame id="2001:30639" name="Balances" x="20" y="20" width="390" height="90">
+          <frame id="2001:30631" name="You get back" x="0" y="0" width="189" height="90">
+            <frame id="2001:30629" name="Label" x="16" y="16" width="157" height="24">
+              <frame id="2001:30627" name="Icon" x="0" y="0" width="24" height="24">
+                <instance id="2001:30625" name="Icon/arrow-in" x="4" y="4" width="16" height="16" />
+              </frame>
+              <text id="2001:30628" name="You get back" x="32" y="1" width="84" height="22" />
+            </frame>
+            <text id="2001:30630" name="$110.50" x="16" y="44" width="92" height="30" />
+          </frame>
+          <frame id="2001:30638" name="You owe" x="201" y="0" width="189" height="90">
+            <frame id="2001:30636" name="Label" x="16" y="16" width="157" height="24">
+              <frame id="2001:30634" name="Icon" x="0" y="0" width="24" height="24">
+                <instance id="2001:30632" name="Icon/arrow-out" x="4" y="4" width="16" height="16" />
+              </frame>
+              <text id="2001:30635" name="You owe" x="32" y="1" width="57" height="22" />
+            </frame>
+            <text id="2001:30637" name="$36.00" x="16" y="44" width="85" height="30" />
+          </frame>
+        </frame>
+        <instance id="2001:30640" name="Section header" x="20" y="122" width="390" height="44" />
+        <frame id="2001:30289" name="Group cards" x="20" y="178" width="528" height="146">
+          <instance id="2001:30290" name="Group card" x="0" y="0" width="168" height="146" />
+          <instance id="2001:30341" name="Group card" x="180" y="0" width="168" height="146" />
+          <instance id="2001:30484" name="Group card" x="360" y="0" width="168" height="146" />
+        </frame>
+        <instance id="2001:30643" name="Section header" x="20" y="336" width="390" height="44" />
+        <frame id="2001:30758" name="Card" x="20" y="392" width="390" height="224">
+          <instance id="2001:30646" name="Person row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:30705" name="Person row" x="16" y="76" width="358" height="72" />
+          <instance id="2001:30736" name="Person row" x="16" y="148" width="358" height="72" />
+        </frame>
+      </frame>
+      <instance id="2001:30264" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:31072" name="10 New expense, amount" x="590" y="80" width="430" height="932">
+      <instance id="2001:31073" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:30994" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:31039" name="Content" x="0" y="114" width="430" height="548">
+        <frame id="2001:30993" name="Group picker" x="115.5" y="8" width="199" height="56">
+          <instance id="2001:30985" name="Category tile" x="8" y="8" width="40" height="40" />
+          <text id="2001:30990" name="Trip to Paris" x="60" y="16" width="91" height="24" />
+          <instance id="2001:30991" name="Icon/chevron-down" x="163" y="18" width="20" height="20" />
+        </frame>
+        <frame id="2001:31014" name="Amount" x="103.5" y="80" width="223" height="148">
+          <text id="2001:31009" name="$84.00" x="0" y="16" width="223" height="68" />
+          <frame id="2001:31013" name="Currency" x="71" y="92" width="81" height="40">
+            <text id="2001:31010" name="USD" x="17" y="9" width="31" height="22" />
+            <instance id="2001:31011" name="Icon/chevron-down" x="52" y="12" width="16" height="16" />
+          </frame>
+        </frame>
+        <frame id="2001:31018" name="Description" x="20" y="244" width="390" height="56">
+          <instance id="2001:31015" name="Icon/utensils" x="18" y="16" width="24" height="24" />
+          <text id="2001:31017" name="Dinner at Bistro Paul" x="54" y="16" width="318" height="24" />
+        </frame>
+        <frame id="2001:31033" name="Shortcuts" x="20" y="316" width="390" height="40">
+          <instance id="2001:31019" name="Chip" x="0" y="0" width="136" height="40" />
+          <instance id="2001:31024" name="Status pill" x="144" y="7" width="51" height="26" />
+          <frame id="2001:31027" name="Spacer" x="203" y="16" width="85" height="8" />
+          <instance id="2001:31028" name="Chip" x="296" y="0" width="94" height="40" />
+        </frame>
+        <frame id="2001:31034" name="Spacer" x="20" y="372" width="390" height="92" />
+        <instance id="2001:31035" name="Button" x="20" y="480" width="390" height="56" />
+      </frame>
+      <instance id="2001:31040" name="Keypad" x="0" y="662" width="430" height="240" />
+      <frame id="2001:31071" name="Home indicator" x="0" y="902" width="430" height="30">
+        <frame id="2001:31070" name="Bar" x="145" y="12.5" width="140" height="5" />
+      </frame>
+    </frame>
+    <frame id="2001:31413" name="11 Split, equally" x="1100" y="80" width="430" height="932">
+      <instance id="2001:31414" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:31084" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:31402" name="Content" x="0" y="114" width="430" height="660">
+        <frame id="2001:31123" name="Paid by" x="20" y="8" width="390" height="72">
+          <instance id="2001:31092" name="Avatar" x="16" y="12" width="48" height="48" />
+          <frame id="2001:31121" name="Text" x="76" y="13" width="235" height="46">
+            <text id="2001:31119" name="Paid by" x="0" y="0" width="49" height="22" />
+            <text id="2001:31120" name="You" x="0" y="22" width="29" height="24" />
+          </frame>
+          <text id="2001:31122" name="Change" x="323" y="25" width="51" height="22" />
+        </frame>
+        <instance id="2001:31124" name="Segmented control" x="20" y="96" width="390" height="48" />
+        <frame id="2001:31401" name="Card" x="20" y="160" width="390" height="368">
+          <instance id="2001:31137" name="Person row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:31194" name="Person row" x="16" y="76" width="358" height="72" />
+          <instance id="2001:31253" name="Person row" x="16" y="148" width="358" height="72" />
+          <instance id="2001:31296" name="Person row" x="16" y="220" width="358" height="72" />
+          <instance id="2001:31348" name="Person row" x="16" y="292" width="358" height="72" />
+        </frame>
+      </frame>
+      <frame id="2001:31412" name="Footer" x="0" y="774" width="430" height="158">
+        <frame id="2001:31405" name="Summary" x="20" y="16" width="390" height="24">
+          <text id="2001:31403" name="4 people" x="0" y="0" width="66" height="24" />
+          <text id="2001:31404" name="$21.00 each" x="290" y="0" width="100" height="24" />
+        </frame>
+        <instance id="2001:31406" name="Button" x="20" y="56" width="390" height="56" />
+        <frame id="2001:31411" name="Home indicator" x="20" y="128" width="390" height="30">
+          <frame id="2001:31410" name="Bar" x="125" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:31753" name="12 Split, percent" x="1610" y="80" width="430" height="932">
+      <instance id="2001:31754" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:31425" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:31742" name="Content" x="0" y="114" width="430" height="660">
+        <frame id="2001:31464" name="Paid by" x="20" y="8" width="390" height="72">
+          <instance id="2001:31433" name="Avatar" x="16" y="12" width="48" height="48" />
+          <frame id="2001:31462" name="Text" x="76" y="13" width="235" height="46">
+            <text id="2001:31460" name="Paid by" x="0" y="0" width="49" height="22" />
+            <text id="2001:31461" name="You" x="0" y="22" width="29" height="24" />
+          </frame>
+          <text id="2001:31463" name="Change" x="323" y="25" width="51" height="22" />
+        </frame>
+        <instance id="2001:31465" name="Segmented control" x="20" y="96" width="390" height="48" />
+        <frame id="2001:31741" name="Card" x="20" y="160" width="390" height="368">
+          <instance id="2001:31480" name="Person row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:31536" name="Person row" x="16" y="76" width="358" height="72" />
+          <instance id="2001:31594" name="Person row" x="16" y="148" width="358" height="72" />
+          <instance id="2001:31636" name="Person row" x="16" y="220" width="358" height="72" />
+          <instance id="2001:31687" name="Person row" x="16" y="292" width="358" height="72" />
+        </frame>
+      </frame>
+      <frame id="2001:31752" name="Footer" x="0" y="774" width="430" height="158">
+        <frame id="2001:31745" name="Summary" x="20" y="16" width="390" height="24">
+          <text id="2001:31743" name="100% assigned" x="0" y="0" width="113" height="24" />
+          <text id="2001:31744" name="$0.00 left" x="308" y="0" width="82" height="24" />
+        </frame>
+        <instance id="2001:31746" name="Button" x="20" y="56" width="390" height="56" />
+        <frame id="2001:31751" name="Home indicator" x="20" y="128" width="390" height="30">
+          <frame id="2001:31750" name="Bar" x="125" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:31788" name="13 Scan receipt" x="2120" y="80" width="430" height="932">
+      <instance id="2001:31789" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:31825" name="Top" x="0" y="54" width="430" height="60">
+        <instance id="2001:31810" name="Icon button" x="20" y="8" width="44" height="44" />
+        <instance id="2001:31816" name="Status pill" x="189.5" y="17" width="51" height="26" />
+        <instance id="2001:31819" name="Icon button" x="366" y="8" width="44" height="44" />
+      </frame>
+      <frame id="2001:31826" name="Viewfinder" x="0" y="114" width="430" height="614">
+        <frame id="2001:31787" name="Receipt" x="80" y="139" width="270" height="336">
+          <text id="2001:31765" name="Bistro Paul" x="81.5" y="24" width="107" height="26" />
+          <text id="2001:31766" name="12 Dec · Table 6" x="89" y="62" width="92" height="18" />
+          <frame id="2001:31767" name="Rule" x="20" y="92" width="230" height="1" />
+          <frame id="2001:31770" name="Truffle pasta" x="20" y="105" width="230" height="22">
+            <text id="2001:31768" name="Truffle pasta" x="0" y="0" width="82" height="22" />
+            <text id="2001:31769" name="22.00" x="191" y="0" width="39" height="22" />
+          </frame>
+          <frame id="2001:31773" name="Margherita" x="20" y="139" width="230" height="22">
+            <text id="2001:31771" name="Margherita" x="0" y="0" width="73" height="22" />
+            <text id="2001:31772" name="16.00" x="191" y="0" width="39" height="22" />
+          </frame>
+          <frame id="2001:31776" name="Steak frites" x="20" y="173" width="230" height="22">
+            <text id="2001:31774" name="Steak frites" x="0" y="0" width="75" height="22" />
+            <text id="2001:31775" name="28.00" x="191" y="0" width="39" height="22" />
+          </frame>
+          <frame id="2001:31779" name="2 × Lemonade" x="20" y="207" width="230" height="22">
+            <text id="2001:31777" name="2 × Lemonade" x="0" y="0" width="94" height="22" />
+            <text id="2001:31778" name="10.00" x="191" y="0" width="39" height="22" />
+          </frame>
+          <frame id="2001:31782" name="Tiramisu" x="20" y="241" width="230" height="22">
+            <text id="2001:31780" name="Tiramisu" x="0" y="0" width="57" height="22" />
+            <text id="2001:31781" name="8.00" x="200" y="0" width="30" height="22" />
+          </frame>
+          <frame id="2001:31783" name="Rule" x="20" y="275" width="230" height="1" />
+          <frame id="2001:31786" name="Total" x="20" y="288" width="230" height="24">
+            <text id="2001:31784" name="Total" x="0" y="0" width="37" height="24" />
+            <text id="2001:31785" name="84.00" x="186" y="0" width="44" height="24" />
+          </frame>
+        </frame>
+        <frame id="2001:31827" name="Frame" x="50" y="92" width="330" height="430">
+          <vector id="2001:31828" name="Vector" x="4" y="4" width="322" height="422" />
+          <vector id="2001:31829" name="Vector" x="8" y="249" width="314" height="0" />
+        </frame>
+      </frame>
+      <frame id="2001:31840" name="Controls" x="0" y="728" width="430" height="204">
+        <text id="2001:31830" name="Got it. Reading 5 items." x="127" y="0" width="176" height="24" />
+        <frame id="2001:31832" name="Shutter" x="177" y="44" width="76" height="76">
+          <frame id="2001:31831" name="Inner" x="9" y="9" width="58" height="58" />
+        </frame>
+        <instance id="2001:31833" name="Button" x="113" y="140" width="204" height="44" />
+      </frame>
+    </frame>
+    <frame id="2001:32250" name="14 Split, by items" x="2630" y="80" width="430" height="932">
+      <instance id="2001:32251" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:31841" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:32128" name="Content" x="0" y="114" width="430" height="628">
+        <frame id="2001:31880" name="Paid by" x="20" y="8" width="390" height="72">
+          <instance id="2001:31849" name="Avatar" x="16" y="12" width="48" height="48" />
+          <frame id="2001:31878" name="Text" x="76" y="13" width="235" height="46">
+            <text id="2001:31876" name="Paid by" x="0" y="0" width="49" height="22" />
+            <text id="2001:31877" name="You" x="0" y="22" width="29" height="24" />
+          </frame>
+          <text id="2001:31879" name="Change" x="323" y="25" width="51" height="22" />
+        </frame>
+        <instance id="2001:31881" name="Segmented control" x="20" y="96" width="390" height="48" />
+        <frame id="2001:32127" name="Card" x="20" y="160" width="390" height="368">
+          <frame id="2001:31931" name="Truffle pasta" x="16" y="4" width="358" height="72">
+            <frame id="2001:31898" name="Text" x="0" y="12" width="254" height="48">
+              <text id="2001:31896" name="Truffle pasta" x="0" y="0" width="254" height="24" />
+              <text id="2001:31897" name="$22.00" x="0" y="24" width="59" height="24" />
+            </frame>
+            <frame id="2001:31926" name="Assigned" x="266" y="18" width="36" height="36">
+              <instance id="2001:31899" name="Avatar" x="0" y="0" width="36" height="36" />
+            </frame>
+            <instance id="2001:31927" name="Assign" x="314" y="14" width="44" height="44" />
+          </frame>
+          <frame id="2001:31969" name="Steak frites" x="16" y="76" width="358" height="72">
+            <frame id="2001:31934" name="Text" x="0" y="12" width="254" height="48">
+              <text id="2001:31932" name="Steak frites" x="0" y="0" width="254" height="24" />
+              <text id="2001:31933" name="$28.00" x="0" y="24" width="60" height="24" />
+            </frame>
+            <frame id="2001:31964" name="Assigned" x="266" y="18" width="36" height="36">
+              <instance id="2001:31935" name="Avatar" x="0" y="0" width="36" height="36" />
+            </frame>
+            <instance id="2001:31965" name="Assign" x="314" y="14" width="44" height="44" />
+          </frame>
+          <frame id="2001:32005" name="Margherita" x="16" y="148" width="358" height="72">
+            <frame id="2001:31972" name="Text" x="0" y="12" width="254" height="48">
+              <text id="2001:31970" name="Margherita" x="0" y="0" width="254" height="24" />
+              <text id="2001:31971" name="$16.00" x="0" y="24" width="57" height="24" />
+            </frame>
+            <frame id="2001:32000" name="Assigned" x="266" y="18" width="36" height="36">
+              <instance id="2001:31973" name="Avatar" x="0" y="0" width="36" height="36" />
+            </frame>
+            <instance id="2001:32001" name="Assign" x="314" y="14" width="44" height="44" />
+          </frame>
+          <frame id="2001:32063" name="2 × Lemonade" x="16" y="220" width="358" height="72">
+            <frame id="2001:32008" name="Text" x="0" y="12" width="226" height="48">
+              <text id="2001:32006" name="2 × Lemonade" x="0" y="0" width="226" height="24" />
+              <text id="2001:32007" name="$10.00" x="0" y="24" width="57" height="24" />
+            </frame>
+            <frame id="2001:32058" name="Assigned" x="238" y="18" width="64" height="36">
+              <instance id="2001:32009" name="Avatar" x="0" y="0" width="36" height="36" />
+              <instance id="2001:32036" name="Avatar" x="28" y="0" width="36" height="36" />
+            </frame>
+            <instance id="2001:32059" name="Assign" x="314" y="14" width="44" height="44" />
+          </frame>
+          <frame id="2001:32126" name="Tiramisu" x="16" y="292" width="358" height="72">
+            <frame id="2001:32066" name="Text" x="0" y="12" width="226" height="48">
+              <text id="2001:32064" name="Tiramisu" x="0" y="0" width="226" height="24" />
+              <text id="2001:32065" name="$8.00" x="0" y="24" width="49" height="24" />
+            </frame>
+            <frame id="2001:32121" name="Assigned" x="238" y="18" width="64" height="36">
+              <instance id="2001:32067" name="Avatar" x="0" y="0" width="36" height="36" />
+              <instance id="2001:32094" name="Avatar" x="28" y="0" width="36" height="36" />
+            </frame>
+            <instance id="2001:32122" name="Assign" x="314" y="14" width="44" height="44" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:32249" name="Footer" x="0" y="742" width="430" height="190">
+        <frame id="2001:32242" name="Totals" x="20" y="16" width="390" height="56">
+          <frame id="2001:32157" name="You" x="0" y="0" width="97.5" height="56">
+            <instance id="2001:32129" name="Avatar" x="32.75" y="0" width="32" height="32" />
+            <text id="2001:32156" name="$31.00" x="23.75" y="36" width="50" height="20" />
+          </frame>
+          <frame id="2001:32188" name="Jaime" x="97.5" y="0" width="97.5" height="56">
+            <instance id="2001:32158" name="Avatar" x="32.75" y="0" width="32" height="32" />
+            <text id="2001:32187" name="$28.00" x="22.25" y="36" width="53" height="20" />
+          </frame>
+          <frame id="2001:32217" name="Adrienne" x="195" y="0" width="97.5" height="56">
+            <instance id="2001:32189" name="Avatar" x="32.75" y="0" width="32" height="32" />
+            <text id="2001:32216" name="$20.00" x="22.25" y="36" width="53" height="20" />
+          </frame>
+          <frame id="2001:32241" name="Maryann" x="292.5" y="0" width="97.5" height="56">
+            <instance id="2001:32218" name="Avatar" x="32.75" y="0" width="32" height="32" />
+            <text id="2001:32240" name="$5.00" x="27.25" y="36" width="43" height="20" />
+          </frame>
+        </frame>
+        <instance id="2001:32243" name="Button" x="20" y="88" width="390" height="56" />
+        <frame id="2001:32248" name="Home indicator" x="20" y="160" width="390" height="30">
+          <frame id="2001:32247" name="Bar" x="125" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+  </section>
+  <section id="2001:35575" name="3 Groups" x="0" y="2384" width="2120" height="1092">
+    <frame id="2001:32329" name="15 Groups" x="80" y="80" width="430" height="932">
+      <instance id="2001:32330" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:32273" name="Header" x="0" y="54" width="430" height="60">
+        <text id="2001:32272" name="Groups" x="20" y="11" width="286" height="38" />
+        <instance id="2001:32262" name="Icon button" x="314" y="8" width="44" height="44" />
+        <instance id="2001:32266" name="Icon button" x="366" y="8" width="44" height="44" />
+      </frame>
+      <frame id="2001:32328" name="Content" x="0" y="114" width="430" height="716">
+        <frame id="2001:32276" name="Overall" x="20" y="8" width="390" height="64">
+          <text id="2001:32274" name="Overall you get back" x="0" y="0" width="153" height="24" />
+          <text id="2001:32275" name="$74.50" x="0" y="26" width="111" height="38" />
+        </frame>
+        <instance id="2001:32277" name="Group row" x="20" y="84" width="390" height="80" />
+        <instance id="2001:32287" name="Group row" x="20" y="176" width="390" height="80" />
+        <instance id="2001:32308" name="Group row" x="20" y="268" width="390" height="80" />
+      </frame>
+      <instance id="2001:32341" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:32724" name="16 New group" x="590" y="80" width="430" height="932">
+      <instance id="2001:32725" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:32388" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:32716" name="Content" x="0" y="114" width="430" height="704">
+        <instance id="2001:32403" name="Input" x="20" y="8" width="390" height="86" />
+        <frame id="2001:32447" name="Type" x="20" y="114" width="390" height="132">
+          <text id="2001:32412" name="What is it for?" x="0" y="0" width="95" height="22" />
+          <frame id="2001:32446" name="Types" x="0" y="30" width="390" height="102">
+            <frame id="2001:32419" name="Trip" x="0" y="0" width="73.19999694824219" height="102">
+              <instance id="2001:32413" name="Category tile" x="12.599998474121094" y="14" width="48" height="48" />
+              <text id="2001:32418" name="Trip" x="25.099998474121094" y="70" width="23" height="18" />
+            </frame>
+            <frame id="2001:32426" name="Flat" x="81.19999694824219" y="0" width="71.19999694824219" height="100">
+              <instance id="2001:32420" name="Category tile" x="11.599998474121094" y="13" width="48" height="48" />
+              <text id="2001:32425" name="Flat" x="24.599998474121094" y="69" width="22" height="18" />
+            </frame>
+            <frame id="2001:32431" name="Dinner" x="160.39999389648438" y="0" width="71.19999694824219" height="100">
+              <instance id="2001:32427" name="Category tile" x="11.599998474121094" y="13" width="48" height="48" />
+              <text id="2001:32430" name="Dinner" x="15.599998474121094" y="69" width="40" height="18" />
+            </frame>
+            <frame id="2001:32438" name="Gift" x="239.59999084472656" y="0" width="71.20000457763672" height="100">
+              <instance id="2001:32432" name="Category tile" x="11.60000228881836" y="13" width="48" height="48" />
+              <text id="2001:32437" name="Gift" x="24.60000228881836" y="69" width="22" height="18" />
+            </frame>
+            <frame id="2001:32445" name="Other" x="318.79998779296875" y="0" width="71.20000457763672" height="100">
+              <instance id="2001:32439" name="Category tile" x="11.60000228881836" y="13" width="48" height="48" />
+              <text id="2001:32444" name="Other" x="18.10000228881836" y="69" width="35" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:32450" name="People header" x="20" y="266" width="390" height="22">
+          <text id="2001:32448" name="Who&#39;s in? 4 friends" x="0" y="0" width="283" height="22" />
+          <text id="2001:32449" name="Share invite link" x="283" y="0" width="107" height="22" />
+        </frame>
+        <frame id="2001:32715" name="Card" x="20" y="308" width="390" height="368">
+          <instance id="2001:32451" name="Person row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:32510" name="Person row" x="16" y="76" width="358" height="72" />
+          <instance id="2001:32553" name="Person row" x="16" y="148" width="358" height="72" />
+          <instance id="2001:32605" name="Person row" x="16" y="220" width="358" height="72" />
+          <instance id="2001:32660" name="Person row" x="16" y="292" width="358" height="72" />
+        </frame>
+      </frame>
+      <frame id="2001:32723" name="Footer" x="0" y="818" width="430" height="114">
+        <instance id="2001:32717" name="Button" x="20" y="12" width="390" height="56" />
+        <frame id="2001:32722" name="Home indicator" x="20" y="84" width="390" height="30">
+          <frame id="2001:32721" name="Bar" x="125" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:32881" name="17 Group, expenses" x="1100" y="80" width="430" height="932">
+      <instance id="2001:32882" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:32736" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:32880" name="Content" x="0" y="114" width="430" height="716">
+        <frame id="2001:32812" name="Group header" x="20" y="8" width="390" height="228">
+          <frame id="2001:32795" name="Identity" x="0" y="0" width="390" height="64">
+            <instance id="2001:32744" name="Category tile" x="0" y="0" width="64" height="64" />
+            <frame id="2001:32751" name="Text" x="80" y="5" width="214" height="54">
+              <text id="2001:32749" name="Trip to Paris" x="0" y="0" width="214" height="30" />
+              <text id="2001:32750" name="5 people · $299.00 spent" x="0" y="32" width="214" height="22" />
+            </frame>
+            <instance id="2001:32752" name="Avatar stack" x="310" y="16" width="80" height="32" />
+          </frame>
+          <frame id="2001:32806" name="Your balance" x="0" y="80" width="390" height="84">
+            <frame id="2001:32798" name="Text" x="16" y="16" width="240" height="52">
+              <text id="2001:32796" name="You get back" x="0" y="0" width="84" height="22" />
+              <text id="2001:32797" name="$86.50" x="0" y="22" width="85" height="30" />
+            </frame>
+            <instance id="2001:32799" name="Button" x="268" y="20" width="106" height="44" />
+          </frame>
+          <instance id="2001:32807" name="Segmented control" x="0" y="180" width="390" height="48" />
+        </frame>
+        <text id="2001:32813" name="Today" x="20" y="248" width="40" height="22" />
+        <frame id="2001:32846" name="Card" x="20" y="282" width="390" height="152">
+          <instance id="2001:32814" name="Expense row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:32834" name="Expense row" x="16" y="76" width="358" height="72" />
+        </frame>
+        <text id="2001:32847" name="Yesterday" x="20" y="446" width="66" height="22" />
+        <frame id="2001:32879" name="Card" x="20" y="480" width="390" height="152">
+          <instance id="2001:32848" name="Expense row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:32869" name="Expense row" x="16" y="76" width="358" height="72" />
+        </frame>
+      </frame>
+      <instance id="2001:32893" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:33166" name="18 Group, balances" x="1610" y="80" width="430" height="932">
+      <instance id="2001:33167" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:32940" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:33165" name="Content" x="0" y="114" width="430" height="716">
+        <frame id="2001:33018" name="Group header" x="20" y="8" width="390" height="228">
+          <frame id="2001:32999" name="Identity" x="0" y="0" width="390" height="64">
+            <instance id="2001:32948" name="Category tile" x="0" y="0" width="64" height="64" />
+            <frame id="2001:32955" name="Text" x="80" y="5" width="214" height="54">
+              <text id="2001:32953" name="Trip to Paris" x="0" y="0" width="214" height="30" />
+              <text id="2001:32954" name="5 people · $299.00 spent" x="0" y="32" width="214" height="22" />
+            </frame>
+            <instance id="2001:32956" name="Avatar stack" x="310" y="16" width="80" height="32" />
+          </frame>
+          <frame id="2001:33010" name="Your balance" x="0" y="80" width="390" height="84">
+            <frame id="2001:33002" name="Text" x="16" y="16" width="240" height="52">
+              <text id="2001:33000" name="You get back" x="0" y="0" width="84" height="22" />
+              <text id="2001:33001" name="$86.50" x="0" y="22" width="85" height="30" />
+            </frame>
+            <instance id="2001:33003" name="Button" x="268" y="20" width="106" height="44" />
+          </frame>
+          <instance id="2001:33011" name="Segmented control" x="0" y="180" width="390" height="48" />
+        </frame>
+        <text id="2001:33019" name="Your balances" x="20" y="248" width="92" height="22" />
+        <frame id="2001:33132" name="Card" x="20" y="282" width="390" height="224">
+          <instance id="2001:33020" name="Person row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:33051" name="Person row" x="16" y="76" width="358" height="72" />
+          <instance id="2001:33073" name="Person row" x="16" y="148" width="358" height="72" />
+        </frame>
+        <text id="2001:33133" name="Between others" x="20" y="518" width="107" height="22" />
+        <frame id="2001:33164" name="Card" x="20" y="552" width="390" height="80">
+          <frame id="2001:33163" name="Ervin owes Adrienne" x="16" y="4" width="358" height="72">
+            <instance id="2001:33134" name="Avatar" x="0" y="12" width="48" height="48" />
+            <frame id="2001:33161" name="Text" x="60" y="13" width="230" height="46">
+              <text id="2001:33159" name="Ervin owes Adrienne" x="0" y="0" width="230" height="24" />
+              <text id="2001:33160" name="Groceries" x="0" y="24" width="230" height="22" />
+            </frame>
+            <text id="2001:33162" name="$15.00" x="302" y="24" width="56" height="24" />
+          </frame>
+        </frame>
+      </frame>
+      <instance id="2001:33178" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+  </section>
+  <section id="2001:35576" name="4 Friends and settling up" x="0" y="3576" width="3140" height="1092">
+    <frame id="2001:35183" name="28 Friends, first open" x="80" y="80" width="430" height="932">
+      <instance id="2001:35184" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:35109" name="Header" x="0" y="54" width="430" height="60">
+        <text id="2001:35108" name="Friends" x="20" y="11" width="390" height="38" />
+      </frame>
+      <frame id="2001:35182" name="Empty state" x="0" y="114" width="430" height="716">
+        <instance id="2001:35110" name="Illustration/Invite friends" x="55" y="92" width="320" height="250" />
+        <text id="2001:35167" name="Splitting takes two" x="32" y="354" width="366" height="30" />
+        <text id="2001:35168" name="Send a link. Friends join with" x="32" y="396" width="366" height="48" />
+        <frame id="2001:35169" name="Gap" x="32" y="456" width="366" height="8" />
+        <instance id="2001:35170" name="Button" x="32" y="476" width="366" height="56" />
+        <instance id="2001:35175" name="Button" x="32" y="544" width="366" height="56" />
+      </frame>
+      <instance id="2001:35195" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:33482" name="19 Friends" x="590" y="80" width="430" height="932">
+      <instance id="2001:33483" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:33232" name="Header" x="0" y="54" width="430" height="60">
+        <text id="2001:33231" name="Friends" x="20" y="11" width="338" height="38" />
+        <instance id="2001:33225" name="Icon button" x="366" y="8" width="44" height="44" />
+      </frame>
+      <frame id="2001:33481" name="Content" x="0" y="114" width="430" height="716">
+        <instance id="2001:33233" name="Search" x="20" y="8" width="390" height="48" />
+        <frame id="2001:33256" name="Filters" x="20" y="72" width="342" height="40">
+          <instance id="2001:33237" name="Chip" x="0" y="0" width="50" height="40" />
+          <instance id="2001:33244" name="Chip" x="58" y="0" width="95" height="40" />
+          <instance id="2001:33248" name="Chip" x="161" y="0" width="92" height="40" />
+          <instance id="2001:33252" name="Chip" x="261" y="0" width="81" height="40" />
+        </frame>
+        <frame id="2001:33480" name="Card" x="20" y="128" width="390" height="368">
+          <instance id="2001:33257" name="Person row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:33288" name="Person row" x="16" y="76" width="358" height="72" />
+          <instance id="2001:33310" name="Person row" x="16" y="148" width="358" height="72" />
+          <instance id="2001:33369" name="Person row" x="16" y="220" width="358" height="72" />
+          <instance id="2001:33426" name="Person row" x="16" y="292" width="358" height="72" />
+        </frame>
+      </frame>
+      <instance id="2001:33494" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:33579" name="20 Friend, you owe" x="1100" y="80" width="430" height="932">
+      <instance id="2001:33646" name="Character" x="95" y="78" width="240" height="260" />
+      <instance id="2001:33580" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:33638" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:33714" name="Stage space" x="0" y="114" width="430" height="164" />
+      <frame id="2001:33713" name="Content" x="0" y="278" width="430" height="552">
+        <frame id="2001:33699" name="Balance" x="20" y="24" width="390" height="72">
+          <text id="2001:33695" name="Jaime Torphy" x="116.5" y="0" width="157" height="30" />
+          <frame id="2001:33698" name="Amount" x="101.5" y="34" width="187" height="38">
+            <text id="2001:33696" name="You owe" x="0" y="7" width="64" height="24" />
+            <text id="2001:33697" name="$24.00" x="72" y="0" width="115" height="38" />
+          </frame>
+        </frame>
+        <frame id="2001:33711" name="Actions" x="20" y="112" width="390" height="56">
+          <instance id="2001:33700" name="Button" x="0" y="0" width="189" height="56" />
+          <instance id="2001:33704" name="Button" x="201" y="0" width="189" height="56" />
+        </frame>
+        <text id="2001:33712" name="What it&#39;s for" x="20" y="184" width="83" height="22" />
+        <frame id="2001:33562" name="Card" x="20" y="222" width="390" height="80">
+          <instance id="2001:33541" name="Expense row" x="16" y="4" width="358" height="72" />
+        </frame>
+        <text id="2001:33563" name="Earlier" x="20" y="318" width="43" height="22" />
+        <frame id="2001:33578" name="Card" x="20" y="356" width="390" height="152">
+          <frame id="2001:33570" name="You settled $40.00" x="16" y="4" width="358" height="72">
+            <frame id="2001:33566" name="Icon tile" x="0" y="12" width="48" height="48">
+              <instance id="2001:33564" name="Icon/check" x="12" y="12" width="24" height="24" />
+            </frame>
+            <frame id="2001:33569" name="Text" x="60" y="13" width="298" height="46">
+              <text id="2001:33567" name="You settled $40.00" x="0" y="0" width="298" height="24" />
+              <text id="2001:33568" name="2 Nov · Cash" x="0" y="24" width="298" height="22" />
+            </frame>
+          </frame>
+          <frame id="2001:33577" name="Jaime settled $15.50" x="16" y="76" width="358" height="72">
+            <frame id="2001:33573" name="Icon tile" x="0" y="12" width="48" height="48">
+              <instance id="2001:33571" name="Icon/check" x="12" y="12" width="24" height="24" />
+            </frame>
+            <frame id="2001:33576" name="Text" x="60" y="13" width="298" height="46">
+              <text id="2001:33574" name="Jaime settled $15.50" x="0" y="0" width="298" height="24" />
+              <text id="2001:33575" name="18 Oct · Bank transfer" x="0" y="24" width="298" height="22" />
+            </frame>
+          </frame>
+        </frame>
+      </frame>
+      <instance id="2001:33591" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:33753" name="21 Settle up" x="1610" y="80" width="430" height="932">
+      <instance id="2001:33820" name="Character" x="95" y="78" width="240" height="260" />
+      <instance id="2001:33754" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:33812" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:33888" name="Stage space" x="0" y="114" width="430" height="164" />
+      <frame id="2001:33887" name="Content" x="0" y="278" width="430" height="552">
+        <frame id="2001:33873" name="Balance" x="20" y="24" width="390" height="72">
+          <text id="2001:33869" name="Jaime Torphy" x="116.5" y="0" width="157" height="30" />
+          <frame id="2001:33872" name="Amount" x="101.5" y="34" width="187" height="38">
+            <text id="2001:33870" name="You owe" x="0" y="7" width="64" height="24" />
+            <text id="2001:33871" name="$24.00" x="72" y="0" width="115" height="38" />
+          </frame>
+        </frame>
+        <frame id="2001:33885" name="Actions" x="20" y="112" width="390" height="56">
+          <instance id="2001:33874" name="Button" x="0" y="0" width="189" height="56" />
+          <instance id="2001:33878" name="Button" x="201" y="0" width="189" height="56" />
+        </frame>
+        <text id="2001:33886" name="What it&#39;s for" x="20" y="184" width="83" height="22" />
+        <frame id="2001:33736" name="Card" x="20" y="222" width="390" height="80">
+          <instance id="2001:33715" name="Expense row" x="16" y="4" width="358" height="72" />
+        </frame>
+        <text id="2001:33737" name="Earlier" x="20" y="318" width="43" height="22" />
+        <frame id="2001:33752" name="Card" x="20" y="356" width="390" height="152">
+          <frame id="2001:33744" name="You settled $40.00" x="16" y="4" width="358" height="72">
+            <frame id="2001:33740" name="Icon tile" x="0" y="12" width="48" height="48">
+              <instance id="2001:33738" name="Icon/check" x="12" y="12" width="24" height="24" />
+            </frame>
+            <frame id="2001:33743" name="Text" x="60" y="13" width="298" height="46">
+              <text id="2001:33741" name="You settled $40.00" x="0" y="0" width="298" height="24" />
+              <text id="2001:33742" name="2 Nov · Cash" x="0" y="24" width="298" height="22" />
+            </frame>
+          </frame>
+          <frame id="2001:33751" name="Jaime settled $15.50" x="16" y="76" width="358" height="72">
+            <frame id="2001:33747" name="Icon tile" x="0" y="12" width="48" height="48">
+              <instance id="2001:33745" name="Icon/check" x="12" y="12" width="24" height="24" />
+            </frame>
+            <frame id="2001:33750" name="Text" x="60" y="13" width="298" height="46">
+              <text id="2001:33748" name="Jaime settled $15.50" x="0" y="0" width="298" height="24" />
+              <text id="2001:33749" name="18 Oct · Bank transfer" x="0" y="24" width="298" height="22" />
+            </frame>
+          </frame>
+        </frame>
+      </frame>
+      <instance id="2001:33765" name="Tab bar" x="0" y="830" width="430" height="102" />
+      <frame id="2001:35242" name="Scrim" x="0" y="0" width="430" height="932" />
+      <frame id="2001:35335" name="Sheet" x="0" y="335" width="430" height="597">
+        <instance id="2001:35245" name="Sheet header" x="0" y="0" width="430" height="81" />
+        <frame id="2001:35334" name="Body" x="0" y="81" width="430" height="516">
+          <frame id="2001:35311" name="Amount" x="20" y="8" width="390" height="178">
+            <frame id="2001:35308" name="Who pays" x="123" y="8" width="144" height="48">
+              <instance id="2001:35252" name="Avatar" x="0" y="0" width="48" height="48" />
+              <instance id="2001:35243" name="Icon/arrow-left" x="84" y="36" width="24" height="24" />
+              <instance id="2001:35279" name="Avatar" x="96" y="0" width="48" height="48" />
+            </frame>
+            <text id="2001:35309" name="$24.00" x="84.5" y="64" width="221" height="68" />
+            <text id="2001:35310" name="Full balance" x="156" y="140" width="78" height="22" />
+          </frame>
+          <text id="2001:35312" name="How did you pay?" x="20" y="198" width="119" height="22" />
+          <frame id="2001:35320" name="Cash" x="20" y="232" width="390" height="82">
+            <instance id="2001:35313" name="Icon/cash" x="18" y="29" width="24" height="24" />
+            <frame id="2001:35317" name="Text" x="54" y="18" width="282" height="46">
+              <text id="2001:35315" name="Cash" x="0" y="0" width="37" height="24" />
+              <text id="2001:35316" name="In person" x="0" y="24" width="62" height="22" />
+            </frame>
+            <instance id="2001:35318" name="Radio" x="348" y="29" width="24" height="24" />
+          </frame>
+          <frame id="2001:35327" name="Bank transfer" x="20" y="326" width="390" height="80">
+            <instance id="2001:35321" name="Icon/bank" x="17" y="28" width="24" height="24" />
+            <frame id="2001:35325" name="Text" x="53" y="17" width="284" height="46">
+              <text id="2001:35323" name="Bank transfer" x="0" y="0" width="103" height="24" />
+              <text id="2001:35324" name="From your own banking app" x="0" y="24" width="183" height="22" />
+            </frame>
+            <instance id="2001:35326" name="Radio" x="349" y="28" width="24" height="24" />
+          </frame>
+          <instance id="2001:35328" name="Button" x="20" y="418" width="390" height="56" />
+          <frame id="2001:35333" name="Home indicator" x="20" y="486" width="390" height="30">
+            <frame id="2001:35332" name="Bar" x="125" y="12.5" width="140" height="5" />
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:33889" name="22 All square" x="2120" y="80" width="430" height="932">
+      <instance id="2001:33890" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:33901" name="Illustration/Settled up" x="0" y="100" width="430" height="460" />
+      <frame id="2001:33991" name="Message" x="0" y="560" width="430" height="372">
+        <text id="2001:33975" name="All square
+with Jaime" x="24" y="32" width="382" height="88" />
+        <text id="2001:33976" name="You paid $24.00 in cash. Jaime" x="24" y="132" width="382" height="48" />
+        <frame id="2001:33977" name="Spacer" x="24" y="192" width="382" height="2" />
+        <instance id="2001:33978" name="Button" x="24" y="206" width="382" height="56" />
+        <instance id="2001:33982" name="Button" x="24" y="274" width="382" height="56" />
+        <frame id="2001:33990" name="Home indicator" x="24" y="342" width="382" height="30">
+          <frame id="2001:33989" name="Bar" x="121" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:34012" name="23 Friend, owes you" x="2630" y="80" width="430" height="932">
+      <instance id="2001:34079" name="Character" x="95" y="78" width="240" height="260" />
+      <instance id="2001:34013" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:34071" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:34145" name="Stage space" x="0" y="114" width="430" height="164" />
+      <frame id="2001:34144" name="Content" x="0" y="278" width="430" height="552">
+        <frame id="2001:34130" name="Balance" x="20" y="24" width="390" height="72">
+          <text id="2001:34126" name="Adrienne Lang" x="110" y="0" width="170" height="30" />
+          <frame id="2001:34129" name="Amount" x="96" y="34" width="198" height="38">
+            <text id="2001:34127" name="Owes you" x="0" y="7" width="75" height="24" />
+            <text id="2001:34128" name="$48.50" x="83" y="0" width="115" height="38" />
+          </frame>
+        </frame>
+        <frame id="2001:34142" name="Actions" x="20" y="112" width="390" height="56">
+          <instance id="2001:34131" name="Button" x="0" y="0" width="189" height="56" />
+          <instance id="2001:34135" name="Button" x="201" y="0" width="189" height="56" />
+        </frame>
+        <text id="2001:34143" name="What it&#39;s for" x="20" y="184" width="83" height="22" />
+        <frame id="2001:34002" name="Card" x="20" y="222" width="390" height="80">
+          <instance id="2001:33992" name="Expense row" x="16" y="4" width="358" height="72" />
+        </frame>
+        <text id="2001:34003" name="Earlier" x="20" y="318" width="43" height="22" />
+        <frame id="2001:34011" name="Card" x="20" y="356" width="390" height="80">
+          <frame id="2001:34010" name="Adrienne settled $22.00" x="16" y="4" width="358" height="72">
+            <frame id="2001:34006" name="Icon tile" x="0" y="12" width="48" height="48">
+              <instance id="2001:34004" name="Icon/check" x="12" y="12" width="24" height="24" />
+            </frame>
+            <frame id="2001:34009" name="Text" x="60" y="13" width="298" height="46">
+              <text id="2001:34007" name="Adrienne settled $22.00" x="0" y="0" width="298" height="24" />
+              <text id="2001:34008" name="9 Nov · Bank transfer" x="0" y="24" width="298" height="22" />
+            </frame>
+          </frame>
+        </frame>
+      </frame>
+      <instance id="2001:34024" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+  </section>
+  <section id="2001:35577" name="5 Activity, profile, PRO" x="0" y="4768" width="2120" height="1092">
+    <frame id="2001:34437" name="24 Activity" x="80" y="80" width="430" height="932">
+      <instance id="2001:34438" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:34151" name="Header" x="0" y="54" width="430" height="60">
+        <text id="2001:34150" name="Activity" x="20" y="11" width="338" height="38" />
+        <instance id="2001:34146" name="Icon button" x="366" y="8" width="44" height="44" />
+      </frame>
+      <frame id="2001:34436" name="Content" x="0" y="114" width="430" height="716">
+        <frame id="2001:34171" name="Quick filters" x="20" y="8" width="339" height="40">
+          <instance id="2001:34152" name="Chip" x="0" y="0" width="50" height="40" />
+          <instance id="2001:34159" name="Chip" x="58" y="0" width="92" height="40" />
+          <instance id="2001:34163" name="Chip" x="158" y="0" width="92" height="40" />
+          <instance id="2001:34167" name="Chip" x="258" y="0" width="81" height="40" />
+        </frame>
+        <text id="2001:34172" name="Today" x="20" y="60" width="40" height="22" />
+        <frame id="2001:34244" name="Card" x="20" y="94" width="390" height="152">
+          <instance id="2001:34173" name="Activity row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:34192" name="Activity row" x="16" y="76" width="358" height="72" />
+        </frame>
+        <text id="2001:34245" name="Yesterday" x="20" y="258" width="66" height="22" />
+        <frame id="2001:34435" name="Card" x="20" y="292" width="390" height="344">
+          <instance id="2001:34246" name="Activity row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:34300" name="Activity row" x="16" y="76" width="358" height="96" />
+          <instance id="2001:34352" name="Activity row" x="16" y="172" width="358" height="96" />
+          <instance id="2001:34404" name="Activity row" x="16" y="268" width="358" height="72" />
+        </frame>
+      </frame>
+      <instance id="2001:34449" name="Tab bar" x="0" y="830" width="430" height="102" />
+    </frame>
+    <frame id="2001:34787" name="25 Activity filter" x="590" y="80" width="430" height="932">
+      <instance id="2001:34788" name="Status bar" x="0" y="0" width="430" height="54" />
+      <frame id="2001:34501" name="Header" x="0" y="54" width="430" height="60">
+        <text id="2001:34500" name="Activity" x="20" y="11" width="338" height="38" />
+        <instance id="2001:34496" name="Icon button" x="366" y="8" width="44" height="44" />
+      </frame>
+      <frame id="2001:34786" name="Content" x="0" y="114" width="430" height="716">
+        <frame id="2001:34521" name="Quick filters" x="20" y="8" width="339" height="40">
+          <instance id="2001:34502" name="Chip" x="0" y="0" width="50" height="40" />
+          <instance id="2001:34509" name="Chip" x="58" y="0" width="92" height="40" />
+          <instance id="2001:34513" name="Chip" x="158" y="0" width="92" height="40" />
+          <instance id="2001:34517" name="Chip" x="258" y="0" width="81" height="40" />
+        </frame>
+        <text id="2001:34522" name="Today" x="20" y="60" width="40" height="22" />
+        <frame id="2001:34594" name="Card" x="20" y="94" width="390" height="152">
+          <instance id="2001:34523" name="Activity row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:34542" name="Activity row" x="16" y="76" width="358" height="72" />
+        </frame>
+        <text id="2001:34595" name="Yesterday" x="20" y="258" width="66" height="22" />
+        <frame id="2001:34785" name="Card" x="20" y="292" width="390" height="344">
+          <instance id="2001:34596" name="Activity row" x="16" y="4" width="358" height="72" />
+          <instance id="2001:34650" name="Activity row" x="16" y="76" width="358" height="96" />
+          <instance id="2001:34702" name="Activity row" x="16" y="172" width="358" height="96" />
+          <instance id="2001:34754" name="Activity row" x="16" y="268" width="358" height="72" />
+        </frame>
+      </frame>
+      <instance id="2001:34799" name="Tab bar" x="0" y="830" width="430" height="102" />
+      <frame id="2001:35336" name="Scrim" x="0" y="0" width="430" height="932" />
+      <frame id="2001:35572" name="Sheet" x="0" y="259" width="430" height="673">
+        <instance id="2001:35337" name="Sheet header" x="0" y="0" width="430" height="81" />
+        <frame id="2001:35571" name="Body" x="0" y="81" width="430" height="592">
+          <frame id="2001:35365" name="When" x="20" y="8" width="390" height="74">
+            <text id="2001:35363" name="When" x="0" y="0" width="41" height="22" />
+            <frame id="2001:35364" name="Chips" x="0" y="34" width="351" height="40">
+              <instance id="2001:35344" name="Chip" x="0" y="0" width="74" height="40" />
+              <instance id="2001:35348" name="Chip" x="82" y="0" width="71" height="40" />
+              <instance id="2001:35355" name="Chip" x="161" y="0" width="79" height="40" />
+              <instance id="2001:35359" name="Chip" x="248" y="0" width="103" height="40" />
+            </frame>
+          </frame>
+          <frame id="2001:35508" name="Who" x="20" y="106" width="390" height="104">
+            <text id="2001:35366" name="Who" x="0" y="0" width="33" height="22" />
+            <frame id="2001:35507" name="Friends" x="0" y="34" width="390" height="70">
+              <frame id="2001:35397" name="Jaime" x="0" y="0" width="78" height="70">
+                <instance id="2001:35367" name="Avatar" x="15" y="0" width="48" height="48" />
+                <text id="2001:35396" name="Jaime" x="22" y="52" width="34" height="18" />
+              </frame>
+              <frame id="2001:35426" name="Adrienne" x="78" y="0" width="78" height="70">
+                <instance id="2001:35398" name="Avatar" x="15" y="0" width="48" height="48" />
+                <text id="2001:35425" name="Adrienne" x="12.5" y="52" width="53" height="18" />
+              </frame>
+              <frame id="2001:35450" name="Maryann" x="156" y="0" width="78" height="70">
+                <instance id="2001:35427" name="Avatar" x="15" y="0" width="48" height="48" />
+                <text id="2001:35449" name="Maryann" x="13.5" y="52" width="51" height="18" />
+              </frame>
+              <frame id="2001:35479" name="Sophia" x="234" y="0" width="78" height="70">
+                <instance id="2001:35451" name="Avatar" x="15" y="0" width="48" height="48" />
+                <text id="2001:35478" name="Sophia" x="19.5" y="52" width="39" height="18" />
+              </frame>
+              <frame id="2001:35506" name="Ervin" x="312" y="0" width="78" height="70">
+                <instance id="2001:35480" name="Avatar" x="15" y="0" width="48" height="48" />
+                <text id="2001:35505" name="Ervin" x="24" y="52" width="30" height="18" />
+              </frame>
+            </frame>
+          </frame>
+          <frame id="2001:35545" name="Category" x="20" y="234" width="390" height="126">
+            <text id="2001:35542" name="Category" x="0" y="0" width="61" height="22" />
+            <frame id="2001:35543" name="Chips" x="0" y="34" width="260" height="40">
+              <instance id="2001:35509" name="Chip" x="0" y="0" width="66" height="40" />
+              <instance id="2001:35516" name="Chip" x="74" y="0" width="96" height="40" />
+              <instance id="2001:35523" name="Chip" x="178" y="0" width="82" height="40" />
+            </frame>
+            <frame id="2001:35544" name="Chips" x="0" y="86" width="252" height="40">
+              <instance id="2001:35527" name="Chip" x="0" y="0" width="96" height="40" />
+              <instance id="2001:35534" name="Chip" x="104" y="0" width="66" height="40" />
+              <instance id="2001:35538" name="Chip" x="178" y="0" width="74" height="40" />
+            </frame>
+          </frame>
+          <frame id="2001:35556" name="Receipt" x="20" y="384" width="390" height="74">
+            <text id="2001:35554" name="Receipt" x="0" y="0" width="51" height="22" />
+            <frame id="2001:35555" name="Chips" x="0" y="34" width="217" height="40">
+              <instance id="2001:35546" name="Chip" x="0" y="0" width="118" height="40" />
+              <instance id="2001:35550" name="Chip" x="126" y="0" width="91" height="40" />
+            </frame>
+          </frame>
+          <frame id="2001:35568" name="Actions" x="20" y="482" width="390" height="56">
+            <instance id="2001:35557" name="Button" x="0" y="0" width="189" height="56" />
+            <instance id="2001:35564" name="Button" x="201" y="0" width="189" height="56" />
+          </frame>
+          <frame id="2001:35570" name="Home indicator" x="20" y="562" width="390" height="30">
+            <frame id="2001:35569" name="Bar" x="125" y="12.5" width="140" height="5" />
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:35096" name="27 Profile" x="1100" y="80" width="430" height="932">
+      <instance id="2001:35097" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:34966" name="Nav bar" x="0" y="54" width="430" height="60" />
+      <frame id="2001:35093" name="Content" x="0" y="114" width="430" height="788">
+        <frame id="2001:35010" name="Identity" x="20" y="8" width="390" height="216">
+          <instance id="2001:34974" name="Avatar" x="147" y="0" width="96" height="96" />
+          <text id="2001:35001" name="Olha" x="168.5" y="104" width="53" height="30" />
+          <text id="2001:35002" name="olha@email.com" x="141.5" y="142" width="107" height="22" />
+          <instance id="2001:35003" name="Button" x="109.5" y="172" width="171" height="44" />
+        </frame>
+        <frame id="2001:35038" name="PRO banner" x="20" y="240" width="390" height="80">
+          <instance id="2001:35011" name="Avatar" x="16" y="16" width="48" height="48" />
+          <frame id="2001:35035" name="Text" x="76" y="17" width="262" height="46">
+            <text id="2001:35033" name="Split Pay PRO" x="0" y="0" width="105" height="24" />
+            <text id="2001:35034" name="Receipts, items, dark theme" x="0" y="24" width="181" height="22" />
+          </frame>
+          <instance id="2001:35036" name="Icon/chevron-right" x="350" y="28" width="24" height="24" />
+        </frame>
+        <frame id="2001:35076" name="Card" x="20" y="336" width="390" height="232">
+          <instance id="2001:35039" name="Setting row" x="16" y="4" width="358" height="56" />
+          <instance id="2001:35052" name="Setting row" x="16" y="60" width="358" height="56" />
+          <instance id="2001:35060" name="Setting row" x="16" y="116" width="358" height="56" />
+          <instance id="2001:35068" name="Setting row" x="16" y="172" width="358" height="56" />
+        </frame>
+        <frame id="2001:35085" name="Card" x="20" y="584" width="390" height="64">
+          <instance id="2001:35077" name="Setting row" x="16" y="4" width="358" height="56" />
+        </frame>
+        <instance id="2001:35086" name="Button" x="20" y="664" width="390" height="56" />
+      </frame>
+      <frame id="2001:35095" name="Home indicator" x="0" y="902" width="430" height="30">
+        <frame id="2001:35094" name="Bar" x="145" y="12.5" width="140" height="5" />
+      </frame>
+    </frame>
+    <frame id="2001:34846" name="26 PRO" x="1610" y="80" width="430" height="932">
+      <instance id="2001:34847" name="Status bar" x="0" y="0" width="430" height="54" />
+      <instance id="2001:34868" name="Illustration/PRO" x="0" y="42" width="430" height="330" />
+      <instance id="2001:34906" name="Close" x="20" y="58" width="44" height="44" />
+      <frame id="2001:34965" name="Offer" x="0" y="350" width="430" height="582">
+        <frame id="2001:34916" name="Title" x="20" y="24" width="304" height="38">
+          <text id="2001:34912" name="Split every item" x="0" y="0" width="245" height="38" />
+          <instance id="2001:34913" name="Status pill" x="253" y="6" width="51" height="26" />
+        </frame>
+        <frame id="2001:34937" name="Benefits" x="20" y="78" width="390" height="168">
+          <frame id="2001:34921" name="Scan receipts and split by item" x="0" y="0" width="390" height="36">
+            <frame id="2001:34919" name="Icon tile" x="0" y="0" width="36" height="36">
+              <instance id="2001:34917" name="Icon/scan" x="8" y="8" width="20" height="20" />
+            </frame>
+            <text id="2001:34920" name="Scan receipts and split by ite" x="48" y="6" width="225" height="24" />
+          </frame>
+          <frame id="2001:34926" name="Unlimited friends and groups" x="0" y="44" width="390" height="36">
+            <frame id="2001:34924" name="Icon tile" x="0" y="0" width="36" height="36">
+              <instance id="2001:34922" name="Icon/users" x="8" y="8" width="20" height="20" />
+            </frame>
+            <text id="2001:34925" name="Unlimited friends and groups" x="48" y="6" width="216" height="24" />
+          </frame>
+          <frame id="2001:34931" name="Dark theme" x="0" y="88" width="390" height="36">
+            <frame id="2001:34929" name="Icon tile" x="0" y="0" width="36" height="36">
+              <instance id="2001:34927" name="Icon/moon" x="8" y="8" width="20" height="20" />
+            </frame>
+            <text id="2001:34930" name="Dark theme" x="48" y="6" width="88" height="24" />
+          </frame>
+          <frame id="2001:34936" name="No ads" x="0" y="132" width="390" height="36">
+            <frame id="2001:34934" name="Icon tile" x="0" y="0" width="36" height="36">
+              <instance id="2001:34932" name="Icon/shield" x="8" y="8" width="20" height="20" />
+            </frame>
+            <text id="2001:34935" name="No ads" x="48" y="6" width="53" height="24" />
+          </frame>
+        </frame>
+        <frame id="2001:34956" name="Plans" x="20" y="262" width="390" height="170">
+          <instance id="2001:34938" name="Plan card" x="0" y="0" width="390" height="82" />
+          <instance id="2001:34950" name="Plan card" x="0" y="90" width="390" height="80" />
+        </frame>
+        <frame id="2001:34957" name="Spacer" x="20" y="448" width="390" height="1" />
+        <instance id="2001:34958" name="Button" x="20" y="465" width="390" height="56" />
+        <text id="2001:34962" name="Renews yearly. Cancel any time" x="20" y="537" width="390" height="18" />
+        <frame id="2001:34964" name="Home indicator" x="20" y="571" width="390" height="30">
+          <frame id="2001:34963" name="Bar" x="125" y="12.5" width="140" height="5" />
+        </frame>
+      </frame>
+    </frame>
+  </section>
+</canvas>

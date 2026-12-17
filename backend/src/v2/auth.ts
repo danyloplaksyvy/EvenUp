@@ -81,6 +81,8 @@ export async function verifyFirebaseIdentity(
     provider,
     displayName: cleanClaim(payload.name, 80),
     photoUrl: safeGooglePhoto(payload.picture),
+    // In memory only, for opt-in contacts discovery; never persisted or logged.
+    verifiedEmail: claimChecks.emailVerified && typeof payload.email === "string" ? payload.email : undefined,
     claimChecks,
   };
 }

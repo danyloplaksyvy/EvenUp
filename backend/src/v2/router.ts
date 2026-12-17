@@ -1,5 +1,9 @@
 import { AuthenticationError, verifyAppCheck, verifyFirebaseIdentity } from "./auth";
 import { handleAccountRequest } from "./account";
+import { handleFriendsRequest, isFriendsPath } from "../friends/routes";
+import { handleExpenseRequest, isExpensePath } from "./expense";
+import { handleActivityRequest, isActivityPath } from "./activity";
+import { handleBalancesRequest, isBalancesPath } from "./balances";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -11,11 +15,19 @@ type LegacyHandler = (request: Request, env: WorkerEnv) => Promise<Response>;
 type AppCheckVerifier = typeof verifyAppCheck;
 type IdentityVerifier = typeof verifyFirebaseIdentity;
 type AccountHandler = typeof handleAccountRequest;
+type FriendsHandler = typeof handleFriendsRequest;
+type ExpenseHandler = typeof handleExpenseRequest;
+type ActivityHandler = typeof handleActivityRequest;
+type BalancesHandler = typeof handleBalancesRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
   verifyFirebaseIdentity: IdentityVerifier;
   handleAccountRequest?: AccountHandler;
+  handleFriendsRequest?: FriendsHandler;
+  handleExpenseRequest?: ExpenseHandler;
+  handleActivityRequest?: ActivityHandler;
+  handleBalancesRequest?: BalancesHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -31,6 +43,10 @@ export async function handleV2Request(
     verifyAppCheck,
     verifyFirebaseIdentity,
     handleAccountRequest,
+    handleFriendsRequest,
+    handleExpenseRequest,
+    handleActivityRequest,
+    handleBalancesRequest,
   },
 ): Promise<Response | null> {
   const url = new URL(request.url);
@@ -39,7 +55,13 @@ export async function handleV2Request(
   const requestId = safeRequestId(request.headers.get("X-Request-Id"));
   const legacyPath = protectedRoutes.get(`${request.method} ${url.pathname}`);
   const isAccountRoute = isAccountPath(url.pathname);
-  if (!legacyPath && !isAccountRoute) return problem(404, "NOT_FOUND", requestId);
+  const isFriendsRoute = isFriendsPath(url.pathname);
+  const isExpenseRoute = isExpensePath(url.pathname);
+  const isActivityRoute = isActivityPath(url.pathname);
+  const isBalancesRoute = isBalancesPath(url.pathname);
+  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute) {
+    return problem(404, "NOT_FOUND", requestId);
+  }
 
   let appCheck: AppCheckVerification = {
     tokenPresent: request.headers.has("X-Firebase-AppCheck"),
@@ -51,18 +73,24 @@ export async function handleV2Request(
   try {
     appCheck = await dependencies.verifyAppCheck(request, env);
     identity = await dependencies.verifyFirebaseIdentity(request, env);
-    const response = legacyPath
-      ? await legacyHandler(rewritePath(request, legacyPath, requestId), env)
-      : await (dependencies.handleAccountRequest ?? handleAccountRequest)(
-        request,
-        env,
-        identity,
-        requestId,
-      );
+    let response: Response;
+    if (legacyPath) {
+      response = await legacyHandler(rewritePath(request, legacyPath, requestId), env);
+    } else if (isBalancesRoute) {
+      response = await (dependencies.handleBalancesRequest ?? handleBalancesRequest)(request, env, identity, requestId);
+    } else if (isFriendsRoute) {
+      response = await (dependencies.handleFriendsRequest ?? handleFriendsRequest)(request, env, identity, requestId);
+    } else if (isExpenseRoute) {
+      response = await (dependencies.handleExpenseRequest ?? handleExpenseRequest)(request, env, identity, requestId);
+    } else if (isActivityRoute) {
+      response = await (dependencies.handleActivityRequest ?? handleActivityRequest)(request, env, identity, requestId);
+    } else {
+      response = await (dependencies.handleAccountRequest ?? handleAccountRequest)(request, env, identity, requestId);
+    }
     const withRequestId = withResponseHeader(response, "X-Request-Id", requestId);
     logAuthBoundary({
       requestId,
-      route: url.pathname,
+      route: safeLogRoute(url.pathname),
       status: response.status,
       code: response.ok ? "AUTHENTICATED_REQUEST_ALLOWED" : "UPSTREAM_REQUEST_FAILED",
       provider: identity.provider,
@@ -74,7 +102,7 @@ export async function handleV2Request(
     if (error instanceof AuthenticationError) {
       logAuthBoundary({
         requestId,
-        route: url.pathname,
+        route: safeLogRoute(url.pathname),
         status: error.status,
         code: error.code,
         provider: identity?.provider ?? error.provider,
@@ -86,7 +114,7 @@ export async function handleV2Request(
     console.error(JSON.stringify({
       event: "authenticated_request_failed",
       requestId,
-      route: url.pathname,
+      route: safeLogRoute(url.pathname),
       status: 500,
       code: "INTERNAL_ERROR",
     }));
@@ -149,6 +177,16 @@ function safeRequestId(candidate: string | null): string {
   return candidate && /^[A-Za-z0-9._:-]{1,128}$/u.test(candidate)
     ? candidate
     : `worker-${crypto.randomUUID()}`;
+}
+
+function safeLogRoute(path: string): string {
+  if (path.startsWith("/v2/friend-invites/")) return "/v2/friend-invites/:token";
+  if (path.startsWith("/v2/friend-requests/")) return "/v2/friend-requests/:requestId";
+  if (/^\/v2\/users\/[^/]+\/avatar$/u.test(path)) return "/v2/users/:userId/avatar";
+  if (path.startsWith("/v2/friends/")) return "/v2/friends/:userId";
+  if (path.startsWith("/v2/blocks/")) return "/v2/blocks/:userId";
+  if (path.startsWith("/v2/expenses/")) return "/v2/expenses/:expenseId";
+  return path;
 }
 
 function withResponseHeader(response: Response, name: string, value: string): Response {

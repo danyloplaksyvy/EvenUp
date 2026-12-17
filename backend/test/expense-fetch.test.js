@@ -52,7 +52,7 @@ test("GET /e/:shareId renders read-only guest page", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
   const html = await response.text();
-  assert.match(html, /EvenUp/);
+  assert.match(html, /Setry/);
   assert.match(html, /class="brand-logo"/);
   assert.match(html, /data:image\/png;base64/);
   assert.doesNotMatch(html, /class="brand-mark"/);
@@ -60,7 +60,7 @@ test("GET /e/:shareId renders read-only guest page", async () => {
   assert.match(html, /Bella Roma/);
   assert.match(html, /15 Jun 2026/);
   assert.doesNotMatch(html, /2026-06-15/);
-  assert.match(html, /Settlement Summary/);
+  assert.match(html, /Settlement summary/);
   assert.match(html, /Breakdown by person/);
   assert.doesNotMatch(html, /Who pays for what/);
   assert.match(html, /Paid by<\/span><strong>Dana/);
@@ -229,7 +229,7 @@ test("protected guest page requires passcode and remembers successful access", a
     }),
     {
       EXPENSES_DB: database,
-      PUBLIC_BASE_URL: "https://evenup.example"
+      PUBLIC_BASE_URL: "https://setry.example"
     }
   );
   const saved = await saveResponse.json();
@@ -259,7 +259,7 @@ test("protected guest page requires passcode and remembers successful access", a
 
   assert.equal(accessResponse.status, 303);
   const cookie = accessResponse.headers.get("Set-Cookie");
-  assert.match(cookie, /evenup_guest_access=/);
+  assert.match(cookie, /setry_guest_access=/);
 
   const unlockedResponse = await handleRequest(
     new Request(`http://localhost/e/${saved.shareId}`, {
@@ -297,7 +297,7 @@ test("protected guest page accepts QR access code query and redirects to clean l
     }),
     {
       EXPENSES_DB: database,
-      PUBLIC_BASE_URL: "https://evenup.example"
+      PUBLIC_BASE_URL: "https://setry.example"
     }
   );
   const saved = await saveResponse.json();
@@ -313,7 +313,7 @@ test("protected guest page accepts QR access code query and redirects to clean l
   assert.equal(qrAccessResponse.status, 303);
   assert.equal(qrAccessResponse.headers.get("Location"), `/e/${saved.shareId}`);
   const cookie = qrAccessResponse.headers.get("Set-Cookie");
-  assert.match(cookie, /evenup_guest_access=/);
+  assert.match(cookie, /setry_guest_access=/);
 
   const unlockedResponse = await handleRequest(
     new Request(`http://localhost/e/${saved.shareId}`, {
@@ -362,7 +362,7 @@ test("protected API fetch accepts guest passcode header", async () => {
   const allowedResponse = await handleRequest(
     new Request(`http://localhost/v1/expenses/${saved.shareId}`, {
       headers: {
-        "X-EvenUp-Guest-Passcode": "KTRQ"
+        "X-Setry-Guest-Passcode": "KTRQ"
       }
     }),
     {

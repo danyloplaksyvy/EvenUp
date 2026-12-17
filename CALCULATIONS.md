@@ -1,4 +1,4 @@
-# EvenUp Calculations
+# Setry Calculations
 
 ## Money representation
 
@@ -225,7 +225,64 @@ Rules:
 - A fee or discount with a separate stated allocation must use that allocation.
 - Total-only base shares plus signed fee/discount effects must equal the receipt total exactly.
 
-## Final settlement example
+## Typed total on the Split screen (v2)
+
+A total typed on the Amount screen is saved as one priced line named after the expense, with
+no fees, so it uses the item assignment modes above (`SplitTotalUseCase`):
+
+- **Equally:** `SHARED_EQUAL` across the chosen people (`FULL` when only one person gets
+  money). Remainder cents go payer first if included, then by creation order.
+- **Amount:** `CUSTOM_AMOUNT`. `left_to_assign = total - sum(amounts)`, negative when over;
+  save is blocked until it is zero. People with zero are left out of the saved assignment.
+- **Percent:** `PERCENTAGE` in basis points. `left = 10000 - sum(basisPoints)`; save is
+  blocked until it is zero. Each amount is `floor(total * basisPoints / 10000)`; once the
+  percentages add up to 10000, remainder cents go payer first if they have a share, then by
+  creation order. A person with a percentage stays in the saved assignment even if their
+  amount rounds to zero.
+
+On a receipt (several lines, or any fee), Amount and Percent cover the whole bill
+(`BuildExpenseSplitUseCase`): Percent first becomes amounts of the receipt total (payer gets
+remainder cents first). Discounts are shared in proportion to those amounts, which raises
+what each person covers of the other lines; items and positive fees are then filled in
+receipt order, person by person in screen order. Each person's total equals their amount
+exactly. Lines become custom-amount (or full) item assignments and custom fee allocations.
+
+## Balances between friends (Redesign v2 Phase 3)
+
+Balances use only signed-in expenses where both people are Setry accounts. For two friends A
+and B, per currency:
+
+```text
+A_owes_B = sum(A.share in expenses B paid) - sum(B.share in expenses A paid)
+         - sum(payments A recorded to B, not undone or rejected)
+         + sum(payments B recorded to A, not undone or rejected)
+```
+
+A positive result means A owes B. Shares come from each saved expense's participant summary;
+nothing is recalculated. A payment that is undone or marked "Not received" stops counting.
+
+Settle up defaults to the full balance in that currency. A smaller amount is allowed; more than
+the balance is not.
+
+## Currency conversion (display only)
+
+Expenses and payments keep their own currency. A friend's total in the user's default currency is
+
+```text
+total = sum over currencies of convert(balance_in_currency, rate_to_default)
+```
+
+- Rates are fixed-point integers: `rate_scaled = rate × 10^9`, with the rate date and source.
+- `convert(minor, from, to) = round_half_even(minor × rate_scaled × 10^(to.digits − from.digits) / 10^9)`,
+  computed with integer arithmetic only.
+- The total is marked approximate whenever more than one currency is involved.
+- A payment stores the rate used for its display total; later rate changes never change a
+  stored expense, payment, or the history shown for it.
+
+Tests must cover: one currency, several currencies, zero-decimal currencies (JPY), half-even
+ties, and undo or "Not received" restoring the earlier balance.
+
+
 
 Receipt total:
 

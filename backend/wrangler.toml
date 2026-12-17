@@ -1,4 +1,5 @@
-name = "evenup-worker"
+name = "setry-worker"
+workers_dev = true
 main = "src/worker.ts"
 compatibility_date = "2026-06-15"
 compatibility_flags = ["nodejs_compat"]
@@ -8,30 +9,57 @@ enabled = true
 head_sampling_rate = 1
 
 [vars]
-PUBLIC_BASE_URL = "https://evenup-worker.danyaplaksyvy.workers.dev"
+PUBLIC_BASE_URL = "https://setry-worker.danyaplaksyvy.workers.dev"
 RECEIPT_PARSE_AUDIT = "false"
 ALLOW_ANONYMOUS_AI_RECEIPT = "false"
 APP_CHECK_ENFORCED = "true"
-FIREBASE_PROJECT_ID = "evenup-dev-1eb20"
-APP_CHECK_AUDIENCE = "projects/683778007360"
-APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/683778007360"
-ACCOUNT_FOUNDATION_ENABLED = "false"
+FIREBASE_PROJECT_ID = "setry-dev"
+APP_CHECK_AUDIENCE = "projects/1048394137217"
+APP_CHECK_ISSUER = "https://firebaseappcheck.googleapis.com/1048394137217"
+ACCOUNT_FOUNDATION_ENABLED = "true"
+FRIENDS_ENABLED = "true"
+V2_EXPENSES_ENABLED = "true"
+ACTIVITY_ENABLED = "true"
+FRIEND_SAFETY_LIMIT = "2000"
+FRIEND_SEARCHES_PER_MINUTE = "30"
+FRIEND_REQUESTS_PER_DAY = "20"
+FRIEND_INVITES_PER_DAY = "10"
+PUBLIC_WEB_BASE_URL = "https://setry-worker.danyaplaksyvy.workers.dev"
+ANDROID_APP_LINKS_PACKAGE_NAME = "com.dps.setry.dev"
+ANDROID_APP_LINKS_SHA256_CERT_FINGERPRINTS = "3A:C4:B9:04:82:DA:CA:AF:87:59:4F:C0:D7:43:8B:07:BB:8C:81:DB:E1:D1:9B:A0:35:87:4C:B5:E3:41:F8:C1"
 TERMS_VERSION = "2026-07-23"
 PRIVACY_VERSION = "2026-07-23"
 
 [triggers]
-crons = ["17 * * * *"]
+crons = ["17 * * * *", "*/5 * * * *"]
 
 [[hyperdrive]]
 binding = "HYPERDRIVE"
-id = "8e28e23270f74af4af2206df209218db"
+# Replace after provisioning the Setry development Hyperdrive configuration.
+id = "79389912608342d6ae63e473e3763988"
 
 [[r2_buckets]]
 binding = "PROFILE_AVATARS"
-bucket_name = "evenup-dev-profile-avatars"
+bucket_name = "setry-dev-profile-avatars"
 jurisdiction = "eu"
 
 [[d1_databases]]
 binding = "EXPENSES_DB"
-database_name = "evenup-expenses-db"
-database_id = "f157e75b-9a20-4739-b3a1-012864f91591"
+database_name = "setry-dev-expenses"
+# Replace after provisioning the Setry development D1 database.
+database_id = "7bd1b422-8a7a-4b91-893c-66fb9ff8baf5"
+
+# Push delivery (Phase 3g). Create both queues before deploying:
+#   npx wrangler queues create setry-dev-outbox
+#   npx wrangler queues create setry-dev-outbox-dlq
+[[queues.producers]]
+binding = "OUTBOX_QUEUE"
+queue = "setry-dev-outbox"
+
+[[queues.consumers]]
+queue = "setry-dev-outbox"
+max_batch_size = 10
+max_batch_timeout = 2
+max_retries = 5
+retry_delay = 30
+dead_letter_queue = "setry-dev-outbox-dlq"

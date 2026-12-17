@@ -15,7 +15,7 @@ for every AI sign-in would add unrelated friction.
 
 - Google remains the only authentication provider.
 - AI and receipt routes continue to authorize Firebase identity directly.
-- Opening Friends later, or choosing **Set up EvenUp profile**, explicitly activates an
+- Opening Friends later, or choosing **Set up Setry profile**, explicitly activates an
   internal PostgreSQL account.
 - The stored public profile contains user-confirmed display name and exact-search username.
   Email is never stored.

@@ -1,5 +1,5 @@
 plugins {
-    id("evenup.android.compose.library")
+    id("setry.android.compose.library")
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
@@ -16,7 +16,9 @@ dependencies {
     implementation(project(":core:navigation:api"))
     implementation(project(":data:account:api"))
     implementation(project(":domain:account:api"))
+    implementation(project(":domain:social:api"))
     implementation(project(":feature:account:api"))
+    implementation(project(":feature:friends:api"))
     implementation(project(":feature:expense-flow:api"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -33,8 +35,10 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ApplicationExtension
+import java.net.URI
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -15,10 +16,24 @@ val hasGoogleServicesConfig = listOf(
     "src/staging/google-services.json",
     "src/prod/google-services.json",
 ).any { file(it).isFile }
-fun hasGoogleServicesConfigFor(flavor: String): Boolean =
-    file("src/$flavor/google-services.json").isFile || file("google-services.json").isFile
+fun expectedApplicationId(flavor: String): String = when (flavor) {
+    "dev" -> "com.dps.setry.dev"
+    "staging" -> "com.dps.setry.staging"
+    else -> "com.dps.setry"
+}
+fun hasGoogleServicesConfigFor(flavor: String): Boolean = listOf(
+    file("src/$flavor/google-services.json"),
+    file("google-services.json"),
+).any { config ->
+    config.isFile && config.readText().contains("\"package_name\": \"${expectedApplicationId(flavor)}\"")
+}
 fun environmentValue(name: String, fallback: String = ""): String =
     providers.gradleProperty(name).orElse(fallback).get()
+val devWorkerBaseUrl = environmentValue(
+    "SETRY_DEV_WORKER_BASE_URL",
+    "https://setry-worker.danyaplaksyvy.workers.dev",
+).removeSuffix("/")
+val devInviteHost = URI(devWorkerBaseUrl).host
 
 if (hasGoogleServicesConfig) {
     apply(plugin = "com.google.gms.google-services")
@@ -36,17 +51,18 @@ if (hasGoogleServicesConfig) {
 }
 
 extensions.configure<ApplicationExtension>("android") {
-    namespace = "com.dps.evenup"
+    namespace = "com.dps.setry"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.dps.evenup"
+        applicationId = "com.dps.setry"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["inviteHost"] = "setry.app"
     }
 
     flavorDimensions += "environment"
@@ -55,20 +71,45 @@ extensions.configure<ApplicationExtension>("android") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            buildConfigField("String", "WORKER_BASE_URL", "\"https://evenup-worker.danyaplaksyvy.workers.dev\"")
-            buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_DEV_AUTH_WEB_CLIENT_ID")}\"")
+            manifestPlaceholders["inviteHost"] = devInviteHost
+            buildConfigField("String", "WORKER_BASE_URL", "\"$devWorkerBaseUrl\"")
+            buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_DEV_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("dev").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
             buildConfigField(
                 "boolean",
                 "ACCOUNT_FOUNDATION_ENABLED",
-                environmentValue("EVENUP_DEV_ACCOUNT_FOUNDATION_ENABLED", "false")
+                environmentValue("SETRY_DEV_ACCOUNT_FOUNDATION_ENABLED", "true")
                     .toBooleanStrictOrNull()
                     ?.toString()
                     ?: "false",
             )
-            buildConfigField("String", "TERMS_URL", "\"https://evenup-dev-1eb20.firebaseapp.com/terms\"")
-            buildConfigField("String", "PRIVACY_URL", "\"https://evenup-dev-1eb20.firebaseapp.com/privacy\"")
+            buildConfigField(
+                "boolean",
+                "FRIENDS_ENABLED",
+                environmentValue("SETRY_DEV_FRIENDS_ENABLED", "true")
+                    .toBooleanStrictOrNull()
+                    ?.toString()
+                    ?: "false",
+            )
+            buildConfigField(
+                "boolean",
+                "V2_EXPENSES_ENABLED",
+                environmentValue("SETRY_DEV_V2_EXPENSES_ENABLED", "true")
+                    .toBooleanStrictOrNull()
+                    ?.toString()
+                    ?: "false",
+            )
+            buildConfigField(
+                "boolean",
+                "ACTIVITY_ENABLED",
+                environmentValue("SETRY_DEV_ACTIVITY_ENABLED", "true")
+                    .toBooleanStrictOrNull()
+                    ?.toString()
+                    ?: "false",
+            )
+            buildConfigField("String", "TERMS_URL", "\"https://setry.app/terms\"")
+            buildConfigField("String", "PRIVACY_URL", "\"https://setry.app/privacy\"")
             buildConfigField("String", "TERMS_VERSION", "\"2026-07-23\"")
             buildConfigField("String", "PRIVACY_VERSION", "\"2026-07-23\"")
         }
@@ -76,25 +117,33 @@ extensions.configure<ApplicationExtension>("android") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            buildConfigField("String", "WORKER_BASE_URL", "\"https://staging-api.evenup.app\"")
-            buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_STAGING_AUTH_WEB_CLIENT_ID")}\"")
+            manifestPlaceholders["inviteHost"] = "setry.app"
+            buildConfigField("String", "WORKER_BASE_URL", "\"https://staging-api.setry.app\"")
+            buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_STAGING_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("staging").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
             buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
-            buildConfigField("String", "TERMS_URL", "\"https://evenup.app/terms\"")
-            buildConfigField("String", "PRIVACY_URL", "\"https://evenup.app/privacy\"")
+            buildConfigField("boolean", "FRIENDS_ENABLED", "false")
+            buildConfigField("boolean", "V2_EXPENSES_ENABLED", "false")
+            buildConfigField("boolean", "ACTIVITY_ENABLED", "false")
+            buildConfigField("String", "TERMS_URL", "\"https://setry.app/terms\"")
+            buildConfigField("String", "PRIVACY_URL", "\"https://setry.app/privacy\"")
             buildConfigField("String", "TERMS_VERSION", "\"disabled\"")
             buildConfigField("String", "PRIVACY_VERSION", "\"disabled\"")
         }
         create("prod") {
             dimension = "environment"
-            buildConfigField("String", "WORKER_BASE_URL", "\"https://api.evenup.app\"")
-            buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("EVENUP_PROD_AUTH_WEB_CLIENT_ID")}\"")
+            manifestPlaceholders["inviteHost"] = "setry.app"
+            buildConfigField("String", "WORKER_BASE_URL", "\"https://api.setry.app\"")
+            buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_PROD_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("prod").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
             buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
-            buildConfigField("String", "TERMS_URL", "\"https://evenup.app/terms\"")
-            buildConfigField("String", "PRIVACY_URL", "\"https://evenup.app/privacy\"")
+            buildConfigField("boolean", "FRIENDS_ENABLED", "false")
+            buildConfigField("boolean", "V2_EXPENSES_ENABLED", "false")
+            buildConfigField("boolean", "ACTIVITY_ENABLED", "false")
+            buildConfigField("String", "TERMS_URL", "\"https://setry.app/terms\"")
+            buildConfigField("String", "PRIVACY_URL", "\"https://setry.app/privacy\"")
             buildConfigField("String", "TERMS_VERSION", "\"disabled\"")
             buildConfigField("String", "PRIVACY_VERSION", "\"disabled\"")
         }
@@ -148,10 +197,18 @@ dependencies {
     implementation(project(":core:speech:impl"))
     implementation(project(":core:auth:api"))
     implementation(project(":core:auth:impl"))
+    implementation(project(":core:push:api"))
+    implementation(project(":core:push:impl"))
     implementation(project(":core:database:api"))
     implementation(project(":core:database:impl"))
     implementation(project(":data:account:api"))
     implementation(project(":data:account:impl"))
+    implementation(project(":data:social:api"))
+    implementation(project(":data:social:impl"))
+    implementation(project(":data:activity:api"))
+    implementation(project(":data:activity:impl"))
+    implementation(project(":data:balance:api"))
+    implementation(project(":data:balance:impl"))
     implementation(project(":data:expense:impl"))
     implementation(project(":data:expense:api"))
     implementation(project(":data:participant:api"))
@@ -171,20 +228,36 @@ dependencies {
     implementation(project(":domain:expense-input:impl"))
     implementation(project(":domain:account:api"))
     implementation(project(":domain:account:impl"))
+    implementation(project(":domain:social:api"))
+    implementation(project(":domain:social:impl"))
+    implementation(project(":domain:activity:api"))
+    implementation(project(":domain:activity:impl"))
+    implementation(project(":domain:balance:api"))
+    implementation(project(":domain:balance:impl"))
     implementation(project(":feature:account:api"))
     implementation(project(":feature:account:impl"))
+    implementation(project(":feature:friends:api"))
+    implementation(project(":feature:friends:impl"))
+    implementation(project(":feature:activity:api"))
+    implementation(project(":feature:activity:impl"))
+    implementation(project(":feature:home:api"))
+    implementation(project(":feature:home:impl"))
+    implementation(project(":feature:groups:api"))
+    implementation(project(":feature:groups:impl"))
     implementation(project(":feature:expense-flow:api"))
     implementation(project(":feature:expense-flow:impl"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)

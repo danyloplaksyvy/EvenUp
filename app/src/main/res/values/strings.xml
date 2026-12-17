@@ -1,3 +1,14 @@
 <resources>
-    <string name="app_name">EvenUp</string>
+    <string name="app_name">Setry</string>
+    <string name="navigation_add_expense">Add expense</string>
+    <string name="navigation_home">Home</string>
+    <string name="navigation_groups">Groups</string>
+    <string name="navigation_friends">Friends</string>
+    <string name="navigation_activity">Activity</string>
+    <string name="navigation_activity_badge">Activity, %1$d unread</string>
+    <string name="discard_expense_title">Discard expense?</string>
+    <string name="discard_expense_body">Your expense draft and input will be cleared.</string>
+    <string name="discard_expense_confirm">Discard</string>
+    <string name="discard_expense_cancel">Keep editing</string>
+    <string name="navigation_friends_badge">Friends, %1$d pending requests</string>
 </resources>

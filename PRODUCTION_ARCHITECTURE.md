@@ -1,4 +1,4 @@
-# EvenUp Production Architecture
+# Setry Production Architecture
 
 **Status:** Accepted architecture baseline for the post-MVP production phase  
 **Last updated:** 2026-07-22  
@@ -31,7 +31,7 @@ This is an architecture and contract artifact. Exact screen behavior, pricing, f
 | Product database | Managed PostgreSQL in an EU region |
 | Worker/database connection | Cloudflare Hyperdrive |
 | Identity provider | Firebase Authentication |
-| Authorization | EvenUp Worker policies backed by PostgreSQL |
+| Authorization | Setry Worker policies backed by PostgreSQL |
 | Subscription lifecycle | RevenueCat backed by Google Play Billing |
 | Server entitlement enforcement | PostgreSQL entitlement mirror maintained from RevenueCat events and reconciliation |
 | Files | Cloudflare R2 for avatars and future receipt assets only |
@@ -78,11 +78,11 @@ The Worker is the only public product-data boundary. Android does not connect di
 | Data | Authoritative source | Local/derived copy |
 | --- | --- | --- |
 | Sign-in identity and provider links | Firebase Authentication | Verified token claims per request |
-| EvenUp user ID, profile, username, settings | PostgreSQL | Room cache |
+| Setry user ID, profile, username, settings | PostgreSQL | Room cache |
 | Friends, blocks, and invitations | PostgreSQL | Room cache |
 | Expenses, participants, allocations, and settlements | PostgreSQL | Room cache and immutable share snapshot |
 | Subscription purchase lifecycle | RevenueCat | Raw event log in PostgreSQL |
-| Effective EvenUp entitlement and AI allowance | PostgreSQL | Short-lived Android display cache |
+| Effective Setry entitlement and AI allowance | PostgreSQL | Short-lived Android display cache |
 | Avatar and future binary objects | R2 | CDN/device cache |
 | Existing anonymous public shares | D1 during migration | Optional PostgreSQL legacy import |
 | In-progress expense drafts and preferences | Android DataStore/Room | Not server-authoritative until saved |
@@ -126,10 +126,10 @@ Use one database transaction for every mutation that changes multiple records. N
 1. Android signs in with Firebase Authentication and obtains an ID token.
 2. Android sends `Authorization: Bearer <id-token>` to the Worker.
 3. The Worker verifies signature, algorithm, key ID, issuer, audience, subject, issue/expiry time, and required claims.
-4. The Worker maps `firebase_uid` to a stable internal EvenUp UUID.
+4. The Worker maps `firebase_uid` to a stable internal Setry UUID.
 5. Authorization policies evaluate that internal user ID and current database state.
 
-Public keys may be cached according to their HTTP cache headers. An unverified JWT payload must never be used for identity. Firebase custom claims must not replace EvenUp's database authorization model.
+Public keys may be cached according to their HTTP cache headers. An unverified JWT payload must never be used for identity. Firebase custom claims must not replace Setry's database authorization model.
 
 Account deletion and other high-risk operations require a recently authenticated token. The implementation must also have a revocation-aware verification path for these operations.
 
@@ -296,7 +296,10 @@ The normalized rows support authorization, history, filtering, and future collab
 
 Logical tables:
 
-- `activity_events`: append-only actor, audience/subject, event type, aggregate reference, safe payload, and occurrence time.
+- `activity_events`: append-only actor, audience/subject, safe event type, aggregate reference,
+  occurrence/projection time, and no expense payload or external identity URL.
+- `activity_projection_receipts`: deterministic outbox projection deduplication and retry record.
+- `activity_feed_state`: account-scoped seen watermark and idempotent seen-operation state.
 - `outbox_events`: transactionally inserted event, payload, attempt count, next-attempt time, and published time.
 - `idempotency_records`: actor, route, key, request hash, processing state, stored response, and expiry; unique by actor/route/key.
 - `public_shares`: expense, random token hash, passcode hash/salt, expiry, revocation, and creation time.
@@ -305,7 +308,31 @@ Logical tables:
 - `usage_counters`: user, feature key, UTC billing period, atomically updated used amount, and policy version.
 - `account_deletion_requests`: user, request time, execution status, and completion time.
 
-Activity is a projection of committed domain events. It must never be required for the expense transaction to succeed, and it must be rebuildable from durable events where practical.
+Activity is a projection of committed domain events. It must never be required for the expense
+transaction to succeed, and it must be rebuildable from durable events where practical. The
+accepted first feed projects only expense-created, incoming-request, and friendship-created events.
+
+### 8.4 Balances, payments, rates, contacts, and push (Redesign v2 Phase 3)
+
+Logical tables:
+
+- `expense_participants.share_minor`: each person's share, backfilled from saved summaries, so
+  balances are computed in SQL without reading JSON payloads.
+- `payments`: from user, to user, positive amount in minor units, currency, method (cash or bank
+  transfer), recorded by, status (recorded, confirmed, undone, not received), conversion rate
+  used for display, idempotency key, and timestamps. Rows are never deleted; undo and "Not
+  received" change status.
+- `exchange_rates`: base and quote currency, fixed-point integer rate, source, and rate date.
+- `contact_discovery`: users who opted in to being found, with a keyed hash of their verified
+  email. Submitted contact hashes are compared in memory and never stored.
+- `push_devices`: account, FCM token, platform, and last-seen time. The app deletes its token
+  on sign-out; the server drops tokens FCM reports as unregistered, and all of an account's
+  devices on account deletion.
+
+A balance between two friends, per currency, is the sum of their shares in each other's signed-in
+expenses plus payments not undone or rejected. Conversion to a default currency is display-only.
+Payment and reminder notes are activity events; push sending runs from the outbox through
+Queues and never inside a user request.
 
 ## 9. API v2 contract
 
@@ -350,6 +377,7 @@ PATCH  /v2/profile
 DELETE /v2/account
 GET    /v2/usernames/:username/availability
 GET    /v2/users/search?username=<exact-normalized-value>
+GET    /v2/users/:userId/avatar
 ```
 
 Friends:
@@ -364,33 +392,52 @@ DELETE /v2/friend-requests/:id
 DELETE /v2/friends/:userId
 POST   /v2/blocks
 DELETE /v2/blocks/:userId
+GET    /v2/blocks?cursor=<cursor>
 POST   /v2/friend-invites
+GET    /v2/friend-invites/:token
 POST   /v2/friend-invites/:token/accept
+POST   /v2/friend-invites/:token/decline
 ```
 
 Expenses and history:
 
 ```http
 POST   /v2/expenses
-GET    /v2/expenses?cursor=<cursor>&role=all|owned|participant
 GET    /v2/expenses/:expenseId
-PATCH  /v2/expenses/:expenseId
-DELETE /v2/expenses/:expenseId
-POST   /v2/expenses/:expenseId/shares
-DELETE /v2/expenses/:expenseId/shares/:shareId
 ```
 
-The first production release allows only the owner to edit or delete an expense. Registered participants have read access while membership exists. Each create/update operation validates that money reconciles, participant references belong to the expense, allocations are complete, and the supplied version is current.
+The accepted Activity release is read-only after save. Owners and registered participants have
+detail access while membership exists. Create validates that money reconciles, participant
+references belong to the expense, and allocations are complete.
+
+Balances, payments, contacts, and push (Redesign v2 Phase 3; final shapes in `API_CONTRACT.md`):
+
+```http
+GET  /v2/balances
+GET  /v2/balances/:userId
+GET  /v2/settings/discoverability
+POST /v2/payments
+POST /v2/payments/:paymentId/undo
+POST /v2/payments/:paymentId/confirm
+POST /v2/payments/:paymentId/not-received
+POST /v2/balances/:userId/reminders
+POST /v2/contacts/matches
+PUT  /v2/settings/discoverability
+PUT  /v2/push-devices/:deviceId
+DELETE /v2/push-devices/:deviceId
+```
 
 Activity and billing:
 
 ```http
-GET  /v2/activity?cursor=<cursor>
+GET  /v2/activity?cursor=<cursor>&limit=<limit>
+POST /v2/activity/seen
 GET  /v2/entitlements
 POST /internal/webhooks/revenuecat
 ```
 
-The full activity endpoint may be released after expense history, but emitted event contracts must be introduced with the expense mutations so the feed can be built without another data-model rewrite.
+The bounded Activity endpoint is an accepted release. It returns exact unread count and opaque
+mark-seen cursor; the seen mutation advances monotonically and cannot mark later rows.
 
 AI jobs:
 
@@ -440,7 +487,7 @@ Failed messages use bounded exponential backoff and a dead-letter queue. DLQ age
 
 ## 11. Subscription and AI enforcement
 
-RevenueCat's App User ID is the stable internal EvenUp user UUID, never an email or display name. After account bootstrap, Android identifies the RevenueCat SDK with that value.
+RevenueCat's App User ID is the stable internal Setry user UUID, never an email or display name. After account bootstrap, Android identifies the RevenueCat SDK with that value.
 
 The webhook route must:
 
@@ -484,26 +531,31 @@ Recommended additions:
 
 :domain:account:api / :domain:account:impl
 :domain:social:api / :domain:social:impl
+:domain:activity:api / :domain:activity:impl
 :domain:entitlement:api / :domain:entitlement:impl
 
 :data:account:api / :data:account:impl
 :data:social:api / :data:social:impl
+:data:activity:api / :data:activity:impl
 :data:history:api / :data:history:impl
 :data:billing:api / :data:billing:impl
 
 :feature:account:api / :feature:account:impl
 :feature:friends:api / :feature:friends:impl
+:feature:activity:api / :feature:activity:impl
 :feature:history:api / :feature:history:impl
 :feature:subscription:api / :feature:subscription:impl
 ```
 
 Reuse the existing expense domain rather than creating a second history-specific expense model. Hilt remains the only dependency-injection framework.
 
-Room stores cached profiles, friends, history pages, entitlement display state, and sync metadata. Server responses are mapped into domain models; network DTOs and Room entities do not escape data implementations.
+Room stores cached profiles, friends, Activity pages/unread state, entitlement display state, and
+sync metadata. Server responses are mapped into domain models; network DTOs and Room entities do
+not escape data implementations.
 
 Initial offline behavior:
 
-- cached history and friends remain readable;
+- cached Activity and friends remain readable;
 - profile/social mutations require connectivity and expose retryable errors;
 - existing local expense drafts remain usable;
 - finalized server saves retry with the same idempotency key;
@@ -597,11 +649,18 @@ Never combine an irreversible schema contraction with the first code deployment 
 
 ### Phase P5 — Activity and hardening
 
-- Publish activity projections from the outbox and add the user feed if included in release scope.
+- Publish the accepted Activity projections from the outbox and expose the user feed/detail reads.
 - Run load, failure-injection, restore, privacy-deletion, and security tests.
 - Establish alerts, dashboards, incident runbooks, and migration exit criteria.
 
 Do not start Friends UI or the paywall before P1. Do not expose history until expense ownership and authorization are enforced server-side.
+
+### Phase P6 — Balances, payments, and notifications (Redesign v2 Phase 3)
+
+- Add shares, payments, exchange rates, contact discovery, and push devices (section 8.4).
+- Expose balances, ledger, payments, reminders, contacts matching, and push device routes.
+- Project payment and reminder notes to Activity and send pushes from the outbox.
+- Steps and decisions are tracked in `docs/REDESIGN_V2_PLAN.md`.
 
 ## 17. Required validation gates
 
@@ -631,6 +690,12 @@ These decisions do not change the architecture, but must be resolved before thei
 - PostgreSQL provider and exact EU region.
 - Profile/avatar, financial record, raw webhook, and legacy share retention periods.
 - Whether old anonymous shares can be claimed by a newly registered owner.
+- Privacy text and default for contacts matching (opt-in proposed; decide before step 3f).
+
+Resolved 2026-12-15 for Redesign v2 Phase 3: recorded payments count immediately and can be
+confirmed, marked not received, or undone; balances show one converted total; reminders are
+push-only and rate-limited; contacts matching is opt-in, with emails hashed on the device and keyed on the server; exchange rates come
+from Open Exchange Rates (USD base, daily).
 
 Record each resolved choice in an ADR or product requirements artifact. Do not encode pricing or quotas directly into UI code.
 

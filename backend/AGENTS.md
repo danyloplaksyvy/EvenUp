@@ -11,7 +11,10 @@ Before backend implementation, read:
 - root `AGENTS.md`
 - `API_CONTRACT.md`
 - `MVP_SCOPE.md`
-- `docs/design/STITCH_REFERENCE.md` only when rendering the guest web page
+- `PRD_FRIENDS.md` and `TASK_FRIENDS_IMPLEMENTATION.md` for social work
+- `PRD_ACTIVITY.md` and `TASK_ACTIVITY_IMPLEMENTATION.md` for Activity and avatar-sync work
+- `PRODUCTION_ARCHITECTURE.md` for PostgreSQL-backed v2 work
+- `DESIGN_SYSTEM.md` and the Figma `ui v2` guest screens only when rendering the guest web page
 
 ## Backend responsibilities
 
@@ -24,6 +27,17 @@ The Worker must:
 - return finalized expenses by public share ID
 - verify guest passcodes for protected share links
 - render a simple passcode-gated read-only guest page
+- own the authenticated account, Friends, invitation, block, and linked-participant policy boundary
+- store account/social/authenticated-expense data in PostgreSQL through Hyperdrive
+- project the bounded Activity feed asynchronously and authorize immutable expense-detail reads
+- validate and copy verified Google profile images to private R2 without persisting provider URLs
+- compute balances between friends from signed-in expenses and recorded payments, per currency
+- record, undo, confirm, and mark payments "Not received", with idempotency and activity notes
+  for both people (no money moves through Setry)
+- fetch daily exchange rates on the cron and convert balance totals for display only
+- match opted-in users with hashed contact details sent by the app, without storing them
+- send push notifications (payment notes and reminders) through Firebase Cloud Messaging from
+  background work, never inline in a user request
 
 ## Security rules
 
@@ -38,15 +52,29 @@ Rate-limit repeated guest passcode failures.
 Remember successful guest access with a secure cookie.
 Use random base62 share IDs, preferably 8-12 characters.
 Return safe error messages to clients.
+Friends routes must apply block policy in both directions, use transactions for multi-row
+mutations, store invitation tokens only as hashes, and never treat possession of a UUID as
+authorization.
+Payments: only the two people involved may record, undo, confirm, or reject a payment; both
+must still be friends and not blocked; amounts are positive integer minor units in a supported
+currency; never more than one undo or rejection per payment.
+Exchange rates: store rates as fixed-point integers with their source and date; never change a
+stored expense or payment amount when rates change.
+Contacts matching: accept only SHA-256 hashes of normalized emails (computed on the device),
+apply the keyed hash (`CONTACT_DISCOVERY_KEY`) on the server, compare against users who opted in
+to being findable, rate-limit requests, and never store or log the submitted hashes.
+Push: store device tokens per account; the app deletes its token on sign-out and the server
+drops tokens FCM reports as unregistered and all of an account's tokens on account deletion; and never
+put expense content beyond names and amounts in a notification. Reminders: at most one per
+friend pair per 24 hours, only when the recipient owes the sender.
 
 ## Guest web design rules
 
 For `GET /e/:shareId`, use the guest view reference:
 
-- `docs/design/stitch/guest_view_web/screen.png`
-- `docs/design/stitch/guest_view_web/code.html`
+- Figma `ui v2`: guest view web screen
 
-The guest page must be mobile-first, read-only, white/black, and visually consistent with the Android app. It does not need to use the Android design system, but it should preserve the same product hierarchy and tone.
+The guest page must be mobile-first, read-only, uses the Figma design tokens (`docs/design/figma/tokens.md`), and is visually consistent with the Android app. It does not need to use the Android design system, but it should preserve the same product hierarchy and tone.
 
 For protected shares, first render a simple four-letter passcode gate. After access is verified, render a person-first breakdown where expanding a participant shows their items or total-only base split, unpriced descriptive items, split methods, fee allocations, discounts, paid amount, total share, and settlement result.
 
@@ -81,6 +109,9 @@ POST /e/:shareId/access
 GET /e/:shareId
 ```
 
+The accepted post-MVP Friends route inventory is defined by `PRD_FRIENDS.md`. Those protected
+v2 routes supplement rather than replace the anonymous MVP routes above.
+
 ## Validation commands
 
 Use the repository's Worker commands when available. Prefer:
@@ -114,5 +145,7 @@ curl http://localhost:8787/health
 Secrets and bindings for later milestones:
 
 - Configure `OPENAI_API_KEY` as a Worker secret when implementing receipt parsing in T054.
+- Configure `OPEN_EXCHANGE_RATES_APP_ID` as a Worker secret for the daily exchange-rate refresh
+  (Redesign v2 Phase 3). Without it the cron skips the refresh and converted totals are unavailable.
 - `EXPENSES_DB` is the D1 binding for saved finalized expenses.
 - Replace the local placeholder `database_id` in `wrangler.toml` with the Cloudflare D1 database ID before production deploy.

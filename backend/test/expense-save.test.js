@@ -12,7 +12,7 @@ test("POST /v1/expenses stores payload and returns generated share link", async 
     jsonRequest("http://localhost:8787/v1/expenses", payload),
     {
       EXPENSES_DB: database,
-      PUBLIC_BASE_URL: "https://evenup.example"
+      PUBLIC_BASE_URL: "https://setry.example"
     }
   );
 
@@ -20,7 +20,7 @@ test("POST /v1/expenses stores payload and returns generated share link", async 
   const body = await response.json();
   assert.match(body.expenseId, /^expense_[0-9a-f-]{36}$/);
   assert.match(body.shareId, /^[0-9A-Za-z]{10}$/);
-  assert.equal(body.shareUrl, `https://evenup.example/e/${body.shareId}`);
+  assert.equal(body.shareUrl, `https://setry.example/e/${body.shareId}`);
 
   assert.equal(database.rows.length, 1);
   assert.equal(database.rows[0].id, body.expenseId);
@@ -44,7 +44,7 @@ test("POST /v1/expenses stores passcode metadata without plaintext payload", asy
     jsonRequest("http://localhost:8787/v1/expenses", payload),
     {
       EXPENSES_DB: database,
-      PUBLIC_BASE_URL: "https://evenup.example"
+      PUBLIC_BASE_URL: "https://setry.example"
     }
   );
 

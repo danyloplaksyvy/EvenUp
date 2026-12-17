@@ -1,0 +1,1554 @@
+<canvas id="2001:7255" name="ux v2" x="0" y="0" width="0" height="0">
+  <frame id="2001:24258" name="UX review" x="0" y="0" width="1496" height="1164">
+    <text id="2001:24256" name="UX review" x="48" y="48" width="193" height="44" />
+    <text id="2001:24257" name="Based on the ux and ui pages a" x="48" y="116" width="711" height="24" />
+    <frame id="2001:24255" name="Findings" x="48" y="164" width="1400" height="952">
+      <frame id="2001:24110" name="Head" x="0" y="0" width="1400" height="46">
+        <frame id="2001:24103" name="Cell" x="0" y="12" width="88" height="22">
+          <text id="2001:24102" name="Priority" x="0" y="0" width="51" height="22" />
+        </frame>
+        <frame id="2001:24105" name="Cell" x="112" y="12" width="480" height="22">
+          <text id="2001:24104" name="What I found in the current fl" x="0" y="0" width="176" height="22" />
+        </frame>
+        <frame id="2001:24107" name="Cell" x="616" y="12" width="640" height="22">
+          <text id="2001:24106" name="What changed" x="0" y="0" width="97" height="22" />
+        </frame>
+        <frame id="2001:24109" name="Cell" x="1280" y="12" width="120" height="22">
+          <text id="2001:24108" name="UI screens" x="0" y="0" width="70" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:24122" name="Finding" x="0" y="46" width="1400" height="81">
+        <frame id="2001:24111" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24121" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24114" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24113" name="High" x="0" y="0" width="52" height="26">
+              <text id="2001:24112" name="High" x="12" y="4" width="28" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24116" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24115" name="Log in and Sign up are two cop" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24118" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24117" name="One screen for both. Email or " x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24120" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24119" name="05, 06" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24134" name="Finding" x="0" y="127" width="1400" height="81">
+        <frame id="2001:24123" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24133" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24126" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24125" name="High" x="0" y="0" width="52" height="26">
+              <text id="2001:24124" name="High" x="12" y="4" width="28" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24128" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24127" name="Onboarding comes after registr" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24130" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24129" name="Three short scenes come first " x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24132" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24131" name="02 to 04" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24146" name="Finding" x="0" y="208" width="1400" height="81">
+        <frame id="2001:24135" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24145" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24138" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24137" name="High" x="0" y="0" width="52" height="26">
+              <text id="2001:24136" name="High" x="12" y="4" width="28" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24140" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24139" name="Adding an expense is one long " x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24142" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24141" name="Two steps: amount, then split." x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24144" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24143" name="10, 11" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24158" name="Finding" x="0" y="289" width="1400" height="59">
+        <frame id="2001:24147" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24157" name="Row" x="0" y="1" width="1400" height="58">
+          <frame id="2001:24150" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24149" name="High" x="0" y="0" width="52" height="26">
+              <text id="2001:24148" name="High" x="12" y="4" width="28" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24152" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24151" name="No overall number on Home, onl" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24154" name="Cell" x="616" y="16" width="640" height="24">
+            <text id="2001:24153" name="Home opens with one net balanc" x="0" y="0" width="640" height="24" />
+          </frame>
+          <frame id="2001:24156" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24155" name="09" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24170" name="Finding" x="0" y="348" width="1400" height="81">
+        <frame id="2001:24159" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24169" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24162" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24161" name="High" x="0" y="0" width="52" height="26">
+              <text id="2001:24160" name="High" x="12" y="4" width="28" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24164" name="Cell" x="112" y="16" width="480" height="48">
+            <text id="2001:24163" name="Settling has five names: Pay f" x="0" y="0" width="480" height="48" />
+          </frame>
+          <frame id="2001:24166" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24165" name="Three actions: Settle up, Send" x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24168" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24167" name="20 to 23" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24182" name="Finding" x="0" y="429" width="1400" height="81">
+        <frame id="2001:24171" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24181" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24174" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24173" name="Medium" x="0" y="0" width="72" height="26">
+              <text id="2001:24172" name="Medium" x="12" y="4" width="48" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24176" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24175" name="PRO uses one of five tabs" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24178" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24177" name="Activity takes that tab. PRO a" x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24180" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24179" name="13, 24, 26" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24194" name="Finding" x="0" y="510" width="1400" height="81">
+        <frame id="2001:24183" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24193" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24186" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24185" name="Medium" x="0" y="0" width="72" height="26">
+              <text id="2001:24184" name="Medium" x="12" y="4" width="48" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24188" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24187" name="Percent and custom splits live" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24190" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24189" name="One control switches Equally, " x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24192" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24191" name="11, 12, 14" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24206" name="Finding" x="0" y="591" width="1400" height="59">
+        <frame id="2001:24195" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24205" name="Row" x="0" y="1" width="1400" height="58">
+          <frame id="2001:24198" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24197" name="Medium" x="0" y="0" width="72" height="26">
+              <text id="2001:24196" name="Medium" x="12" y="4" width="48" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24200" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24199" name="Transactions filter opens five" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24202" name="Cell" x="616" y="16" width="640" height="24">
+            <text id="2001:24201" name="One sheet with chips, and a bu" x="0" y="0" width="640" height="24" />
+          </frame>
+          <frame id="2001:24204" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24203" name="25" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24218" name="Finding" x="0" y="650" width="1400" height="81">
+        <frame id="2001:24207" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24217" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24210" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24209" name="Medium" x="0" y="0" width="72" height="26">
+              <text id="2001:24208" name="Medium" x="12" y="4" width="48" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24212" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24211" name="Green, orange and purple chang" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24214" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24213" name="Green is money coming back, or" x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24216" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24215" name="All" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24230" name="Finding" x="0" y="731" width="1400" height="81">
+        <frame id="2001:24219" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24229" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24222" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24221" name="Medium" x="0" y="0" width="72" height="26">
+              <text id="2001:24220" name="Medium" x="12" y="4" width="48" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24224" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24223" name="White text on #00AA66 has 3.0:" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24226" name="Cell" x="616" y="16" width="640" height="48">
+            <text id="2001:24225" name="Buttons use a deeper green, #0" x="0" y="0" width="640" height="48" />
+          </frame>
+          <frame id="2001:24228" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24227" name="All" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24242" name="Finding" x="0" y="812" width="1400" height="59">
+        <frame id="2001:24231" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24241" name="Row" x="0" y="1" width="1400" height="58">
+          <frame id="2001:24234" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24233" name="Low" x="0" y="0" width="49" height="26">
+              <text id="2001:24232" name="Low" x="12" y="4" width="25" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24236" name="Cell" x="112" y="16" width="480" height="24">
+            <text id="2001:24235" name="Round radio marks used for mul" x="0" y="0" width="480" height="24" />
+          </frame>
+          <frame id="2001:24238" name="Cell" x="616" y="16" width="640" height="24">
+            <text id="2001:24237" name="Square checkbox for many, roun" x="0" y="0" width="640" height="24" />
+          </frame>
+          <frame id="2001:24240" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24239" name="11, 16, 21" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+      <frame id="2001:24254" name="Finding" x="0" y="871" width="1400" height="81">
+        <frame id="2001:24243" name="Rule" x="0" y="0" width="1400" height="1" />
+        <frame id="2001:24253" name="Row" x="0" y="1" width="1400" height="80">
+          <frame id="2001:24246" name="Cell" x="0" y="16" width="88" height="26">
+            <frame id="2001:24245" name="Low" x="0" y="0" width="49" height="26">
+              <text id="2001:24244" name="Low" x="12" y="4" width="25" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24248" name="Cell" x="112" y="16" width="480" height="48">
+            <text id="2001:24247" name="Copy slips: &quot;Owns you&quot;, &quot;51$&quot; " x="0" y="0" width="480" height="48" />
+          </frame>
+          <frame id="2001:24250" name="Cell" x="616" y="16" width="640" height="24">
+            <text id="2001:24249" name="One glossary: owes you, you ow" x="0" y="0" width="640" height="24" />
+          </frame>
+          <frame id="2001:24252" name="Cell" x="1280" y="16" width="120" height="22">
+            <text id="2001:24251" name="All" x="0" y="0" width="120" height="22" />
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:24437" name="1. First run" x="1600" y="0" width="2456" height="842">
+    <frame id="2001:24435" name="Header" x="48" y="48" width="518" height="70">
+      <text id="2001:24433" name="1. First run" x="0" y="0" width="167" height="38" />
+      <text id="2001:24434" name="Value first, one entrance for " x="0" y="46" width="518" height="24" />
+    </frame>
+    <frame id="2001:24436" name="Flow" x="48" y="150" width="2360" height="644">
+      <frame id="2001:24270" name="01 Splash" x="0" y="0" width="280" height="622">
+        <frame id="2001:24259" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24266" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24260" name="Spacer" x="16" y="20" width="246" height="85" />
+            <text id="2001:24261" name="Split Pay" x="16" y="117" width="246" height="26" />
+            <text id="2001:24262" name="Share the bill, keep the frien" x="16" y="155" width="246" height="18" />
+            <frame id="2001:24263" name="Spacer" x="16" y="185" width="246" height="85" />
+            <frame id="2001:24265" name="Illustration" x="16" y="282" width="246" height="260">
+              <text id="2001:24264" name="Illustration" x="92.5" y="121" width="61" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24269" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:24267" name="01  Splash" x="0" y="0" width="280" height="24" />
+          <text id="2001:24268" name="Brand moment while the app loa" x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:24274" name="To next: Auto, 1 s" x="292" y="0" width="112" height="560">
+        <text id="2001:24273" name="Auto, 1 s" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24271" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24288" name="02 to 04 Onboarding" x="416" y="0" width="280" height="622">
+        <frame id="2001:24275" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24284" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24277" name="Illustration" x="16" y="20" width="246" height="270">
+              <text id="2001:24276" name="Illustration" x="92.5" y="126" width="61" height="18" />
+            </frame>
+            <text id="2001:24278" name="Step 1 of 3" x="16" y="302" width="246" height="18" />
+            <text id="2001:24279" name="Less math, more moments" x="16" y="332" width="246" height="52" />
+            <text id="2001:24280" name="Type the total once. Split Pay" x="16" y="396" width="246" height="36" />
+            <frame id="2001:24281" name="Spacer" x="16" y="444" width="246" height="46" />
+            <frame id="2001:24283" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:24282" name="Next" x="108.5" y="11" width="29" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24287" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:24285" name="02 to 04  Onboarding" x="0" y="0" width="280" height="24" />
+          <text id="2001:24286" name="Three scenes with Skip. Shown " x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:24292" name="To next: Get started or Skip" x="708" y="0" width="112" height="560">
+        <text id="2001:24291" name="Get started or Skip" x="4" y="250" width="104" height="36" />
+        <frame id="2001:24289" name="Arrow" x="8" y="294" width="96" height="16" />
+      </frame>
+      <frame id="2001:24309" name="05 Log in or sign up" x="832" y="0" width="280" height="644">
+        <frame id="2001:24293" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24305" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24295" name="Illustration" x="16" y="20" width="246" height="110">
+              <text id="2001:24294" name="Illustration" x="92.5" y="46" width="61" height="18" />
+            </frame>
+            <text id="2001:24296" name="Log in or sign up" x="16" y="142" width="246" height="26" />
+            <frame id="2001:24298" name="Field" x="16" y="180" width="246" height="40">
+              <text id="2001:24297" name="olha@email.com" x="13" y="11" width="220" height="18" />
+            </frame>
+            <frame id="2001:24300" name="Button" x="16" y="232" width="246" height="40">
+              <text id="2001:24299" name="Send code" x="93" y="11" width="60" height="18" />
+            </frame>
+            <frame id="2001:24302" name="Button" x="16" y="284" width="246" height="40">
+              <text id="2001:24301" name="Continue with Google" x="59.5" y="11" width="127" height="18" />
+            </frame>
+            <frame id="2001:24303" name="Spacer" x="16" y="336" width="246" height="176" />
+            <text id="2001:24304" name="Terms and privacy" x="16" y="524" width="246" height="18" />
+          </frame>
+        </frame>
+        <frame id="2001:24308" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24306" name="05  Log in or sign up" x="0" y="0" width="280" height="24" />
+          <text id="2001:24307" name="Same screen for new and return" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24313" name="To next: Send code" x="1124" y="0" width="112" height="560">
+        <text id="2001:24312" name="Send code" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24310" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24360" name="06 Enter code" x="1248" y="0" width="280" height="644">
+        <frame id="2001:24314" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24356" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24320" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24315" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24318" name=" " x="123" y="9" width="0" height="18" />
+              <frame id="2001:24319" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <text id="2001:24321" name="Check your email" x="16" y="68" width="246" height="26" />
+            <text id="2001:24322" name="Code sent to olha@email.com" x="16" y="106" width="246" height="18" />
+            <frame id="2001:24324" name="Field" x="16" y="136" width="246" height="40">
+              <text id="2001:24323" name="4   8   2   0   _   _" x="13" y="11" width="220" height="18" />
+            </frame>
+            <text id="2001:24325" name="New code in 0:42" x="16" y="188" width="246" height="18" />
+            <frame id="2001:24326" name="Spacer" x="16" y="218" width="246" height="184" />
+            <frame id="2001:24355" name="Keypad" x="16" y="414" width="246" height="128">
+              <frame id="2001:24333" name="Row" x="0" y="0" width="246" height="32">
+                <frame id="2001:24328" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24327" name="1" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24330" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24329" name="2" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24332" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24331" name="3" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+              <frame id="2001:24340" name="Row" x="0" y="32" width="246" height="32">
+                <frame id="2001:24335" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24334" name="4" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24337" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24336" name="5" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24339" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24338" name="6" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+              <frame id="2001:24347" name="Row" x="0" y="64" width="246" height="32">
+                <frame id="2001:24342" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24341" name="7" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24344" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24343" name="8" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24346" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24345" name="9" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+              <frame id="2001:24354" name="Row" x="0" y="96" width="246" height="32">
+                <frame id="2001:24349" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24348" name="." x="39" y="5" width="4" height="22" />
+                </frame>
+                <frame id="2001:24351" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24350" name="0" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24353" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24352" name="&lt;" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24359" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24357" name="06  Enter code" x="0" y="0" width="280" height="24" />
+          <text id="2001:24358" name="Submits on the sixth digit. Re" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24364" name="To next: New account" x="1540" y="0" width="112" height="560">
+        <text id="2001:24363" name="New account" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24361" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24397" name="07 Pick your character" x="1664" y="0" width="280" height="644">
+        <frame id="2001:24365" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24393" name="Content" x="1" y="1" width="278" height="558">
+            <text id="2001:24366" name="Pick your character" x="16" y="20" width="246" height="26" />
+            <frame id="2001:24368" name="Illustration" x="16" y="58" width="246" height="130">
+              <text id="2001:24367" name="Illustration" x="92.5" y="56" width="61" height="18" />
+            </frame>
+            <frame id="2001:24387" name="Grid" x="16" y="200" width="246" height="104">
+              <frame id="2001:24377" name="Row" x="0" y="0" width="246" height="48">
+                <frame id="2001:24370" name="Cell" x="0" y="0" width="55.5" height="48">
+                  <frame id="2001:24369" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+                <frame id="2001:24372" name="Cell" x="63.5" y="0" width="55.5" height="48">
+                  <frame id="2001:24371" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+                <frame id="2001:24374" name="Cell" x="127" y="0" width="55.5" height="48">
+                  <frame id="2001:24373" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+                <frame id="2001:24376" name="Cell" x="190.5" y="0" width="55.5" height="48">
+                  <frame id="2001:24375" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+              </frame>
+              <frame id="2001:24386" name="Row" x="0" y="56" width="246" height="48">
+                <frame id="2001:24379" name="Cell" x="0" y="0" width="55.5" height="48">
+                  <frame id="2001:24378" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+                <frame id="2001:24381" name="Cell" x="63.5" y="0" width="55.5" height="48">
+                  <frame id="2001:24380" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+                <frame id="2001:24383" name="Cell" x="127" y="0" width="55.5" height="48">
+                  <frame id="2001:24382" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+                <frame id="2001:24385" name="Cell" x="190.5" y="0" width="55.5" height="48">
+                  <frame id="2001:24384" name="Avatar" x="15.75" y="12" width="24" height="24" />
+                </frame>
+              </frame>
+            </frame>
+            <frame id="2001:24389" name="Field" x="16" y="316" width="246" height="40">
+              <text id="2001:24388" name="Olha" x="13" y="11" width="220" height="18" />
+            </frame>
+            <frame id="2001:24390" name="Spacer" x="16" y="368" width="246" height="122" />
+            <frame id="2001:24392" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:24391" name="Start splitting" x="84" y="11" width="78" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24396" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24394" name="07  Pick your character" x="0" y="0" width="280" height="24" />
+          <text id="2001:24395" name="A friendly avatar replaces the" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24401" name="To next: Start splitting" x="1956" y="0" width="112" height="560">
+        <text id="2001:24400" name="Start splitting" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24398" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24432" name="08 Home, first open" x="2080" y="0" width="280" height="622">
+        <frame id="2001:24402" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24413" name="Content" x="1" y="1" width="278" height="505">
+            <text id="2001:24403" name="You&#39;re all square" x="16" y="20" width="246" height="18" />
+            <text id="2001:24404" name="$0.00" x="16" y="50" width="246" height="26" />
+            <frame id="2001:24406" name="Illustration" x="16" y="88" width="246" height="170">
+              <text id="2001:24405" name="Illustration" x="92.5" y="76" width="61" height="18" />
+            </frame>
+            <text id="2001:24407" name="Start your first group" x="16" y="270" width="246" height="26" />
+            <frame id="2001:24408" name="Spacer" x="16" y="308" width="246" height="77" />
+            <frame id="2001:24410" name="Button" x="16" y="397" width="246" height="40">
+              <text id="2001:24409" name="Create a group" x="80" y="11" width="86" height="18" />
+            </frame>
+            <frame id="2001:24412" name="Button" x="16" y="449" width="246" height="40">
+              <text id="2001:24411" name="Add a single expense" x="62" y="11" width="122" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24414" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24428" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24416" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24415" name="Home" x="11.299999237060547" y="18" width="33" height="16" />
+            </frame>
+            <frame id="2001:24418" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24417" name="Groups" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24423" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24422" name="Plus" x="9.799996376037598" y="8" width="36" height="36">
+                <instance id="2001:24419" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24425" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24424" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24427" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24426" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24431" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:24429" name="08  Home, first open" x="0" y="0" width="280" height="24" />
+          <text id="2001:24430" name="One clear next step." x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:24719" name="2. Add an expense" x="1600" y="906" width="2484" height="842">
+    <frame id="2001:24717" name="Header" x="48" y="48" width="620" height="70">
+      <text id="2001:24715" name="2. Add an expense" x="0" y="0" width="281" height="38" />
+      <text id="2001:24716" name="Two steps for the usual case. " x="0" y="46" width="620" height="24" />
+    </frame>
+    <frame id="2001:24718" name="Flow" x="48" y="150" width="2388" height="644">
+      <frame id="2001:24484" name="09 Home" x="0" y="0" width="280" height="644">
+        <frame id="2001:24438" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24465" name="Content" x="1" y="1" width="278" height="505">
+            <text id="2001:24439" name="Overall you get back" x="16" y="20" width="246" height="18" />
+            <text id="2001:24440" name="$74.50" x="16" y="50" width="246" height="26" />
+            <frame id="2001:24447" name="Pair" x="16" y="88" width="246" height="58">
+              <frame id="2001:24443" name="You get back" x="0" y="0" width="119" height="58">
+                <text id="2001:24441" name="You get back" x="9" y="9" width="73" height="18" />
+                <text id="2001:24442" name="$110.50" x="9" y="27" width="56" height="22" />
+              </frame>
+              <frame id="2001:24446" name="You owe" x="127" y="0" width="119" height="58">
+                <text id="2001:24444" name="You owe" x="9" y="9" width="49" height="18" />
+                <text id="2001:24445" name="$36.00" x="9" y="27" width="48" height="22" />
+              </frame>
+            </frame>
+            <text id="2001:24448" name="Groups" x="16" y="158" width="246" height="18" />
+            <frame id="2001:24455" name="Pair" x="16" y="188" width="246" height="58">
+              <frame id="2001:24451" name="Trip to Paris" x="0" y="0" width="119" height="58">
+                <text id="2001:24449" name="Trip to Paris" x="9" y="9" width="68" height="18" />
+                <text id="2001:24450" name="+$86.50" x="9" y="27" width="56" height="22" />
+              </frame>
+              <frame id="2001:24454" name="Gift for Helen" x="127" y="0" width="119" height="58">
+                <text id="2001:24452" name="Gift for Helen" x="9" y="9" width="79" height="18" />
+                <text id="2001:24453" name="−$12.00" x="9" y="27" width="56" height="22" />
+              </frame>
+            </frame>
+            <text id="2001:24456" name="Settle up next" x="16" y="258" width="246" height="18" />
+            <frame id="2001:24460" name="Jaime" x="16" y="288" width="246" height="40">
+              <frame id="2001:24457" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24458" name="Jaime" x="36" y="11" width="109" height="18" />
+              <text id="2001:24459" name="you owe $24.00" x="153" y="11" width="93" height="18" />
+            </frame>
+            <frame id="2001:24464" name="Maryann" x="16" y="340" width="246" height="40">
+              <frame id="2001:24461" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24462" name="Maryann" x="36" y="11" width="103" height="18" />
+              <text id="2001:24463" name="owes you $62.00" x="147" y="11" width="99" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24466" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24480" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24468" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24467" name="Home" x="11.299999237060547" y="18" width="33" height="16" />
+            </frame>
+            <frame id="2001:24470" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24469" name="Groups" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24475" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24474" name="Plus" x="9.799996376037598" y="8" width="36" height="36">
+                <instance id="2001:24471" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24477" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24476" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24479" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24478" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24483" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24481" name="09  Home" x="0" y="0" width="280" height="24" />
+          <text id="2001:24482" name="Plus is the center action on e" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24488" name="To next: Tap +" x="292" y="0" width="112" height="560">
+        <text id="2001:24487" name="Tap +" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24485" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24544" name="10 Amount" x="416" y="0" width="280" height="644">
+        <frame id="2001:24489" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24540" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24495" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24490" name="Icon/x" x="0" y="8" width="20" height="20" />
+              <text id="2001:24493" name="New expense" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24494" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24498" name="Chips" x="16" y="68" width="246" height="28">
+              <frame id="2001:24497" name="Trip to Paris" x="0" y="0" width="86" height="28">
+                <text id="2001:24496" name="Trip to Paris" x="9" y="5" width="68" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24500" name="Amount" x="16" y="108" width="246" height="54">
+              <text id="2001:24499" name="$84.00" x="65" y="8" width="116" height="38" />
+            </frame>
+            <frame id="2001:24502" name="Field" x="16" y="174" width="246" height="40">
+              <text id="2001:24501" name="Dinner at Bistro Paul" x="13" y="11" width="220" height="18" />
+            </frame>
+            <frame id="2001:24507" name="Chips" x="16" y="226" width="246" height="28">
+              <frame id="2001:24504" name="Scan receipt PRO" x="0" y="0" width="118" height="28">
+                <text id="2001:24503" name="Scan receipt PRO" x="9" y="5" width="100" height="18" />
+              </frame>
+              <frame id="2001:24506" name="Today" x="122" y="0" width="52" height="28">
+                <text id="2001:24505" name="Today" x="9" y="5" width="34" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24508" name="Spacer" x="16" y="266" width="246" height="84" />
+            <frame id="2001:24510" name="Button" x="16" y="362" width="246" height="40">
+              <text id="2001:24509" name="Choose who pays what" x="56" y="11" width="134" height="18" />
+            </frame>
+            <frame id="2001:24539" name="Keypad" x="16" y="414" width="246" height="128">
+              <frame id="2001:24517" name="Row" x="0" y="0" width="246" height="32">
+                <frame id="2001:24512" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24511" name="1" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24514" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24513" name="2" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24516" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24515" name="3" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+              <frame id="2001:24524" name="Row" x="0" y="32" width="246" height="32">
+                <frame id="2001:24519" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24518" name="4" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24521" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24520" name="5" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24523" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24522" name="6" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+              <frame id="2001:24531" name="Row" x="0" y="64" width="246" height="32">
+                <frame id="2001:24526" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24525" name="7" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24528" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24527" name="8" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24530" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24529" name="9" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+              <frame id="2001:24538" name="Row" x="0" y="96" width="246" height="32">
+                <frame id="2001:24533" name="Key" x="0" y="0" width="82" height="32">
+                  <text id="2001:24532" name="." x="39" y="5" width="4" height="22" />
+                </frame>
+                <frame id="2001:24535" name="Key" x="82" y="0" width="82" height="32">
+                  <text id="2001:24534" name="0" x="36.5" y="5" width="9" height="22" />
+                </frame>
+                <frame id="2001:24537" name="Key" x="164" y="0" width="82" height="32">
+                  <text id="2001:24536" name="&lt;" x="36.5" y="5" width="9" height="22" />
+                </frame>
+              </frame>
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24543" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24541" name="10  Amount" x="0" y="0" width="280" height="24" />
+          <text id="2001:24542" name="Last group is preselected. Nam" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24548" name="To next: Next" x="708" y="0" width="112" height="560">
+        <text id="2001:24547" name="Next" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24545" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24593" name="11, 12 Split" x="832" y="0" width="280" height="644">
+        <frame id="2001:24549" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24589" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24555" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24550" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24553" name="Split $84.00" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24554" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24559" name="Paid by you" x="16" y="68" width="246" height="40">
+              <frame id="2001:24556" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24557" name="Paid by you" x="36" y="11" width="158" height="18" />
+              <text id="2001:24558" name="Change" x="202" y="11" width="44" height="18" />
+            </frame>
+            <frame id="2001:24568" name="Segments" x="16" y="120" width="246" height="32">
+              <frame id="2001:24561" name="Equal" x="2" y="2" width="60.5" height="28">
+                <text id="2001:24560" name="Equal" x="14.25" y="5" width="32" height="18" />
+              </frame>
+              <frame id="2001:24563" name="Amount" x="62.5" y="2" width="60.5" height="28">
+                <text id="2001:24562" name="Amount" x="7.25" y="5" width="46" height="18" />
+              </frame>
+              <frame id="2001:24565" name="%" x="123" y="2" width="60.5" height="28">
+                <text id="2001:24564" name="%" x="24.75" y="5" width="11" height="18" />
+              </frame>
+              <frame id="2001:24567" name="Items" x="183.5" y="2" width="60.5" height="28">
+                <text id="2001:24566" name="Items" x="14.25" y="5" width="32" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24572" name="You" x="16" y="164" width="246" height="40">
+              <frame id="2001:24569" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24570" name="You" x="36" y="11" width="161" height="18" />
+              <text id="2001:24571" name="$21.00" x="205" y="11" width="41" height="18" />
+            </frame>
+            <frame id="2001:24576" name="Jaime" x="16" y="216" width="246" height="40">
+              <frame id="2001:24573" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24574" name="Jaime" x="36" y="11" width="161" height="18" />
+              <text id="2001:24575" name="$21.00" x="205" y="11" width="41" height="18" />
+            </frame>
+            <frame id="2001:24580" name="Adrienne" x="16" y="268" width="246" height="40">
+              <frame id="2001:24577" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24578" name="Adrienne" x="36" y="11" width="161" height="18" />
+              <text id="2001:24579" name="$21.00" x="205" y="11" width="41" height="18" />
+            </frame>
+            <frame id="2001:24584" name="Maryann" x="16" y="320" width="246" height="40">
+              <frame id="2001:24581" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24582" name="Maryann" x="36" y="11" width="161" height="18" />
+              <text id="2001:24583" name="$21.00" x="205" y="11" width="41" height="18" />
+            </frame>
+            <frame id="2001:24585" name="Spacer" x="16" y="372" width="246" height="88" />
+            <text id="2001:24586" name="4 people, $21.00 each" x="16" y="472" width="246" height="18" />
+            <frame id="2001:24588" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:24587" name="Save expense" x="83.5" y="11" width="79" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24592" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24590" name="11, 12  Split" x="0" y="0" width="280" height="24" />
+          <text id="2001:24591" name="Equal by default. Amount and P" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24597" name="To next: Save" x="1124" y="0" width="112" height="560">
+        <text id="2001:24596" name="Save" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24594" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24645" name="17 Back in the group" x="1248" y="0" width="280" height="644">
+        <frame id="2001:24598" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24626" name="Content" x="1" y="1" width="278" height="505">
+            <frame id="2001:24604" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24599" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24602" name="Trip to Paris" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24603" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24608" name="Pair" x="16" y="68" width="246" height="58">
+              <frame id="2001:24607" name="You get back" x="0" y="0" width="246" height="58">
+                <text id="2001:24605" name="You get back" x="9" y="9" width="73" height="18" />
+                <text id="2001:24606" name="Updated" x="9" y="27" width="58" height="22" />
+              </frame>
+            </frame>
+            <frame id="2001:24613" name="Segments" x="16" y="138" width="246" height="32">
+              <frame id="2001:24610" name="Expenses" x="2" y="2" width="121" height="28">
+                <text id="2001:24609" name="Expenses" x="33" y="5" width="55" height="18" />
+              </frame>
+              <frame id="2001:24612" name="Balances" x="123" y="2" width="121" height="28">
+                <text id="2001:24611" name="Balances" x="35" y="5" width="51" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24617" name="Dinner at Bistro Paul" x="16" y="182" width="246" height="40">
+              <frame id="2001:24614" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24615" name="Dinner at Bistro Paul" x="36" y="11" width="155" height="18" />
+              <text id="2001:24616" name="you lent" x="199" y="11" width="47" height="18" />
+            </frame>
+            <frame id="2001:24621" name="Louvre tickets" x="16" y="234" width="246" height="40">
+              <frame id="2001:24618" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24619" name="Louvre tickets" x="36" y="11" width="155" height="18" />
+              <text id="2001:24620" name="you lent" x="199" y="11" width="47" height="18" />
+            </frame>
+            <frame id="2001:24625" name="Taxi from airport" x="16" y="286" width="246" height="40">
+              <frame id="2001:24622" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24623" name="Taxi from airport" x="36" y="11" width="153" height="18" />
+              <text id="2001:24624" name="you owe" x="197" y="11" width="49" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24627" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24641" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24629" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24628" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:24631" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24630" name="Groups" x="8.299999237060547" y="18" width="39" height="16" />
+            </frame>
+            <frame id="2001:24636" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24635" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:24632" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24638" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24637" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24640" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24639" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24644" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24642" name="17  Back in the group" x="0" y="0" width="280" height="24" />
+          <text id="2001:24643" name="The new expense is on top, bal" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24647" name="Branch" x="1540" y="0" width="140" height="560">
+        <text id="2001:24646" name="PRO branch from step 10" x="10" y="258" width="120" height="44" />
+      </frame>
+      <frame id="2001:24665" name="13 Scan receipt" x="1692" y="0" width="280" height="644">
+        <frame id="2001:24648" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24661" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24654" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24649" name="Icon/x" x="0" y="8" width="20" height="20" />
+              <text id="2001:24652" name="Scan receipt" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24653" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24656" name="Illustration" x="16" y="68" width="246" height="330">
+              <text id="2001:24655" name="Illustration" x="86" y="156" width="74" height="18" />
+            </frame>
+            <text id="2001:24657" name="Reading 5 items" x="16" y="410" width="246" height="18" />
+            <frame id="2001:24658" name="Spacer" x="16" y="440" width="246" height="50" />
+            <frame id="2001:24660" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:24659" name="Type the items instead" x="57.5" y="11" width="131" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24664" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24662" name="13  Scan receipt" x="0" y="0" width="280" height="24" />
+          <text id="2001:24663" name="Finds items on its own. Typing" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24669" name="To next: Items found" x="1984" y="0" width="112" height="560">
+        <text id="2001:24668" name="Items found" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24666" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24714" name="14 Split by items" x="2108" y="0" width="280" height="644">
+        <frame id="2001:24670" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24710" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24676" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24671" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24674" name="Split $84.00" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24675" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24685" name="Segments" x="16" y="68" width="246" height="32">
+              <frame id="2001:24678" name="Equal" x="2" y="2" width="60.5" height="28">
+                <text id="2001:24677" name="Equal" x="14.25" y="5" width="32" height="18" />
+              </frame>
+              <frame id="2001:24680" name="Amount" x="62.5" y="2" width="60.5" height="28">
+                <text id="2001:24679" name="Amount" x="7.25" y="5" width="46" height="18" />
+              </frame>
+              <frame id="2001:24682" name="%" x="123" y="2" width="60.5" height="28">
+                <text id="2001:24681" name="%" x="24.75" y="5" width="11" height="18" />
+              </frame>
+              <frame id="2001:24684" name="Items" x="183.5" y="2" width="60.5" height="28">
+                <text id="2001:24683" name="Items" x="13.75" y="5" width="33" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24689" name="Truffle pasta $22" x="16" y="112" width="246" height="40">
+              <frame id="2001:24686" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24687" name="Truffle pasta $22" x="36" y="11" width="180" height="18" />
+              <text id="2001:24688" name="You" x="224" y="11" width="22" height="18" />
+            </frame>
+            <frame id="2001:24693" name="Steak frites $28" x="16" y="164" width="246" height="40">
+              <frame id="2001:24690" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24691" name="Steak frites $28" x="36" y="11" width="169" height="18" />
+              <text id="2001:24692" name="Jaime" x="213" y="11" width="33" height="18" />
+            </frame>
+            <frame id="2001:24697" name="Margherita $16" x="16" y="216" width="246" height="40">
+              <frame id="2001:24694" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24695" name="Margherita $16" x="36" y="11" width="149" height="18" />
+              <text id="2001:24696" name="Adrienne" x="193" y="11" width="53" height="18" />
+            </frame>
+            <frame id="2001:24701" name="2 × Lemonade $10" x="16" y="268" width="246" height="40">
+              <frame id="2001:24698" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24699" name="2 × Lemonade $10" x="36" y="11" width="123" height="18" />
+              <text id="2001:24700" name="You, Maryann" x="167" y="11" width="79" height="18" />
+            </frame>
+            <frame id="2001:24705" name="Tiramisu $8" x="16" y="320" width="246" height="40">
+              <frame id="2001:24702" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24703" name="Tiramisu $8" x="36" y="11" width="122" height="18" />
+              <text id="2001:24704" name="You, Adrienne" x="166" y="11" width="80" height="18" />
+            </frame>
+            <frame id="2001:24706" name="Spacer" x="16" y="372" width="246" height="70" />
+            <text id="2001:24707" name="You $31 · Jaime $28 · Adrienne" x="16" y="454" width="246" height="36" />
+            <frame id="2001:24709" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:24708" name="Save expense" x="83.5" y="11" width="79" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24713" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24711" name="14  Split by items" x="0" y="0" width="280" height="24" />
+          <text id="2001:24712" name="Tap plus to assign. Running to" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:24910" name="3. Groups" x="1600" y="1812" width="1624" height="842">
+    <frame id="2001:24908" name="Header" x="48" y="48" width="561" height="70">
+      <text id="2001:24906" name="3. Groups" x="0" y="0" width="150" height="38" />
+      <text id="2001:24907" name="Create in one screen. Inside a" x="0" y="46" width="561" height="24" />
+    </frame>
+    <frame id="2001:24909" name="Flow" x="48" y="150" width="1528" height="644">
+      <frame id="2001:24754" name="15 Groups" x="0" y="0" width="280" height="622">
+        <frame id="2001:24720" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24735" name="Content" x="1" y="1" width="278" height="505">
+            <text id="2001:24721" name="Groups" x="16" y="20" width="246" height="26" />
+            <text id="2001:24722" name="Overall you get back $74.50" x="16" y="58" width="246" height="18" />
+            <frame id="2001:24726" name="Trip to Paris" x="16" y="88" width="246" height="40">
+              <frame id="2001:24723" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24724" name="Trip to Paris" x="36" y="11" width="153" height="18" />
+              <text id="2001:24725" name="+$86.50" x="197" y="11" width="49" height="18" />
+            </frame>
+            <frame id="2001:24730" name="Gift for Helen" x="16" y="140" width="246" height="40">
+              <frame id="2001:24727" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24728" name="Gift for Helen" x="36" y="11" width="153" height="18" />
+              <text id="2001:24729" name="−$12.00" x="197" y="11" width="49" height="18" />
+            </frame>
+            <frame id="2001:24734" name="Birthday party" x="16" y="192" width="246" height="40">
+              <frame id="2001:24731" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24732" name="Birthday party" x="36" y="11" width="163" height="18" />
+              <text id="2001:24733" name="settled" x="207" y="11" width="39" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24736" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24750" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24738" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24737" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:24740" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24739" name="Groups" x="8.299999237060547" y="18" width="39" height="16" />
+            </frame>
+            <frame id="2001:24745" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24744" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:24741" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24747" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24746" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24749" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24748" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24753" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:24751" name="15  Groups" x="0" y="0" width="280" height="24" />
+          <text id="2001:24752" name="Your balance on every row." x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:24758" name="To next: Tap + in header" x="292" y="0" width="112" height="560">
+        <text id="2001:24757" name="Tap + in header" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24755" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24797" name="16 New group" x="416" y="0" width="280" height="644">
+        <frame id="2001:24759" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24793" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:24765" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24760" name="Icon/x" x="0" y="8" width="20" height="20" />
+              <text id="2001:24763" name="New group" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24764" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24767" name="Field" x="16" y="68" width="246" height="40">
+              <text id="2001:24766" name="Trip to Paris" x="13" y="11" width="220" height="18" />
+            </frame>
+            <frame id="2001:24776" name="Chips" x="16" y="120" width="246" height="28">
+              <frame id="2001:24769" name="Trip" x="0" y="0" width="40" height="28">
+                <text id="2001:24768" name="Trip" x="9" y="5" width="22" height="18" />
+              </frame>
+              <frame id="2001:24771" name="Flat" x="44" y="0" width="40" height="28">
+                <text id="2001:24770" name="Flat" x="9" y="5" width="22" height="18" />
+              </frame>
+              <frame id="2001:24773" name="Dinner" x="88" y="0" width="57" height="28">
+                <text id="2001:24772" name="Dinner" x="9" y="5" width="39" height="18" />
+              </frame>
+              <frame id="2001:24775" name="Gift" x="149" y="0" width="40" height="28">
+                <text id="2001:24774" name="Gift" x="9" y="5" width="22" height="18" />
+              </frame>
+            </frame>
+            <text id="2001:24777" name="Who&#39;s in?" x="16" y="160" width="246" height="18" />
+            <frame id="2001:24781" name="Jaime" x="16" y="190" width="246" height="40">
+              <frame id="2001:24778" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24779" name="Jaime" x="36" y="11" width="187" height="18" />
+              <text id="2001:24780" name="on" x="231" y="11" width="15" height="18" />
+            </frame>
+            <frame id="2001:24785" name="Adrienne" x="16" y="242" width="246" height="40">
+              <frame id="2001:24782" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24783" name="Adrienne" x="36" y="11" width="187" height="18" />
+              <text id="2001:24784" name="on" x="231" y="11" width="15" height="18" />
+            </frame>
+            <frame id="2001:24789" name="Maryann" x="16" y="294" width="246" height="40">
+              <frame id="2001:24786" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24787" name="Maryann" x="36" y="11" width="187" height="18" />
+              <text id="2001:24788" name="on" x="231" y="11" width="15" height="18" />
+            </frame>
+            <frame id="2001:24790" name="Spacer" x="16" y="346" width="246" height="144" />
+            <frame id="2001:24792" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:24791" name="Create group" x="85" y="11" width="76" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24796" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24794" name="16  New group" x="0" y="0" width="280" height="24" />
+          <text id="2001:24795" name="Name, type and people together" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24801" name="To next: Create" x="708" y="0" width="112" height="560">
+        <text id="2001:24800" name="Create" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24798" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24851" name="17 Expenses" x="832" y="0" width="280" height="644">
+        <frame id="2001:24802" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24832" name="Content" x="1" y="1" width="278" height="505">
+            <frame id="2001:24808" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24803" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24806" name="Trip to Paris" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24807" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24812" name="Pair" x="16" y="68" width="246" height="58">
+              <frame id="2001:24811" name="You get back" x="0" y="0" width="246" height="58">
+                <text id="2001:24809" name="You get back" x="9" y="9" width="73" height="18" />
+                <text id="2001:24810" name="$86.50" x="9" y="27" width="48" height="22" />
+              </frame>
+            </frame>
+            <frame id="2001:24814" name="Button" x="16" y="138" width="246" height="40">
+              <text id="2001:24813" name="Settle up" x="97" y="11" width="52" height="18" />
+            </frame>
+            <frame id="2001:24819" name="Segments" x="16" y="190" width="246" height="32">
+              <frame id="2001:24816" name="Expenses" x="2" y="2" width="121" height="28">
+                <text id="2001:24815" name="Expenses" x="33" y="5" width="55" height="18" />
+              </frame>
+              <frame id="2001:24818" name="Balances" x="123" y="2" width="121" height="28">
+                <text id="2001:24817" name="Balances" x="35" y="5" width="51" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24823" name="Groceries" x="16" y="234" width="246" height="40">
+              <frame id="2001:24820" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24821" name="Groceries" x="36" y="11" width="131" height="18" />
+              <text id="2001:24822" name="not involved" x="175" y="11" width="71" height="18" />
+            </frame>
+            <frame id="2001:24827" name="Louvre tickets" x="16" y="286" width="246" height="40">
+              <frame id="2001:24824" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24825" name="Louvre tickets" x="36" y="11" width="111" height="18" />
+              <text id="2001:24826" name="you lent $62.00" x="155" y="11" width="91" height="18" />
+            </frame>
+            <frame id="2001:24831" name="Taxi" x="16" y="338" width="246" height="40">
+              <frame id="2001:24828" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24829" name="Taxi" x="36" y="11" width="109" height="18" />
+              <text id="2001:24830" name="you owe $24.00" x="153" y="11" width="93" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24833" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24847" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24835" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24834" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:24837" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24836" name="Groups" x="8.299999237060547" y="18" width="39" height="16" />
+            </frame>
+            <frame id="2001:24842" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24841" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:24838" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24844" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24843" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24846" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24845" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24850" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24848" name="17  Expenses" x="0" y="0" width="280" height="24" />
+          <text id="2001:24849" name="Rows show your share. The bill" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:24855" name="To next: Balances" x="1124" y="0" width="112" height="560">
+        <text id="2001:24854" name="Balances" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24852" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24905" name="18 Balances" x="1248" y="0" width="280" height="644">
+        <frame id="2001:24856" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24886" name="Content" x="1" y="1" width="278" height="505">
+            <frame id="2001:24862" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24857" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24860" name="Trip to Paris" x="28" y="9" width="190" height="18" />
+              <frame id="2001:24861" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:24866" name="Pair" x="16" y="68" width="246" height="58">
+              <frame id="2001:24865" name="You get back" x="0" y="0" width="246" height="58">
+                <text id="2001:24863" name="You get back" x="9" y="9" width="73" height="18" />
+                <text id="2001:24864" name="$86.50" x="9" y="27" width="48" height="22" />
+              </frame>
+            </frame>
+            <frame id="2001:24868" name="Button" x="16" y="138" width="246" height="40">
+              <text id="2001:24867" name="Settle up" x="97" y="11" width="52" height="18" />
+            </frame>
+            <frame id="2001:24873" name="Segments" x="16" y="190" width="246" height="32">
+              <frame id="2001:24870" name="Expenses" x="2" y="2" width="121" height="28">
+                <text id="2001:24869" name="Expenses" x="33.5" y="5" width="54" height="18" />
+              </frame>
+              <frame id="2001:24872" name="Balances" x="123" y="2" width="121" height="28">
+                <text id="2001:24871" name="Balances" x="34.5" y="5" width="52" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24877" name="Maryann" x="16" y="234" width="246" height="40">
+              <frame id="2001:24874" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24875" name="Maryann" x="36" y="11" width="103" height="18" />
+              <text id="2001:24876" name="owes you $62.00" x="147" y="11" width="99" height="18" />
+            </frame>
+            <frame id="2001:24881" name="Adrienne" x="16" y="286" width="246" height="40">
+              <frame id="2001:24878" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24879" name="Adrienne" x="36" y="11" width="103" height="18" />
+              <text id="2001:24880" name="owes you $48.50" x="147" y="11" width="99" height="18" />
+            </frame>
+            <frame id="2001:24885" name="Jaime" x="16" y="338" width="246" height="40">
+              <frame id="2001:24882" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24883" name="Jaime" x="36" y="11" width="109" height="18" />
+              <text id="2001:24884" name="you owe $24.00" x="153" y="11" width="93" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24887" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24901" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24889" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24888" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:24891" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24890" name="Groups" x="8.299999237060547" y="18" width="39" height="16" />
+            </frame>
+            <frame id="2001:24896" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24895" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:24892" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24898" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24897" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24900" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24899" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24904" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:24902" name="18  Balances" x="0" y="0" width="280" height="24" />
+          <text id="2001:24903" name="Yours first, then what happens" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:25080" name="4. Friends and settling up" x="1600" y="2718" width="2040" height="842">
+    <frame id="2001:25078" name="Header" x="48" y="48" width="609" height="70">
+      <text id="2001:25076" name="4. Friends and settling up" x="0" y="0" width="397" height="38" />
+      <text id="2001:25077" name="Two taps from a friend to a se" x="0" y="46" width="609" height="24" />
+    </frame>
+    <frame id="2001:25079" name="Flow" x="48" y="150" width="1944" height="644">
+      <frame id="2001:24940" name="28 First open" x="0" y="0" width="280" height="622">
+        <frame id="2001:24911" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24921" name="Content" x="1" y="1" width="278" height="505">
+            <text id="2001:24912" name="Friends" x="16" y="20" width="246" height="26" />
+            <frame id="2001:24914" name="Illustration" x="16" y="58" width="246" height="200">
+              <text id="2001:24913" name="Illustration" x="92.5" y="91" width="61" height="18" />
+            </frame>
+            <text id="2001:24915" name="Splitting takes two" x="16" y="270" width="246" height="26" />
+            <frame id="2001:24916" name="Spacer" x="16" y="308" width="246" height="77" />
+            <frame id="2001:24918" name="Button" x="16" y="397" width="246" height="40">
+              <text id="2001:24917" name="Share invite link" x="76.5" y="11" width="93" height="18" />
+            </frame>
+            <frame id="2001:24920" name="Button" x="16" y="449" width="246" height="40">
+              <text id="2001:24919" name="Find from contacts" x="68.5" y="11" width="109" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24922" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24936" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24924" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24923" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:24926" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24925" name="Groups" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24931" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24930" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:24927" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24933" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24932" name="Friends" x="7.799999237060547" y="18" width="40" height="16" />
+            </frame>
+            <frame id="2001:24935" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24934" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24939" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:24937" name="28  First open" x="0" y="0" width="280" height="24" />
+          <text id="2001:24938" name="Invite by link or contacts." x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:24944" name="To next: Friend joins" x="292" y="0" width="112" height="560">
+        <text id="2001:24943" name="Friend joins" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24941" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:24989" name="19 Friends" x="416" y="0" width="280" height="622">
+        <frame id="2001:24945" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:24970" name="Content" x="1" y="1" width="278" height="505">
+            <text id="2001:24946" name="Friends" x="16" y="20" width="246" height="26" />
+            <frame id="2001:24948" name="Field" x="16" y="58" width="246" height="40">
+              <text id="2001:24947" name="Search friends" x="13" y="11" width="220" height="18" />
+            </frame>
+            <frame id="2001:24957" name="Chips" x="16" y="110" width="246" height="28">
+              <frame id="2001:24950" name="All" x="0" y="0" width="33" height="28">
+                <text id="2001:24949" name="All" x="9" y="5" width="15" height="18" />
+              </frame>
+              <frame id="2001:24952" name="Owe you" x="37" y="0" width="70" height="28">
+                <text id="2001:24951" name="Owe you" x="9" y="5" width="52" height="18" />
+              </frame>
+              <frame id="2001:24954" name="You owe" x="111" y="0" width="67" height="28">
+                <text id="2001:24953" name="You owe" x="9" y="5" width="49" height="18" />
+              </frame>
+              <frame id="2001:24956" name="Settled" x="182" y="0" width="58" height="28">
+                <text id="2001:24955" name="Settled" x="9" y="5" width="40" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:24961" name="Maryann" x="16" y="150" width="246" height="40">
+              <frame id="2001:24958" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24959" name="Maryann" x="36" y="11" width="103" height="18" />
+              <text id="2001:24960" name="owes you $62.00" x="147" y="11" width="99" height="18" />
+            </frame>
+            <frame id="2001:24965" name="Adrienne" x="16" y="202" width="246" height="40">
+              <frame id="2001:24962" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24963" name="Adrienne" x="36" y="11" width="103" height="18" />
+              <text id="2001:24964" name="owes you $48.50" x="147" y="11" width="99" height="18" />
+            </frame>
+            <frame id="2001:24969" name="Jaime" x="16" y="254" width="246" height="40">
+              <frame id="2001:24966" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:24967" name="Jaime" x="36" y="11" width="109" height="18" />
+              <text id="2001:24968" name="you owe $24.00" x="153" y="11" width="93" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:24971" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:24985" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:24973" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24972" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:24975" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24974" name="Groups" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:24980" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:24979" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:24976" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:24982" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24981" name="Friends" x="7.799999237060547" y="18" width="40" height="16" />
+            </frame>
+            <frame id="2001:24984" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:24983" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:24988" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:24986" name="19  Friends" x="0" y="0" width="280" height="24" />
+          <text id="2001:24987" name="Chips filter by who owes." x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:24993" name="To next: Tap Jaime" x="708" y="0" width="112" height="560">
+        <text id="2001:24992" name="Tap Jaime" x="4" y="259" width="104" height="18" />
+        <frame id="2001:24990" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:25032" name="20, 23 Friend" x="832" y="0" width="280" height="644">
+        <frame id="2001:24994" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25013" name="Content" x="1" y="1" width="278" height="505">
+            <frame id="2001:25000" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:24995" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:24998" name=" " x="123" y="9" width="0" height="18" />
+              <frame id="2001:24999" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:25002" name="Illustration" x="16" y="68" width="246" height="110">
+              <text id="2001:25001" name="Illustration" x="92.5" y="46" width="61" height="18" />
+            </frame>
+            <text id="2001:25003" name="Jaime Torphy" x="16" y="190" width="246" height="26" />
+            <text id="2001:25004" name="You owe $24.00" x="16" y="228" width="246" height="18" />
+            <frame id="2001:25006" name="Button" x="16" y="258" width="246" height="40">
+              <text id="2001:25005" name="Settle up" x="97" y="11" width="52" height="18" />
+            </frame>
+            <frame id="2001:25008" name="Button" x="16" y="310" width="246" height="40">
+              <text id="2001:25007" name="Add expense" x="85.5" y="11" width="75" height="18" />
+            </frame>
+            <frame id="2001:25012" name="Taxi from airport" x="16" y="362" width="246" height="40">
+              <frame id="2001:25009" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25010" name="Taxi from airport" x="36" y="11" width="161" height="18" />
+              <text id="2001:25011" name="$24.00" x="205" y="11" width="41" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:25014" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:25028" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:25016" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25015" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:25018" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25017" name="Groups" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:25023" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:25022" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:25019" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:25025" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25024" name="Friends" x="7.799999237060547" y="18" width="40" height="16" />
+            </frame>
+            <frame id="2001:25027" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25026" name="Activity" x="5.299999237060547" y="17" width="45" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25031" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:25029" name="20, 23  Friend" x="0" y="0" width="280" height="24" />
+          <text id="2001:25030" name="You owe: Settle up. They owe: " x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:25036" name="To next: Settle up" x="1124" y="0" width="112" height="560">
+        <text id="2001:25035" name="Settle up" x="4" y="259" width="104" height="18" />
+        <frame id="2001:25033" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:25056" name="21 Settle up" x="1248" y="0" width="280" height="644">
+        <frame id="2001:25037" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25052" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:25038" name="Spacer" x="16" y="20" width="246" height="232" />
+            <text id="2001:25039" name="Settle up with Jaime" x="16" y="264" width="246" height="26" />
+            <frame id="2001:25041" name="Amount" x="16" y="302" width="246" height="54">
+              <text id="2001:25040" name="$24.00" x="65.5" y="8" width="115" height="38" />
+            </frame>
+            <text id="2001:25042" name="How did you pay?" x="16" y="368" width="246" height="18" />
+            <frame id="2001:25046" name="Cash" x="16" y="398" width="246" height="40">
+              <frame id="2001:25043" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25044" name="Cash" x="36" y="11" width="154" height="18" />
+              <text id="2001:25045" name="selected" x="198" y="11" width="48" height="18" />
+            </frame>
+            <frame id="2001:25049" name="Bank transfer" x="16" y="450" width="246" height="40">
+              <frame id="2001:25047" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25048" name="Bank transfer" x="36" y="11" width="210" height="18" />
+            </frame>
+            <frame id="2001:25051" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:25050" name="Record $24.00 payment" x="53.5" y="11" width="139" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25055" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:25053" name="21  Settle up" x="0" y="0" width="280" height="24" />
+          <text id="2001:25054" name="Full balance is filled in. Rec" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+      <frame id="2001:25060" name="To next: Record" x="1540" y="0" width="112" height="560">
+        <text id="2001:25059" name="Record" x="4" y="259" width="104" height="18" />
+        <frame id="2001:25057" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:25075" name="22 All square" x="1664" y="0" width="280" height="644">
+        <frame id="2001:25061" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25071" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:25063" name="Illustration" x="16" y="20" width="246" height="260">
+              <text id="2001:25062" name="Illustration" x="92.5" y="121" width="61" height="18" />
+            </frame>
+            <text id="2001:25064" name="All square with Jaime" x="16" y="292" width="246" height="26" />
+            <text id="2001:25065" name="Jaime will get a note to confi" x="16" y="330" width="246" height="18" />
+            <frame id="2001:25066" name="Spacer" x="16" y="360" width="246" height="78" />
+            <frame id="2001:25068" name="Button" x="16" y="450" width="246" height="40">
+              <text id="2001:25067" name="Done" x="107" y="11" width="32" height="18" />
+            </frame>
+            <frame id="2001:25070" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:25069" name="Undo" x="107" y="11" width="32" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25074" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:25072" name="22  All square" x="0" y="0" width="280" height="24" />
+          <text id="2001:25073" name="Both characters celebrate. Und" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:25218" name="5. Track and manage" x="1600" y="3624" width="1652" height="842">
+    <frame id="2001:25216" name="Header" x="48" y="48" width="521" height="70">
+      <text id="2001:25214" name="5. Track and manage" x="0" y="0" width="320" height="38" />
+      <text id="2001:25215" name="Activity replaces the PRO tab." x="0" y="46" width="521" height="24" />
+    </frame>
+    <frame id="2001:25217" name="Flow" x="48" y="150" width="1556" height="644">
+      <frame id="2001:25124" name="24 Activity" x="0" y="0" width="280" height="622">
+        <frame id="2001:25081" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25105" name="Content" x="1" y="1" width="278" height="505">
+            <text id="2001:25082" name="Activity" x="16" y="20" width="246" height="26" />
+            <frame id="2001:25091" name="Chips" x="16" y="58" width="246" height="28">
+              <frame id="2001:25084" name="All" x="0" y="0" width="33" height="28">
+                <text id="2001:25083" name="All" x="9" y="5" width="15" height="18" />
+              </frame>
+              <frame id="2001:25086" name="You paid" x="37" y="0" width="67" height="28">
+                <text id="2001:25085" name="You paid" x="9" y="5" width="49" height="18" />
+              </frame>
+              <frame id="2001:25088" name="You owe" x="108" y="0" width="67" height="28">
+                <text id="2001:25087" name="You owe" x="9" y="5" width="49" height="18" />
+              </frame>
+              <frame id="2001:25090" name="Settled" x="179" y="0" width="58" height="28">
+                <text id="2001:25089" name="Settled" x="9" y="5" width="40" height="18" />
+              </frame>
+            </frame>
+            <text id="2001:25092" name="Today" x="16" y="98" width="246" height="18" />
+            <frame id="2001:25095" name="Adrienne added Groceries" x="16" y="128" width="246" height="40">
+              <frame id="2001:25093" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25094" name="Adrienne added Groceries" x="36" y="11" width="210" height="18" />
+            </frame>
+            <frame id="2001:25099" name="You added Louvre" x="16" y="180" width="246" height="40">
+              <frame id="2001:25096" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25097" name="You added Louvre" x="36" y="11" width="161" height="18" />
+              <text id="2001:25098" name="$62.00" x="205" y="11" width="41" height="18" />
+            </frame>
+            <text id="2001:25100" name="Yesterday" x="16" y="232" width="246" height="18" />
+            <frame id="2001:25104" name="Jaime added Taxi" x="16" y="262" width="246" height="40">
+              <frame id="2001:25101" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25102" name="Jaime added Taxi" x="36" y="11" width="161" height="18" />
+              <text id="2001:25103" name="$24.00" x="205" y="11" width="41" height="18" />
+            </frame>
+          </frame>
+          <frame id="2001:25106" name="Rule" x="1" y="506" width="278" height="1" />
+          <frame id="2001:25120" name="Tab bar" x="1" y="507" width="278" height="52">
+            <frame id="2001:25108" name="Home" x="0" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25107" name="Home" x="10.299999237060547" y="17" width="35" height="18" />
+            </frame>
+            <frame id="2001:25110" name="Groups" x="55.599998474121094" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25109" name="Groups" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:25115" name="Add" x="111.19999694824219" y="0" width="55.59999465942383" height="52">
+              <frame id="2001:25114" name="Plus" x="9.79999828338623" y="8" width="36" height="36">
+                <instance id="2001:25111" name="Icon/plus" x="10" y="10" width="16" height="16" />
+              </frame>
+            </frame>
+            <frame id="2001:25117" name="Friends" x="166.79998779296875" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25116" name="Friends" x="6.799999237060547" y="17" width="42" height="18" />
+            </frame>
+            <frame id="2001:25119" name="Activity" x="222.39999389648438" y="0" width="55.599998474121094" height="52">
+              <text id="2001:25118" name="Activity" x="6.799999237060547" y="18" width="42" height="16" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25123" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:25121" name="24  Activity" x="0" y="0" width="280" height="24" />
+          <text id="2001:25122" name="Everything in one timeline." x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:25128" name="To next: Filter" x="292" y="0" width="112" height="560">
+        <text id="2001:25127" name="Filter" x="4" y="259" width="104" height="18" />
+        <frame id="2001:25125" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:25158" name="25 Filter" x="416" y="0" width="280" height="622">
+        <frame id="2001:25129" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25154" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:25130" name="Spacer" x="16" y="20" width="246" height="210" />
+            <text id="2001:25131" name="Filter activity" x="16" y="242" width="246" height="26" />
+            <text id="2001:25132" name="When" x="16" y="280" width="246" height="18" />
+            <frame id="2001:25139" name="Chips" x="16" y="310" width="246" height="28">
+              <frame id="2001:25134" name="Today" x="0" y="0" width="52" height="28">
+                <text id="2001:25133" name="Today" x="9" y="5" width="34" height="18" />
+              </frame>
+              <frame id="2001:25136" name="Week" x="56" y="0" width="52" height="28">
+                <text id="2001:25135" name="Week" x="9" y="5" width="34" height="18" />
+              </frame>
+              <frame id="2001:25138" name="Month" x="112" y="0" width="57" height="28">
+                <text id="2001:25137" name="Month" x="9" y="5" width="39" height="18" />
+              </frame>
+            </frame>
+            <text id="2001:25140" name="Who" x="16" y="350" width="246" height="18" />
+            <frame id="2001:25143" name="Jaime, Adrienne" x="16" y="380" width="246" height="40">
+              <frame id="2001:25141" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25142" name="Jaime, Adrienne" x="36" y="11" width="210" height="18" />
+            </frame>
+            <text id="2001:25144" name="Category" x="16" y="432" width="246" height="18" />
+            <frame id="2001:25151" name="Chips" x="16" y="462" width="246" height="28">
+              <frame id="2001:25146" name="Food" x="0" y="0" width="47" height="28">
+                <text id="2001:25145" name="Food" x="9" y="5" width="29" height="18" />
+              </frame>
+              <frame id="2001:25148" name="Transport" x="51" y="0" width="73" height="28">
+                <text id="2001:25147" name="Transport" x="9" y="5" width="55" height="18" />
+              </frame>
+              <frame id="2001:25150" name="Tickets" x="128" y="0" width="59" height="28">
+                <text id="2001:25149" name="Tickets" x="9" y="5" width="41" height="18" />
+              </frame>
+            </frame>
+            <frame id="2001:25153" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:25152" name="Show 2 results" x="80.5" y="11" width="85" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25157" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:25155" name="25  Filter" x="0" y="0" width="280" height="24" />
+          <text id="2001:25156" name="One sheet instead of five page" x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:25160" name="Entry" x="708" y="0" width="140" height="560">
+        <text id="2001:25159" name="From the avatar on Home" x="10" y="258" width="120" height="44" />
+      </frame>
+      <frame id="2001:25189" name="27 Profile" x="860" y="0" width="280" height="622">
+        <frame id="2001:25161" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25185" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:25167" name="Nav" x="16" y="20" width="246" height="36">
+              <instance id="2001:25162" name="Icon/arrow-left" x="0" y="8" width="20" height="20" />
+              <text id="2001:25165" name="Profile" x="28" y="9" width="190" height="18" />
+              <frame id="2001:25166" name="Slot" x="226" y="8" width="20" height="20" />
+            </frame>
+            <frame id="2001:25169" name="Illustration" x="16" y="68" width="246" height="110">
+              <text id="2001:25168" name="Illustration" x="92.5" y="46" width="61" height="18" />
+            </frame>
+            <text id="2001:25170" name="Olha" x="16" y="190" width="246" height="26" />
+            <frame id="2001:25172" name="Button" x="16" y="228" width="246" height="40">
+              <text id="2001:25171" name="Split Pay PRO" x="83" y="11" width="80" height="18" />
+            </frame>
+            <frame id="2001:25176" name="Notifications" x="16" y="280" width="246" height="40">
+              <frame id="2001:25173" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25174" name="Notifications" x="36" y="11" width="187" height="18" />
+              <text id="2001:25175" name="on" x="231" y="11" width="15" height="18" />
+            </frame>
+            <frame id="2001:25180" name="Currency" x="16" y="332" width="246" height="40">
+              <frame id="2001:25177" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25178" name="Currency" x="36" y="11" width="175" height="18" />
+              <text id="2001:25179" name="USD" x="219" y="11" width="27" height="18" />
+            </frame>
+            <frame id="2001:25184" name="Appearance" x="16" y="384" width="246" height="40">
+              <frame id="2001:25181" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25182" name="Appearance" x="36" y="11" width="173" height="18" />
+              <text id="2001:25183" name="Light" x="217" y="11" width="29" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25188" name="Caption" x="0" y="572" width="280" height="50">
+          <text id="2001:25186" name="27  Profile" x="0" y="0" width="280" height="24" />
+          <text id="2001:25187" name="Character, currency, notificat" x="0" y="28" width="280" height="22" />
+        </frame>
+      </frame>
+      <frame id="2001:25193" name="To next: Split Pay PRO" x="1152" y="0" width="112" height="560">
+        <text id="2001:25192" name="Split Pay PRO" x="4" y="259" width="104" height="18" />
+        <frame id="2001:25190" name="Arrow" x="8" y="285" width="96" height="16" />
+      </frame>
+      <frame id="2001:25213" name="26 PRO" x="1276" y="0" width="280" height="644">
+        <frame id="2001:25194" name="Screen" x="0" y="0" width="280" height="560">
+          <frame id="2001:25209" name="Content" x="1" y="1" width="278" height="558">
+            <frame id="2001:25196" name="Illustration" x="16" y="20" width="246" height="160">
+              <text id="2001:25195" name="Illustration" x="92.5" y="71" width="61" height="18" />
+            </frame>
+            <text id="2001:25197" name="Split every item" x="16" y="192" width="246" height="26" />
+            <text id="2001:25198" name="Receipts, unlimited friends, d" x="16" y="230" width="246" height="36" />
+            <frame id="2001:25202" name="Yearly $80" x="16" y="278" width="246" height="40">
+              <frame id="2001:25199" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25200" name="Yearly $80" x="36" y="11" width="154" height="18" />
+              <text id="2001:25201" name="selected" x="198" y="11" width="48" height="18" />
+            </frame>
+            <frame id="2001:25205" name="Weekly $10" x="16" y="330" width="246" height="40">
+              <frame id="2001:25203" name="Avatar" x="0" y="6" width="28" height="28" />
+              <text id="2001:25204" name="Weekly $10" x="36" y="11" width="210" height="18" />
+            </frame>
+            <frame id="2001:25206" name="Spacer" x="16" y="382" width="246" height="108" />
+            <frame id="2001:25208" name="Button" x="16" y="502" width="246" height="40">
+              <text id="2001:25207" name="Get PRO for $80 a year" x="55.5" y="11" width="135" height="18" />
+            </frame>
+          </frame>
+        </frame>
+        <frame id="2001:25212" name="Caption" x="0" y="572" width="280" height="72">
+          <text id="2001:25210" name="26  PRO" x="0" y="0" width="280" height="24" />
+          <text id="2001:25211" name="Also opens from Scan receipt a" x="0" y="28" width="280" height="44" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+</canvas>

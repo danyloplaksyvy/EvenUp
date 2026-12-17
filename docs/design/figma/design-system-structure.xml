@@ -1,0 +1,878 @@
+<canvas id="2001:7256" name="design system" x="0" y="0" width="0" height="0">
+  <frame id="2001:10693" name="Controls" x="1960" y="0" width="1840" height="1542">
+    <frame id="2001:10692" name="Header" x="48" y="48" width="1744" height="70">
+      <text id="2001:10690" name="Controls" x="0" y="0" width="136" height="38" />
+      <text id="2001:10691" name="Buttons, chips, switches and f" x="0" y="46" width="1744" height="24" />
+    </frame>
+    <frame id="2001:10694" name="Row" x="48" y="150" width="1744" height="484">
+      <frame id="2001:9605" name="Button" x="0" y="0" width="440" height="484">
+        <symbol id="2001:9489" name="Style=Primary, Size=L, State=Default" x="24" y="24" width="93" height="56" />
+        <symbol id="2001:9494" name="Style=Secondary, Size=L, State=Default" x="128" y="24" width="93" height="56" />
+        <symbol id="2001:9499" name="Style=Inverse, Size=L, State=Default" x="232" y="24" width="93" height="56" />
+        <symbol id="2001:9504" name="Style=Text, Size=L, State=Default" x="336" y="24" width="93" height="56" />
+        <symbol id="2001:9509" name="Style=Primary, Size=L, State=Pressed" x="24" y="100" width="93" height="56" />
+        <symbol id="2001:9514" name="Style=Secondary, Size=L, State=Pressed" x="128" y="100" width="93" height="56" />
+        <symbol id="2001:9519" name="Style=Inverse, Size=L, State=Pressed" x="232" y="100" width="93" height="56" />
+        <symbol id="2001:9524" name="Style=Text, Size=L, State=Pressed" x="336" y="100" width="93" height="56" />
+        <symbol id="2001:9529" name="Style=Primary, Size=L, State=Disabled" x="24" y="176" width="93" height="56" />
+        <symbol id="2001:9534" name="Style=Secondary, Size=L, State=Disabled" x="128" y="176" width="93" height="56" />
+        <symbol id="2001:9539" name="Style=Inverse, Size=L, State=Disabled" x="232" y="176" width="93" height="56" />
+        <symbol id="2001:9544" name="Style=Text, Size=L, State=Disabled" x="336" y="176" width="93" height="56" />
+        <symbol id="2001:9549" name="Style=Primary, Size=M, State=Default" x="24" y="252" width="80" height="44" />
+        <symbol id="2001:9554" name="Style=Secondary, Size=M, State=Default" x="128" y="252" width="80" height="44" />
+        <symbol id="2001:9559" name="Style=Inverse, Size=M, State=Default" x="232" y="252" width="80" height="44" />
+        <symbol id="2001:9564" name="Style=Text, Size=M, State=Default" x="336" y="252" width="80" height="44" />
+        <symbol id="2001:9569" name="Style=Primary, Size=M, State=Pressed" x="24" y="328" width="80" height="44" />
+        <symbol id="2001:9574" name="Style=Secondary, Size=M, State=Pressed" x="128" y="328" width="80" height="44" />
+        <symbol id="2001:9579" name="Style=Inverse, Size=M, State=Pressed" x="232" y="328" width="80" height="44" />
+        <symbol id="2001:9584" name="Style=Text, Size=M, State=Pressed" x="336" y="328" width="80" height="44" />
+        <symbol id="2001:9589" name="Style=Primary, Size=M, State=Disabled" x="24" y="404" width="80" height="44" />
+        <symbol id="2001:9594" name="Style=Secondary, Size=M, State=Disabled" x="128" y="404" width="80" height="44" />
+        <symbol id="2001:9599" name="Style=Inverse, Size=M, State=Disabled" x="232" y="404" width="80" height="44" />
+        <symbol id="2001:9604" name="Style=Text, Size=M, State=Disabled" x="336" y="404" width="80" height="44" />
+      </frame>
+    </frame>
+    <frame id="2001:10695" name="Row" x="48" y="666" width="1744" height="92">
+      <frame id="2001:9626" name="Icon button" x="0" y="0" width="364" height="92">
+        <symbol id="2001:9609" name="Style=Subtle" x="24" y="24" width="44" height="44" />
+        <symbol id="2001:9613" name="Style=Surface" x="92" y="24" width="44" height="44" />
+        <symbol id="2001:9617" name="Style=Plain" x="160" y="24" width="44" height="44" />
+        <symbol id="2001:9621" name="Style=Primary" x="228" y="24" width="44" height="44" />
+        <symbol id="2001:9625" name="Style=Inverse" x="296" y="24" width="44" height="44" />
+      </frame>
+      <frame id="2001:9687" name="Checkbox" x="396" y="0" width="120" height="72">
+        <symbol id="2001:9683" name="State=Off" x="24" y="24" width="24" height="24" />
+        <symbol id="2001:9686" name="State=On" x="72" y="24" width="24" height="24" />
+      </frame>
+      <frame id="2001:23095" name="Radio" x="548" y="0" width="120" height="72">
+        <symbol id="2001:23092" name="State=Off" x="24" y="24" width="24" height="24" />
+        <symbol id="2001:23094" name="State=On" x="72" y="24" width="24" height="24" />
+      </frame>
+      <frame id="2001:9692" name="Switch" x="700" y="0" width="176" height="80">
+        <symbol id="2001:9689" name="State=Off" x="24" y="24" width="52" height="32" />
+        <symbol id="2001:9691" name="State=On" x="100" y="24" width="52" height="32" />
+      </frame>
+      <frame id="2001:9701" name="Chip" x="908" y="0" width="234" height="88">
+        <symbol id="2001:9696" name="Selected=No" x="24" y="24" width="70" height="40" />
+        <symbol id="2001:9700" name="Selected=Yes" x="129" y="24" width="68" height="40" />
+      </frame>
+      <frame id="2001:9706" name="Segment" x="1174" y="0" width="312" height="88">
+        <symbol id="2001:9703" name="Selected=No" x="24" y="24" width="120" height="40" />
+        <symbol id="2001:9705" name="Selected=Yes" x="168" y="24" width="120" height="40" />
+      </frame>
+    </frame>
+    <frame id="2001:10696" name="Row" x="48" y="790" width="1744" height="96">
+      <frame id="2001:9682" name="Status pill" x="0" y="0" width="534" height="70">
+        <symbol id="2001:9673" name="Type=Owed" x="24" y="24" width="82" height="26" />
+        <symbol id="2001:9675" name="Type=Owe" x="126" y="24" width="74" height="26" />
+        <symbol id="2001:9677" name="Type=Settled" x="228" y="24" width="65" height="26" />
+        <symbol id="2001:9679" name="Type=Pro" x="330" y="24" width="51" height="26" />
+        <symbol id="2001:9681" name="Type=Danger" x="432" y="24" width="75" height="26" />
+      </frame>
+      <frame id="2001:9671" name="Category tile" x="566" y="0" width="672" height="96">
+        <symbol id="2001:9631" name="Type=Food" x="24" y="24" width="48" height="48" />
+        <symbol id="2001:9637" name="Type=Transport" x="96" y="24" width="48" height="48" />
+        <symbol id="2001:9641" name="Type=Tickets" x="168" y="24" width="48" height="48" />
+        <symbol id="2001:9646" name="Type=Groceries" x="240" y="24" width="48" height="48" />
+        <symbol id="2001:9649" name="Type=Trip" x="312" y="24" width="48" height="48" />
+        <symbol id="2001:9655" name="Type=Gift" x="384" y="24" width="48" height="48" />
+        <symbol id="2001:9662" name="Type=Party" x="456" y="24" width="48" height="48" />
+        <symbol id="2001:9666" name="Type=Home" x="528" y="24" width="48" height="48" />
+        <symbol id="2001:9670" name="Type=Other" x="600" y="24" width="48" height="48" />
+      </frame>
+    </frame>
+    <frame id="2001:10697" name="Row" x="48" y="918" width="1744" height="96">
+      <frame id="2001:9731" name="Segmented control" x="0" y="0" width="1266" height="96">
+        <symbol id="2001:9712" name="Options=2" x="24" y="24" width="390" height="48" />
+        <symbol id="2001:9720" name="Options=3" x="438" y="24" width="390" height="48" />
+        <symbol id="2001:9730" name="Options=4" x="852" y="24" width="390" height="48" />
+      </frame>
+    </frame>
+    <frame id="2001:10698" name="Row" x="48" y="1046" width="1744" height="304">
+      <frame id="2001:9757" name="Input" x="0" y="0" width="1266" height="304">
+        <symbol id="2001:9736" name="State=Empty" x="24" y="24" width="390" height="112" />
+        <symbol id="2001:9741" name="State=Focused" x="438" y="24" width="390" height="112" />
+        <symbol id="2001:9746" name="State=Filled" x="852" y="24" width="390" height="112" />
+        <symbol id="2001:9751" name="State=Error" x="24" y="164" width="390" height="112" />
+        <symbol id="2001:9756" name="State=Disabled" x="438" y="164" width="390" height="112" />
+      </frame>
+    </frame>
+    <frame id="2001:10699" name="Row" x="48" y="1382" width="1744" height="112">
+      <frame id="2001:9766" name="Code cell" x="0" y="0" width="344" height="112">
+        <symbol id="2001:9759" name="State=Empty" x="24" y="24" width="56" height="64" />
+        <symbol id="2001:9761" name="State=Focused" x="104" y="24" width="56" height="64" />
+        <symbol id="2001:9763" name="State=Filled" x="184" y="24" width="56" height="64" />
+        <symbol id="2001:9765" name="State=Error" x="264" y="24" width="56" height="64" />
+      </frame>
+      <symbol id="2001:9771" name="Search" x="376" y="0" width="390" height="48" />
+    </frame>
+  </frame>
+  <frame id="2001:10703" name="Rows and cards" x="1960" y="1622" width="1840" height="1220">
+    <frame id="2001:10702" name="Header" x="48" y="48" width="1744" height="70">
+      <text id="2001:10700" name="Rows and cards" x="0" y="0" width="245" height="38" />
+      <text id="2001:10701" name="One row pattern carries friend" x="0" y="46" width="1744" height="24" />
+    </frame>
+    <frame id="2001:10704" name="Row" x="48" y="150" width="1744" height="208">
+      <frame id="2001:9973" name="Person row" x="0" y="0" width="1170" height="208">
+        <symbol id="2001:9805" name="Trailing=Owes you" x="24" y="24" width="358" height="72" />
+        <symbol id="2001:9839" name="Trailing=You owe" x="406" y="24" width="358" height="72" />
+        <symbol id="2001:9873" name="Trailing=Settled" x="788" y="24" width="358" height="72" />
+        <symbol id="2001:9905" name="Trailing=Off" x="24" y="112" width="358" height="72" />
+        <symbol id="2001:9939" name="Trailing=On" x="406" y="112" width="358" height="72" />
+        <symbol id="2001:9972" name="Trailing=Share" x="788" y="112" width="358" height="72" />
+      </frame>
+    </frame>
+    <frame id="2001:10705" name="Row" x="48" y="390" width="1744" height="120">
+      <frame id="2001:10009" name="Expense row" x="0" y="0" width="1170" height="120">
+        <symbol id="2001:9985" name="Type=Lent" x="24" y="24" width="358" height="72" />
+        <symbol id="2001:9997" name="Type=Borrowed" x="406" y="24" width="358" height="72" />
+        <symbol id="2001:10008" name="Type=Not involved" x="788" y="24" width="358" height="72" />
+      </frame>
+      <symbol id="2001:10088" name="Avatar stack" x="1202" y="0" width="80" height="32" />
+    </frame>
+    <frame id="2001:10706" name="Row" x="48" y="542" width="1744" height="174">
+      <frame id="2001:10254" name="Group card" x="0" y="0" width="600" height="174">
+        <symbol id="2001:10143" name="Status=Owed" x="24" y="24" width="168" height="146" />
+        <symbol id="2001:10198" name="Status=Owe" x="216" y="24" width="168" height="146" />
+        <symbol id="2001:10253" name="Status=Settled" x="408" y="24" width="168" height="146" />
+      </frame>
+    </frame>
+    <frame id="2001:10707" name="Row" x="48" y="748" width="1744" height="128">
+      <frame id="2001:10297" name="Group row" x="0" y="0" width="1266" height="128">
+        <symbol id="2001:10268" name="Status=Owed" x="24" y="24" width="390" height="80" />
+        <symbol id="2001:10282" name="Status=Owe" x="438" y="24" width="390" height="80" />
+        <symbol id="2001:10296" name="Status=Settled" x="852" y="24" width="390" height="80" />
+      </frame>
+    </frame>
+    <frame id="2001:10708" name="Row" x="48" y="908" width="1744" height="120">
+      <frame id="2001:10393" name="Activity row" x="0" y="0" width="1170" height="120">
+        <symbol id="2001:10328" name="Type=Neutral" x="24" y="24" width="358" height="72" />
+        <symbol id="2001:10360" name="Type=Owed" x="406" y="24" width="358" height="72" />
+        <symbol id="2001:10392" name="Type=Owe" x="788" y="24" width="358" height="72" />
+      </frame>
+    </frame>
+    <frame id="2001:10709" name="Row" x="48" y="1060" width="1744" height="112">
+      <frame id="2001:10410" name="Setting row" x="0" y="0" width="788" height="104">
+        <symbol id="2001:10401" name="Trailing=Value" x="24" y="24" width="358" height="56" />
+        <symbol id="2001:10409" name="Trailing=Switch" x="406" y="24" width="358" height="56" />
+      </frame>
+      <frame id="2001:10425" name="Plan card" x="820" y="0" width="852" height="112">
+        <symbol id="2001:10416" name="Selected=No" x="24" y="24" width="390" height="80" />
+        <symbol id="2001:10424" name="Selected=Yes" x="438" y="24" width="390" height="82" />
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:10713" name="Navigation and surfaces" x="1960" y="2922" width="1840" height="1106">
+    <frame id="2001:10712" name="Header" x="48" y="48" width="1744" height="70">
+      <text id="2001:10710" name="Navigation and surfaces" x="0" y="0" width="380" height="38" />
+      <text id="2001:10711" name="System bars, tab bar, sheet, k" x="0" y="46" width="1744" height="24" />
+    </frame>
+    <frame id="2001:10714" name="Row" x="48" y="150" width="1744" height="242">
+      <frame id="2001:10448" name="Status bar" x="0" y="0" width="932" height="102">
+        <symbol id="2001:10436" name="Theme=Dark" x="24" y="24" width="430" height="54" />
+        <symbol id="2001:10447" name="Theme=Light" x="478" y="24" width="430" height="54" />
+      </frame>
+      <frame id="2001:10475" name="Nav bar" x="0" y="134" width="932" height="108">
+        <symbol id="2001:10461" name="Type=Back" x="24" y="24" width="430" height="60" />
+        <symbol id="2001:10474" name="Type=Modal" x="478" y="24" width="430" height="60" />
+      </frame>
+    </frame>
+    <frame id="2001:10715" name="Row" x="48" y="424" width="1744" height="276">
+      <frame id="2001:10641" name="Tab bar" x="0" y="0" width="1386" height="276">
+        <symbol id="2001:10508" name="Active=Home" x="24" y="24" width="430" height="102" />
+        <symbol id="2001:10541" name="Active=Groups" x="478" y="24" width="430" height="102" />
+        <symbol id="2001:10574" name="Active=Friends" x="932" y="24" width="430" height="102" />
+        <symbol id="2001:10607" name="Active=Activity" x="24" y="150" width="430" height="102" />
+        <symbol id="2001:10640" name="Active=None" x="478" y="150" width="430" height="102" />
+      </frame>
+    </frame>
+    <frame id="2001:10716" name="Row" x="48" y="732" width="1744" height="240">
+      <symbol id="2001:10673" name="Keypad" x="0" y="0" width="390" height="240" />
+      <symbol id="2001:10683" name="Sheet header" x="422" y="0" width="430" height="81" />
+    </frame>
+    <frame id="2001:10717" name="Row" x="48" y="1004" width="1744" height="54">
+      <symbol id="2001:10686" name="Toast" x="0" y="0" width="390" height="54" />
+      <symbol id="2001:10689" name="Section header" x="422" y="0" width="390" height="44" />
+    </frame>
+  </frame>
+  <frame id="2001:25506" name="Foundations" x="0" y="0" width="1840" height="2614">
+    <frame id="2001:25221" name="Header" x="48" y="48" width="917" height="76">
+      <text id="2001:25219" name="Foundations" x="0" y="0" width="245" height="44" />
+      <text id="2001:25220" name="Screens use only these semanti" x="0" y="52" width="917" height="24" />
+    </frame>
+    <frame id="2001:25248" name="Background" x="48" y="164" width="1744" height="154">
+      <text id="2001:25247" name="Background" x="0" y="0" width="118" height="26" />
+      <frame id="2001:25246" name="Row" x="0" y="42" width="1744" height="112">
+        <frame id="2001:25225" name="bg/canvas" x="0" y="0" width="196" height="112">
+          <frame id="2001:25222" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25223" name="bg/canvas" x="0" y="68" width="68" height="22" />
+          <text id="2001:25224" name="neutral/50  #F5F8F6" x="0" y="94" width="121" height="18" />
+        </frame>
+        <frame id="2001:25229" name="bg/surface" x="216" y="0" width="196" height="112">
+          <frame id="2001:25226" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25227" name="bg/surface" x="0" y="68" width="72" height="22" />
+          <text id="2001:25228" name="neutral/0  #FFFFFF" x="0" y="94" width="112" height="18" />
+        </frame>
+        <frame id="2001:25233" name="bg/subtle" x="432" y="0" width="196" height="112">
+          <frame id="2001:25230" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25231" name="bg/subtle" x="0" y="68" width="64" height="22" />
+          <text id="2001:25232" name="neutral/100  #ECF1EE" x="0" y="94" width="129" height="18" />
+        </frame>
+        <frame id="2001:25237" name="bg/brand" x="648" y="0" width="196" height="112">
+          <frame id="2001:25234" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25235" name="bg/brand" x="0" y="68" width="63" height="22" />
+          <text id="2001:25236" name="green/500  #00AA66" x="0" y="94" width="123" height="18" />
+        </frame>
+        <frame id="2001:25241" name="bg/brand-soft" x="864" y="0" width="196" height="112">
+          <frame id="2001:25238" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25239" name="bg/brand-soft" x="0" y="68" width="94" height="22" />
+          <text id="2001:25240" name="green/50  #E9F9F1" x="0" y="94" width="113" height="18" />
+        </frame>
+        <frame id="2001:25245" name="bg/inverse" x="1080" y="0" width="196" height="112">
+          <frame id="2001:25242" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25243" name="bg/inverse" x="0" y="68" width="72" height="22" />
+          <text id="2001:25244" name="neutral/900  #0B2B20" x="0" y="94" width="130" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25271" name="Text" x="48" y="358" width="1744" height="154">
+      <text id="2001:25270" name="Text" x="0" y="0" width="43" height="26" />
+      <frame id="2001:25269" name="Row" x="0" y="42" width="1744" height="112">
+        <frame id="2001:25252" name="text/primary" x="0" y="0" width="196" height="112">
+          <frame id="2001:25249" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25250" name="text/primary" x="0" y="68" width="86" height="22" />
+          <text id="2001:25251" name="neutral/900  #0B2B20" x="0" y="94" width="130" height="18" />
+        </frame>
+        <frame id="2001:25256" name="text/secondary" x="216" y="0" width="196" height="112">
+          <frame id="2001:25253" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25254" name="text/secondary" x="0" y="68" width="102" height="22" />
+          <text id="2001:25255" name="neutral/600  #5B6F66" x="0" y="94" width="129" height="18" />
+        </frame>
+        <frame id="2001:25260" name="text/disabled" x="432" y="0" width="196" height="112">
+          <frame id="2001:25257" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25258" name="text/disabled" x="0" y="68" width="89" height="22" />
+          <text id="2001:25259" name="neutral/400  #8FA39A" x="0" y="94" width="130" height="18" />
+        </frame>
+        <frame id="2001:25264" name="text/inverse" x="648" y="0" width="196" height="112">
+          <frame id="2001:25261" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25262" name="text/inverse" x="0" y="68" width="82" height="22" />
+          <text id="2001:25263" name="neutral/0  #FFFFFF" x="0" y="94" width="112" height="18" />
+        </frame>
+        <frame id="2001:25268" name="text/link" x="864" y="0" width="196" height="112">
+          <frame id="2001:25265" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25266" name="text/link" x="0" y="68" width="58" height="22" />
+          <text id="2001:25267" name="green/600  #007A4A" x="0" y="94" width="123" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25302" name="Action and border" x="48" y="552" width="1744" height="154">
+      <text id="2001:25301" name="Action and border" x="0" y="0" width="175" height="26" />
+      <frame id="2001:25300" name="Row" x="0" y="42" width="1744" height="112">
+        <frame id="2001:25275" name="action/primary" x="0" y="0" width="196" height="112">
+          <frame id="2001:25272" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25273" name="action/primary" x="0" y="68" width="100" height="22" />
+          <text id="2001:25274" name="green/600  #007A4A" x="0" y="94" width="123" height="18" />
+        </frame>
+        <frame id="2001:25279" name="action/primary-pressed" x="216" y="0" width="196" height="112">
+          <frame id="2001:25276" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25277" name="action/primary-pressed" x="0" y="68" width="157" height="22" />
+          <text id="2001:25278" name="green/700  #00613B" x="0" y="94" width="122" height="18" />
+        </frame>
+        <frame id="2001:25283" name="action/secondary" x="432" y="0" width="196" height="112">
+          <frame id="2001:25280" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25281" name="action/secondary" x="0" y="68" width="117" height="22" />
+          <text id="2001:25282" name="neutral/100  #ECF1EE" x="0" y="94" width="129" height="18" />
+        </frame>
+        <frame id="2001:25287" name="action/disabled" x="648" y="0" width="196" height="112">
+          <frame id="2001:25284" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25285" name="action/disabled" x="0" y="68" width="104" height="22" />
+          <text id="2001:25286" name="neutral/100  #ECF1EE" x="0" y="94" width="129" height="18" />
+        </frame>
+        <frame id="2001:25291" name="border/subtle" x="864" y="0" width="196" height="112">
+          <frame id="2001:25288" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25289" name="border/subtle" x="0" y="68" width="92" height="22" />
+          <text id="2001:25290" name="neutral/200  #DCE5E0" x="0" y="94" width="132" height="18" />
+        </frame>
+        <frame id="2001:25295" name="border/strong" x="1080" y="0" width="196" height="112">
+          <frame id="2001:25292" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25293" name="border/strong" x="0" y="68" width="93" height="22" />
+          <text id="2001:25294" name="neutral/300  #C3D0C9" x="0" y="94" width="133" height="18" />
+        </frame>
+        <frame id="2001:25299" name="border/focus" x="1296" y="0" width="196" height="112">
+          <frame id="2001:25296" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25297" name="border/focus" x="0" y="68" width="87" height="22" />
+          <text id="2001:25298" name="green/600  #007A4A" x="0" y="94" width="123" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25333" name="Status" x="48" y="746" width="1744" height="154">
+      <text id="2001:25332" name="Status" x="0" y="0" width="66" height="26" />
+      <frame id="2001:25331" name="Row" x="0" y="42" width="1744" height="112">
+        <frame id="2001:25306" name="status/owed" x="0" y="0" width="196" height="112">
+          <frame id="2001:25303" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25304" name="status/owed" x="0" y="68" width="84" height="22" />
+          <text id="2001:25305" name="green/600  #007A4A" x="0" y="94" width="123" height="18" />
+        </frame>
+        <frame id="2001:25310" name="status/owed-bg" x="216" y="0" width="196" height="112">
+          <frame id="2001:25307" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25308" name="status/owed-bg" x="0" y="68" width="106" height="22" />
+          <text id="2001:25309" name="green/50  #E9F9F1" x="0" y="94" width="113" height="18" />
+        </frame>
+        <frame id="2001:25314" name="status/owe" x="432" y="0" width="196" height="112">
+          <frame id="2001:25311" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25312" name="status/owe" x="0" y="68" width="75" height="22" />
+          <text id="2001:25313" name="orange/700  #B54A00" x="0" y="94" width="130" height="18" />
+        </frame>
+        <frame id="2001:25318" name="status/owe-bg" x="648" y="0" width="196" height="112">
+          <frame id="2001:25315" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25316" name="status/owe-bg" x="0" y="68" width="98" height="22" />
+          <text id="2001:25317" name="orange/50  #FFF3E6" x="0" y="94" width="120" height="18" />
+        </frame>
+        <frame id="2001:25322" name="status/danger" x="864" y="0" width="196" height="112">
+          <frame id="2001:25319" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25320" name="status/danger" x="0" y="68" width="93" height="22" />
+          <text id="2001:25321" name="red/700  #C42B24" x="0" y="94" width="109" height="18" />
+        </frame>
+        <frame id="2001:25326" name="status/danger-bg" x="1080" y="0" width="196" height="112">
+          <frame id="2001:25323" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25324" name="status/danger-bg" x="0" y="68" width="115" height="22" />
+          <text id="2001:25325" name="red/50  #FFEDEB" x="0" y="94" width="102" height="18" />
+        </frame>
+        <frame id="2001:25330" name="status/pro" x="1296" y="0" width="196" height="112">
+          <frame id="2001:25327" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25328" name="status/pro" x="0" y="68" width="70" height="22" />
+          <text id="2001:25329" name="yellow/400  #FFCB3D" x="0" y="94" width="129" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25380" name="Character tints and onboarding stages" x="48" y="940" width="1744" height="286">
+      <text id="2001:25379" name="Character tints and onboarding" x="0" y="0" width="375" height="26" />
+      <frame id="2001:25378" name="Row" x="0" y="42" width="1744" height="244">
+        <frame id="2001:25337" name="tint/blue" x="0" y="0" width="196" height="112">
+          <frame id="2001:25334" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25335" name="tint/blue" x="0" y="68" width="60" height="22" />
+          <text id="2001:25336" name="blue/100  #DCEBFF" x="0" y="94" width="117" height="18" />
+        </frame>
+        <frame id="2001:25341" name="tint/pink" x="216" y="0" width="196" height="112">
+          <frame id="2001:25338" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25339" name="tint/pink" x="0" y="68" width="59" height="22" />
+          <text id="2001:25340" name="pink/100  #FFE0EF" x="0" y="94" width="112" height="18" />
+        </frame>
+        <frame id="2001:25345" name="tint/red" x="432" y="0" width="196" height="112">
+          <frame id="2001:25342" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25343" name="tint/red" x="0" y="68" width="53" height="22" />
+          <text id="2001:25344" name="red/100  #FFDAD7" x="0" y="94" width="112" height="18" />
+        </frame>
+        <frame id="2001:25349" name="tint/yellow" x="648" y="0" width="196" height="112">
+          <frame id="2001:25346" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25347" name="tint/yellow" x="0" y="68" width="75" height="22" />
+          <text id="2001:25348" name="yellow/100  #FFF1C2" x="0" y="94" width="126" height="18" />
+        </frame>
+        <frame id="2001:25353" name="tint/sky" x="864" y="0" width="196" height="112">
+          <frame id="2001:25350" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25351" name="tint/sky" x="0" y="68" width="53" height="22" />
+          <text id="2001:25352" name="blue/300  #BBD7FF" x="0" y="94" width="117" height="18" />
+        </frame>
+        <frame id="2001:25357" name="tint/orange" x="1080" y="0" width="196" height="112">
+          <frame id="2001:25354" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25355" name="tint/orange" x="0" y="68" width="76" height="22" />
+          <text id="2001:25356" name="orange/100  #FFE4CC" x="0" y="94" width="129" height="18" />
+        </frame>
+        <frame id="2001:25361" name="tint/green" x="1296" y="0" width="196" height="112">
+          <frame id="2001:25358" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25359" name="tint/green" x="0" y="68" width="68" height="22" />
+          <text id="2001:25360" name="green/100  #D0F2E0" x="0" y="94" width="123" height="18" />
+        </frame>
+        <frame id="2001:25365" name="tint/purple" x="1512" y="0" width="196" height="112">
+          <frame id="2001:25362" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25363" name="tint/purple" x="0" y="68" width="73" height="22" />
+          <text id="2001:25364" name="purple/100  #E9E2FF" x="0" y="94" width="124" height="18" />
+        </frame>
+        <frame id="2001:25369" name="stage/yellow" x="0" y="132" width="196" height="112">
+          <frame id="2001:25366" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25367" name="stage/yellow" x="0" y="68" width="87" height="22" />
+          <text id="2001:25368" name="yellow/400  #FFCB3D" x="0" y="94" width="129" height="18" />
+        </frame>
+        <frame id="2001:25373" name="stage/blue" x="216" y="132" width="196" height="112">
+          <frame id="2001:25370" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25371" name="stage/blue" x="0" y="68" width="72" height="22" />
+          <text id="2001:25372" name="blue/500  #1E9BFF" x="0" y="94" width="113" height="18" />
+        </frame>
+        <frame id="2001:25377" name="stage/pink" x="432" y="132" width="196" height="112">
+          <frame id="2001:25374" name="Swatch" x="0" y="0" width="196" height="64" />
+          <text id="2001:25375" name="stage/pink" x="0" y="68" width="71" height="22" />
+          <text id="2001:25376" name="pink/400  #F26BB0" x="0" y="94" width="114" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25442" name="Typography" x="48" y="1266" width="1744" height="700">
+      <text id="2001:25441" name="Typography" x="0" y="0" width="116" height="26" />
+      <frame id="2001:25384" name="Display/Amount" x="0" y="42" width="1744" height="68">
+        <text id="2001:25381" name="Display/Amount" x="0" y="23" width="200" height="22" />
+        <text id="2001:25382" name="$1,284.50" x="232" y="0" width="1060" height="68" />
+        <text id="2001:25383" name="Rubik SemiBold  64/68" x="1324" y="23" width="153" height="22" />
+      </frame>
+      <frame id="2001:25388" name="Display/Title" x="0" y="126" width="1744" height="44">
+        <text id="2001:25385" name="Display/Title" x="0" y="11" width="200" height="22" />
+        <text id="2001:25386" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="44" />
+        <text id="2001:25387" name="Rubik Bold  40/44" x="1324" y="11" width="121" height="22" />
+      </frame>
+      <frame id="2001:25392" name="Heading/L" x="0" y="186" width="1744" height="38">
+        <text id="2001:25389" name="Heading/L" x="0" y="8" width="200" height="22" />
+        <text id="2001:25390" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="38" />
+        <text id="2001:25391" name="Rubik Bold  32/38" x="1324" y="8" width="121" height="22" />
+      </frame>
+      <frame id="2001:25396" name="Heading/M" x="0" y="240" width="1744" height="30">
+        <text id="2001:25393" name="Heading/M" x="0" y="4" width="200" height="22" />
+        <text id="2001:25394" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="30" />
+        <text id="2001:25395" name="Rubik SemiBold  24/30" x="1324" y="4" width="153" height="22" />
+      </frame>
+      <frame id="2001:25400" name="Heading/S" x="0" y="286" width="1744" height="26">
+        <text id="2001:25397" name="Heading/S" x="0" y="2" width="200" height="22" />
+        <text id="2001:25398" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="26" />
+        <text id="2001:25399" name="Rubik SemiBold  20/26" x="1324" y="2" width="153" height="22" />
+      </frame>
+      <frame id="2001:25404" name="Amount/M" x="0" y="328" width="1744" height="24">
+        <text id="2001:25401" name="Amount/M" x="0" y="1" width="200" height="22" />
+        <text id="2001:25402" name="$1,284.50" x="232" y="0" width="1060" height="24" />
+        <text id="2001:25403" name="Rubik Medium  17/24" x="1324" y="1" width="145" height="22" />
+      </frame>
+      <frame id="2001:25408" name="Body/L" x="0" y="368" width="1744" height="24">
+        <text id="2001:25405" name="Body/L" x="0" y="1" width="200" height="22" />
+        <text id="2001:25406" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="24" />
+        <text id="2001:25407" name="Lato Regular  17/24" x="1324" y="1" width="132" height="22" />
+      </frame>
+      <frame id="2001:25412" name="Body/L Strong" x="0" y="408" width="1744" height="24">
+        <text id="2001:25409" name="Body/L Strong" x="0" y="1" width="200" height="22" />
+        <text id="2001:25410" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="24" />
+        <text id="2001:25411" name="Lato Bold  17/24" x="1324" y="1" width="113" height="22" />
+      </frame>
+      <frame id="2001:25416" name="Body/M" x="0" y="448" width="1744" height="22">
+        <text id="2001:25413" name="Body/M" x="0" y="0" width="200" height="22" />
+        <text id="2001:25414" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="22" />
+        <text id="2001:25415" name="Lato Regular  15/22" x="1324" y="0" width="132" height="22" />
+      </frame>
+      <frame id="2001:25420" name="Body/M Strong" x="0" y="486" width="1744" height="22">
+        <text id="2001:25417" name="Body/M Strong" x="0" y="0" width="200" height="22" />
+        <text id="2001:25418" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="22" />
+        <text id="2001:25419" name="Lato Bold  15/22" x="1324" y="0" width="113" height="22" />
+      </frame>
+      <frame id="2001:25424" name="Caption/Regular" x="0" y="524" width="1744" height="22">
+        <text id="2001:25421" name="Caption/Regular" x="0" y="0" width="200" height="22" />
+        <text id="2001:25422" name="Share the bill, keep the frien" x="232" y="2" width="1060" height="18" />
+        <text id="2001:25423" name="Lato Regular  13/18" x="1324" y="0" width="132" height="22" />
+      </frame>
+      <frame id="2001:25428" name="Caption/Strong" x="0" y="562" width="1744" height="22">
+        <text id="2001:25425" name="Caption/Strong" x="0" y="0" width="200" height="22" />
+        <text id="2001:25426" name="Share the bill, keep the frien" x="232" y="2" width="1060" height="18" />
+        <text id="2001:25427" name="Lato Bold  13/18" x="1324" y="0" width="113" height="22" />
+      </frame>
+      <frame id="2001:25432" name="Label/Button" x="0" y="600" width="1744" height="24">
+        <text id="2001:25429" name="Label/Button" x="0" y="1" width="200" height="22" />
+        <text id="2001:25430" name="Share the bill, keep the frien" x="232" y="0" width="1060" height="24" />
+        <text id="2001:25431" name="Rubik Medium  17/24" x="1324" y="1" width="145" height="22" />
+      </frame>
+      <frame id="2001:25436" name="Label/Button S" x="0" y="640" width="1744" height="22">
+        <text id="2001:25433" name="Label/Button S" x="0" y="0" width="200" height="22" />
+        <text id="2001:25434" name="Share the bill, keep the frien" x="232" y="1" width="1060" height="20" />
+        <text id="2001:25435" name="Rubik Medium  15/20" x="1324" y="0" width="145" height="22" />
+      </frame>
+      <frame id="2001:25440" name="Label/Tab" x="0" y="678" width="1744" height="22">
+        <text id="2001:25437" name="Label/Tab" x="0" y="0" width="200" height="22" />
+        <text id="2001:25438" name="Share the bill, keep the frien" x="232" y="3" width="1060" height="16" />
+        <text id="2001:25439" name="Lato Bold  12/16" x="1324" y="0" width="113" height="22" />
+      </frame>
+    </frame>
+    <frame id="2001:25475" name="Spacing" x="48" y="2006" width="1744" height="116">
+      <text id="2001:25474" name="Spacing" x="0" y="0" width="79" height="26" />
+      <frame id="2001:25473" name="Scale" x="0" y="42" width="732" height="74">
+        <frame id="2001:25445" name="space/2" x="0" y="46" width="46" height="28">
+          <frame id="2001:25443" name="Bar" x="22" y="0" width="2" height="2" />
+          <text id="2001:25444" name="space/2" x="0" y="10" width="46" height="18" />
+        </frame>
+        <frame id="2001:25448" name="space/4" x="70" y="44" width="46" height="30">
+          <frame id="2001:25446" name="Bar" x="21" y="0" width="4" height="4" />
+          <text id="2001:25447" name="space/4" x="0" y="12" width="46" height="18" />
+        </frame>
+        <frame id="2001:25451" name="space/8" x="140" y="40" width="46" height="34">
+          <frame id="2001:25449" name="Bar" x="19" y="0" width="8" height="8" />
+          <text id="2001:25450" name="space/8" x="0" y="16" width="46" height="18" />
+        </frame>
+        <frame id="2001:25454" name="space/12" x="210" y="36" width="54" height="38">
+          <frame id="2001:25452" name="Bar" x="21" y="0" width="12" height="12" />
+          <text id="2001:25453" name="space/12" x="0" y="20" width="54" height="18" />
+        </frame>
+        <frame id="2001:25457" name="space/16" x="288" y="32" width="54" height="42">
+          <frame id="2001:25455" name="Bar" x="19" y="0" width="16" height="16" />
+          <text id="2001:25456" name="space/16" x="0" y="24" width="54" height="18" />
+        </frame>
+        <frame id="2001:25460" name="space/20" x="366" y="28" width="54" height="46">
+          <frame id="2001:25458" name="Bar" x="17" y="0" width="20" height="20" />
+          <text id="2001:25459" name="space/20" x="0" y="28" width="54" height="18" />
+        </frame>
+        <frame id="2001:25463" name="space/24" x="444" y="24" width="54" height="50">
+          <frame id="2001:25461" name="Bar" x="15" y="0" width="24" height="24" />
+          <text id="2001:25462" name="space/24" x="0" y="32" width="54" height="18" />
+        </frame>
+        <frame id="2001:25466" name="space/32" x="522" y="16" width="54" height="58">
+          <frame id="2001:25464" name="Bar" x="11" y="0" width="32" height="32" />
+          <text id="2001:25465" name="space/32" x="0" y="40" width="54" height="18" />
+        </frame>
+        <frame id="2001:25469" name="space/40" x="600" y="8" width="54" height="66">
+          <frame id="2001:25467" name="Bar" x="7" y="0" width="40" height="40" />
+          <text id="2001:25468" name="space/40" x="0" y="48" width="54" height="18" />
+        </frame>
+        <frame id="2001:25472" name="space/48" x="678" y="0" width="54" height="74">
+          <frame id="2001:25470" name="Bar" x="3" y="0" width="48" height="48" />
+          <text id="2001:25471" name="space/48" x="0" y="56" width="54" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25493" name="Radius" x="48" y="2162" width="1744" height="148">
+      <text id="2001:25492" name="Radius" x="0" y="0" width="67" height="26" />
+      <frame id="2001:25491" name="Scale" x="0" y="42" width="696" height="106">
+        <frame id="2001:25478" name="radius/sm" x="0" y="0" width="120" height="106">
+          <frame id="2001:25476" name="Shape" x="0" y="0" width="120" height="80" />
+          <text id="2001:25477" name="radius/sm" x="0" y="88" width="57" height="18" />
+        </frame>
+        <frame id="2001:25481" name="radius/md" x="144" y="0" width="120" height="106">
+          <frame id="2001:25479" name="Shape" x="0" y="0" width="120" height="80" />
+          <text id="2001:25480" name="radius/md" x="0" y="88" width="58" height="18" />
+        </frame>
+        <frame id="2001:25484" name="radius/lg" x="288" y="0" width="120" height="106">
+          <frame id="2001:25482" name="Shape" x="0" y="0" width="120" height="80" />
+          <text id="2001:25483" name="radius/lg" x="0" y="88" width="51" height="18" />
+        </frame>
+        <frame id="2001:25487" name="radius/xl" x="432" y="0" width="120" height="106">
+          <frame id="2001:25485" name="Shape" x="0" y="0" width="120" height="80" />
+          <text id="2001:25486" name="radius/xl" x="0" y="88" width="50" height="18" />
+        </frame>
+        <frame id="2001:25490" name="radius/full" x="576" y="0" width="120" height="106">
+          <frame id="2001:25488" name="Shape" x="0" y="0" width="120" height="80" />
+          <text id="2001:25489" name="radius/full" x="0" y="88" width="59" height="18" />
+        </frame>
+      </frame>
+    </frame>
+    <frame id="2001:25505" name="Elevation" x="48" y="2350" width="1744" height="216">
+      <text id="2001:25504" name="Elevation" x="0" y="0" width="91" height="26" />
+      <frame id="2001:25503" name="Scale" x="0" y="42" width="680" height="174">
+        <frame id="2001:25496" name="Elevation/Card" x="0" y="8" width="200" height="134">
+          <frame id="2001:25494" name="Surface" x="0" y="0" width="200" height="96" />
+          <text id="2001:25495" name="Elevation/Card" x="0" y="116" width="86" height="18" />
+        </frame>
+        <frame id="2001:25499" name="Elevation/Float" x="240" y="8" width="200" height="134">
+          <frame id="2001:25497" name="Surface" x="0" y="0" width="200" height="96" />
+          <text id="2001:25498" name="Elevation/Float" x="0" y="116" width="88" height="18" />
+        </frame>
+        <frame id="2001:25502" name="Elevation/Sheet" x="480" y="8" width="200" height="134">
+          <frame id="2001:25500" name="Surface" x="0" y="0" width="200" height="96" />
+          <text id="2001:25501" name="Elevation/Sheet" x="0" y="116" width="92" height="18" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:25510" name="Cast and illustrations" x="3920" y="0" width="2300" height="3390">
+    <frame id="2001:25509" name="Header" x="48" y="48" width="953" height="76">
+      <text id="2001:25507" name="Cast and illustrations" x="0" y="0" width="416" height="44" />
+      <text id="2001:25508" name="Your ghost, cloud, flower, sta" x="0" y="52" width="953" height="24" />
+    </frame>
+    <text id="2001:25511" name="Characters" x="48" y="164" width="110" height="26" />
+    <frame id="2001:9479" name="Character" x="48" y="230" width="2136" height="592">
+      <symbol id="2001:9074" name="Character=Boo, Pose=Wave" x="24" y="24" width="240" height="260" />
+      <symbol id="2001:9102" name="Character=Puff, Pose=Wave" x="288" y="24" width="240" height="260" />
+      <symbol id="2001:9130" name="Character=Rosie, Pose=Wave" x="552" y="24" width="240" height="260" />
+      <symbol id="2001:9153" name="Character=Nova, Pose=Wave" x="816" y="24" width="240" height="260" />
+      <symbol id="2001:9183" name="Character=Tri, Pose=Wave" x="1080" y="24" width="240" height="260" />
+      <symbol id="2001:9207" name="Character=Lovey, Pose=Wave" x="1344" y="24" width="240" height="260" />
+      <symbol id="2001:9235" name="Character=Clover, Pose=Wave" x="1608" y="24" width="240" height="260" />
+      <symbol id="2001:9265" name="Character=Gum, Pose=Wave" x="1872" y="24" width="240" height="260" />
+      <symbol id="2001:9287" name="Character=Boo, Pose=Cheer" x="24" y="308" width="240" height="260" />
+      <symbol id="2001:9315" name="Character=Puff, Pose=Cheer" x="288" y="308" width="240" height="260" />
+      <symbol id="2001:9343" name="Character=Rosie, Pose=Cheer" x="552" y="308" width="240" height="260" />
+      <symbol id="2001:9366" name="Character=Nova, Pose=Cheer" x="816" y="308" width="240" height="260" />
+      <symbol id="2001:9396" name="Character=Tri, Pose=Cheer" x="1080" y="308" width="240" height="260" />
+      <symbol id="2001:9420" name="Character=Lovey, Pose=Cheer" x="1344" y="308" width="240" height="260" />
+      <symbol id="2001:9448" name="Character=Clover, Pose=Cheer" x="1608" y="308" width="240" height="260" />
+      <symbol id="2001:9478" name="Character=Gum, Pose=Cheer" x="1872" y="308" width="240" height="260" />
+    </frame>
+    <text id="2001:25512" name="Avatars" x="48" y="862" width="76" height="26" />
+    <frame id="2001:9052" name="Avatar" x="48" y="928" width="928" height="368">
+      <symbol id="2001:8725" name="Character=Boo, Size=S" x="24" y="24" width="32" height="32" />
+      <symbol id="2001:8740" name="Character=Puff, Size=S" x="136" y="24" width="32" height="32" />
+      <symbol id="2001:8755" name="Character=Rosie, Size=S" x="248" y="24" width="32" height="32" />
+      <symbol id="2001:8765" name="Character=Nova, Size=S" x="360" y="24" width="32" height="32" />
+      <symbol id="2001:8782" name="Character=Tri, Size=S" x="472" y="24" width="32" height="32" />
+      <symbol id="2001:8793" name="Character=Lovey, Size=S" x="584" y="24" width="32" height="32" />
+      <symbol id="2001:8808" name="Character=Clover, Size=S" x="696" y="24" width="32" height="32" />
+      <symbol id="2001:8825" name="Character=Gum, Size=S" x="808" y="24" width="32" height="32" />
+      <symbol id="2001:8838" name="Character=Boo, Size=M" x="24" y="136" width="48" height="48" />
+      <symbol id="2001:8853" name="Character=Puff, Size=M" x="136" y="136" width="48" height="48" />
+      <symbol id="2001:8868" name="Character=Rosie, Size=M" x="248" y="136" width="48" height="48" />
+      <symbol id="2001:8878" name="Character=Nova, Size=M" x="360" y="136" width="48" height="48" />
+      <symbol id="2001:8895" name="Character=Tri, Size=M" x="472" y="136" width="48" height="48" />
+      <symbol id="2001:8906" name="Character=Lovey, Size=M" x="584" y="136" width="48" height="48" />
+      <symbol id="2001:8921" name="Character=Clover, Size=M" x="696" y="136" width="48" height="48" />
+      <symbol id="2001:8938" name="Character=Gum, Size=M" x="808" y="136" width="48" height="48" />
+      <symbol id="2001:8951" name="Character=Boo, Size=L" x="24" y="248" width="96" height="96" />
+      <symbol id="2001:8966" name="Character=Puff, Size=L" x="136" y="248" width="96" height="96" />
+      <symbol id="2001:8981" name="Character=Rosie, Size=L" x="248" y="248" width="96" height="96" />
+      <symbol id="2001:8991" name="Character=Nova, Size=L" x="360" y="248" width="96" height="96" />
+      <symbol id="2001:9008" name="Character=Tri, Size=L" x="472" y="248" width="96" height="96" />
+      <symbol id="2001:9019" name="Character=Lovey, Size=L" x="584" y="248" width="96" height="96" />
+      <symbol id="2001:9034" name="Character=Clover, Size=L" x="696" y="248" width="96" height="96" />
+      <symbol id="2001:9051" name="Character=Gum, Size=L" x="808" y="248" width="96" height="96" />
+    </frame>
+    <text id="2001:25513" name="Scenes and logo" x="48" y="1336" width="158" height="26" />
+    <frame id="2001:25514" name="Scenes" x="48" y="1402" width="2204" height="1940">
+      <frame id="2001:25517" name="Splash" x="0" y="0" width="430" height="962">
+        <frame id="2001:25515" name="Stage" x="0" y="0" width="430" height="932">
+          <symbol id="2001:8047" name="Illustration/Splash" x="0" y="0" width="430" height="932" />
+        </frame>
+        <text id="2001:25516" name="Illustration/Splash" x="0" y="940" width="123" height="22" />
+      </frame>
+      <frame id="2001:25520" name="Split the bill" x="454" y="0" width="430" height="650">
+        <frame id="2001:25518" name="Stage" x="0" y="0" width="430" height="620">
+          <symbol id="2001:8124" name="Illustration/Split the bill" x="0" y="0" width="430" height="620" />
+        </frame>
+        <text id="2001:25519" name="Illustration/Split the bill" x="0" y="628" width="158" height="22" />
+      </frame>
+      <frame id="2001:25523" name="Group hug" x="908" y="0" width="430" height="650">
+        <frame id="2001:25521" name="Stage" x="0" y="0" width="430" height="620">
+          <symbol id="2001:8251" name="Illustration/Group hug" x="0" y="0" width="430" height="620" />
+        </frame>
+        <text id="2001:25522" name="Illustration/Group hug" x="0" y="628" width="150" height="22" />
+      </frame>
+      <frame id="2001:25526" name="Debt free" x="1362" y="0" width="430" height="650">
+        <frame id="2001:25524" name="Stage" x="0" y="0" width="430" height="620">
+          <symbol id="2001:8315" name="Illustration/Debt free" x="0" y="0" width="430" height="620" />
+        </frame>
+        <text id="2001:25525" name="Illustration/Debt free" x="0" y="628" width="143" height="22" />
+      </frame>
+      <frame id="2005:36337" name="Sign in" x="0" y="986" width="430" height="370">
+        <frame id="2005:36335" name="Stage" x="0" y="0" width="430" height="340">
+          <symbol id="2005:36240" name="Illustration/Sign in" x="0" y="0" width="430" height="340" />
+        </frame>
+        <text id="2005:36336" name="Illustration/Sign in" x="0" y="348" width="124" height="22" />
+      </frame>
+      <frame id="2005:36340" name="Sign in, fingers" x="454" y="986" width="430" height="90">
+        <frame id="2005:36338" name="Stage" x="0" y="0" width="430" height="60">
+          <symbol id="2005:36288" name="Illustration/Sign in, fingers" x="0" y="0" width="430" height="60" />
+        </frame>
+        <text id="2005:36339" name="Illustration/Sign in, fingers" x="0" y="68" width="177" height="22" />
+      </frame>
+      <frame id="2001:25529" name="Settled up" x="908" y="986" width="470" height="530">
+        <frame id="2001:25527" name="Stage" x="0" y="0" width="470" height="500">
+          <symbol id="2001:8389" name="Illustration/Settled up" x="20" y="20" width="430" height="460" />
+        </frame>
+        <text id="2001:25528" name="Illustration/Settled up" x="0" y="508" width="147" height="22" />
+      </frame>
+      <frame id="2001:25532" name="First group" x="1402" y="986" width="360" height="320">
+        <frame id="2001:25530" name="Stage" x="0" y="0" width="360" height="290">
+          <symbol id="2001:8420" name="Illustration/First group" x="20" y="20" width="320" height="250" />
+        </frame>
+        <text id="2001:25531" name="Illustration/First group" x="0" y="298" width="152" height="22" />
+      </frame>
+      <frame id="2001:25535" name="Invite friends" x="1786" y="986" width="360" height="320">
+        <frame id="2001:25533" name="Stage" x="0" y="0" width="360" height="290">
+          <symbol id="2001:8478" name="Illustration/Invite friends" x="20" y="20" width="320" height="250" />
+        </frame>
+        <text id="2001:25534" name="Illustration/Invite friends" x="0" y="298" width="168" height="22" />
+      </frame>
+      <frame id="2001:25538" name="PRO" x="0" y="1540" width="470" height="400">
+        <frame id="2001:25536" name="Stage" x="0" y="0" width="470" height="370">
+          <symbol id="2001:8517" name="Illustration/PRO" x="20" y="20" width="430" height="330" />
+        </frame>
+        <text id="2001:25537" name="Illustration/PRO" x="0" y="378" width="111" height="22" />
+      </frame>
+      <frame id="2001:25541" name="Logo" x="494" y="1540" width="1249.0389404296875" height="370.1399841308594">
+        <frame id="2005:36341" name="Stage" x="0" y="0" width="1249.0389404296875" height="340.1399841308594">
+          <frame id="2005:36332" name="Logo" x="0" y="0" width="1249.0389404296875" height="340.1399841308594">
+            <symbol id="2005:36309" name="Layout=Stacked, Color=White" x="24" y="24" width="379.0129699707031" height="200.3000030517578" />
+            <symbol id="2005:36313" name="Layout=Stacked, Color=Ink" x="435.0129699707031" y="24" width="379.0129699707031" height="200.3000030517578" />
+            <symbol id="2005:36317" name="Layout=Stacked, Color=Green" x="846.0259399414062" y="24" width="379.0129699707031" height="200.3000030517578" />
+            <symbol id="2005:36321" name="Layout=Inline, Color=White" x="24" y="264.29998779296875" width="360.0545349121094" height="51.840003967285156" />
+            <symbol id="2005:36325" name="Layout=Inline, Color=Ink" x="435.0129699707031" y="264.29998779296875" width="360.0545349121094" height="51.840003967285156" />
+            <symbol id="2005:36329" name="Layout=Inline, Color=Green" x="846.0259399414062" y="264.29998779296875" width="360.0545349121094" height="51.840003967285156" />
+          </frame>
+        </frame>
+        <text id="2005:36342" name="Logo" x="0" y="348.1399841308594" width="33" height="22" />
+      </frame>
+    </frame>
+  </frame>
+  <frame id="2001:25545" name="Icons" x="0" y="2694" width="1840" height="470">
+    <frame id="2001:25544" name="Header" x="48" y="48" width="448" height="70">
+      <text id="2001:25542" name="Icons" x="0" y="0" width="86" height="38" />
+      <text id="2001:25543" name="24 px grid, 2 px round stroke." x="0" y="46" width="448" height="24" />
+    </frame>
+    <frame id="2001:25546" name="Set" x="48" y="150" width="1744" height="272">
+      <frame id="2001:25548" name="Icon/home" x="0" y="0" width="104" height="50">
+        <symbol id="2001:8529" name="Icon/home" x="40" y="0" width="24" height="24" />
+        <text id="2001:25547" name="home" x="35.5" y="32" width="33" height="18" />
+      </frame>
+      <frame id="2001:25550" name="Icon/users" x="128" y="0" width="104" height="50">
+        <symbol id="2001:8535" name="Icon/users" x="40" y="0" width="24" height="24" />
+        <text id="2001:25549" name="users" x="36.5" y="32" width="31" height="18" />
+      </frame>
+      <frame id="2001:25552" name="Icon/user-plus" x="256" y="0" width="104" height="50">
+        <symbol id="2001:8541" name="Icon/user-plus" x="40" y="0" width="24" height="24" />
+        <text id="2001:25551" name="user-plus" x="25.5" y="32" width="53" height="18" />
+      </frame>
+      <frame id="2001:25554" name="Icon/smile" x="384" y="0" width="104" height="50">
+        <symbol id="2001:8547" name="Icon/smile" x="40" y="0" width="24" height="24" />
+        <text id="2001:25553" name="smile" x="37" y="32" width="30" height="18" />
+      </frame>
+      <frame id="2001:25556" name="Icon/bell" x="512" y="0" width="104" height="50">
+        <symbol id="2001:8551" name="Icon/bell" x="40" y="0" width="24" height="24" />
+        <text id="2001:25555" name="bell" x="41.5" y="32" width="21" height="18" />
+      </frame>
+      <frame id="2001:25558" name="Icon/search" x="640" y="0" width="104" height="50">
+        <symbol id="2001:8555" name="Icon/search" x="40" y="0" width="24" height="24" />
+        <text id="2001:25557" name="search" x="33.5" y="32" width="37" height="18" />
+      </frame>
+      <frame id="2001:25560" name="Icon/sliders" x="768" y="0" width="104" height="50">
+        <symbol id="2001:8560" name="Icon/sliders" x="40" y="0" width="24" height="24" />
+        <text id="2001:25559" name="sliders" x="33.5" y="32" width="37" height="18" />
+      </frame>
+      <frame id="2001:25562" name="Icon/arrow-left" x="896" y="0" width="104" height="50">
+        <symbol id="2001:8564" name="Icon/arrow-left" x="40" y="0" width="24" height="24" />
+        <text id="2001:25561" name="arrow-left" x="23.5" y="32" width="57" height="18" />
+      </frame>
+      <frame id="2001:25564" name="Icon/x" x="1024" y="0" width="104" height="50">
+        <symbol id="2001:8568" name="Icon/x" x="40" y="0" width="24" height="24" />
+        <text id="2001:25563" name="x" x="48.5" y="32" width="7" height="18" />
+      </frame>
+      <frame id="2001:25566" name="Icon/plus" x="1152" y="0" width="104" height="50">
+        <symbol id="2001:8572" name="Icon/plus" x="40" y="0" width="24" height="24" />
+        <text id="2001:25565" name="plus" x="40" y="32" width="24" height="18" />
+      </frame>
+      <frame id="2001:25568" name="Icon/check" x="1280" y="0" width="104" height="50">
+        <symbol id="2001:8575" name="Icon/check" x="40" y="0" width="24" height="24" />
+        <text id="2001:25567" name="check" x="35" y="32" width="34" height="18" />
+      </frame>
+      <frame id="2001:25570" name="Icon/chevron-right" x="1408" y="0" width="104" height="50">
+        <symbol id="2001:8578" name="Icon/chevron-right" x="40" y="0" width="24" height="24" />
+        <text id="2001:25569" name="chevron-right" x="13" y="32" width="78" height="18" />
+      </frame>
+      <frame id="2001:25572" name="Icon/chevron-down" x="1536" y="0" width="104" height="50">
+        <symbol id="2001:8581" name="Icon/chevron-down" x="40" y="0" width="24" height="24" />
+        <text id="2001:25571" name="chevron-down" x="10.5" y="32" width="83" height="18" />
+      </frame>
+      <frame id="2001:25574" name="Icon/more" x="0" y="74" width="104" height="50">
+        <symbol id="2001:8584" name="Icon/more" x="40" y="0" width="24" height="24" />
+        <text id="2001:25573" name="more" x="37" y="32" width="30" height="18" />
+      </frame>
+      <frame id="2001:25576" name="Icon/receipt" x="128" y="74" width="104" height="50">
+        <symbol id="2001:8588" name="Icon/receipt" x="40" y="0" width="24" height="24" />
+        <text id="2001:25575" name="receipt" x="32" y="32" width="40" height="18" />
+      </frame>
+      <frame id="2001:25578" name="Icon/scan" x="256" y="74" width="104" height="50">
+        <symbol id="2001:8595" name="Icon/scan" x="40" y="0" width="24" height="24" />
+        <text id="2001:25577" name="scan" x="39" y="32" width="26" height="18" />
+      </frame>
+      <frame id="2001:25580" name="Icon/plane" x="384" y="74" width="104" height="50">
+        <symbol id="2001:8598" name="Icon/plane" x="40" y="0" width="24" height="24" />
+        <text id="2001:25579" name="plane" x="36.5" y="32" width="31" height="18" />
+      </frame>
+      <frame id="2001:25582" name="Icon/cake" x="512" y="74" width="104" height="50">
+        <symbol id="2001:8605" name="Icon/cake" x="40" y="0" width="24" height="24" />
+        <text id="2001:25581" name="cake" x="39" y="32" width="26" height="18" />
+      </frame>
+      <frame id="2001:25584" name="Icon/gift" x="640" y="74" width="104" height="50">
+        <symbol id="2001:8611" name="Icon/gift" x="40" y="0" width="24" height="24" />
+        <text id="2001:25583" name="gift" x="42.5" y="32" width="19" height="18" />
+      </frame>
+      <frame id="2001:25586" name="Icon/utensils" x="768" y="74" width="104" height="50">
+        <symbol id="2001:8616" name="Icon/utensils" x="40" y="0" width="24" height="24" />
+        <text id="2001:25585" name="utensils" x="30" y="32" width="44" height="18" />
+      </frame>
+      <frame id="2001:25588" name="Icon/car" x="896" y="74" width="104" height="50">
+        <symbol id="2001:8622" name="Icon/car" x="40" y="0" width="24" height="24" />
+        <text id="2001:25587" name="car" x="43" y="32" width="18" height="18" />
+      </frame>
+      <frame id="2001:25590" name="Icon/ticket" x="1024" y="74" width="104" height="50">
+        <symbol id="2001:8626" name="Icon/ticket" x="40" y="0" width="24" height="24" />
+        <text id="2001:25589" name="ticket" x="36" y="32" width="32" height="18" />
+      </frame>
+      <frame id="2001:25592" name="Icon/cart" x="1152" y="74" width="104" height="50">
+        <symbol id="2001:8631" name="Icon/cart" x="40" y="0" width="24" height="24" />
+        <text id="2001:25591" name="cart" x="40.5" y="32" width="23" height="18" />
+      </frame>
+      <frame id="2001:25594" name="Icon/backspace" x="1280" y="74" width="104" height="50">
+        <symbol id="2001:8636" name="Icon/backspace" x="40" y="0" width="24" height="24" />
+        <text id="2001:25593" name="backspace" x="22.5" y="32" width="59" height="18" />
+      </frame>
+      <frame id="2001:25596" name="Icon/mail" x="1408" y="74" width="104" height="50">
+        <symbol id="2001:8640" name="Icon/mail" x="40" y="0" width="24" height="24" />
+        <text id="2001:25595" name="mail" x="40" y="32" width="24" height="18" />
+      </frame>
+      <frame id="2001:25598" name="Icon/link" x="1536" y="74" width="104" height="50">
+        <symbol id="2001:8644" name="Icon/link" x="40" y="0" width="24" height="24" />
+        <text id="2001:25597" name="link" x="41.5" y="32" width="21" height="18" />
+      </frame>
+      <frame id="2001:25600" name="Icon/moon" x="0" y="148" width="104" height="50">
+        <symbol id="2001:8647" name="Icon/moon" x="40" y="0" width="24" height="24" />
+        <text id="2001:25599" name="moon" x="35.5" y="32" width="33" height="18" />
+      </frame>
+      <frame id="2001:25602" name="Icon/log-out" x="128" y="148" width="104" height="50">
+        <symbol id="2001:8652" name="Icon/log-out" x="40" y="0" width="24" height="24" />
+        <text id="2001:25601" name="log-out" x="31" y="32" width="42" height="18" />
+      </frame>
+      <frame id="2001:25604" name="Icon/percent" x="256" y="148" width="104" height="50">
+        <symbol id="2001:8657" name="Icon/percent" x="40" y="0" width="24" height="24" />
+        <text id="2001:25603" name="percent" x="30" y="32" width="44" height="18" />
+      </frame>
+      <frame id="2001:25606" name="Icon/pencil" x="384" y="148" width="104" height="50">
+        <symbol id="2001:8661" name="Icon/pencil" x="40" y="0" width="24" height="24" />
+        <text id="2001:25605" name="pencil" x="35" y="32" width="34" height="18" />
+      </frame>
+      <frame id="2001:25608" name="Icon/alert" x="512" y="148" width="104" height="50">
+        <symbol id="2001:8666" name="Icon/alert" x="40" y="0" width="24" height="24" />
+        <text id="2001:25607" name="alert" x="39" y="32" width="26" height="18" />
+      </frame>
+      <frame id="2001:25610" name="Icon/clock" x="640" y="148" width="104" height="50">
+        <symbol id="2001:8670" name="Icon/clock" x="40" y="0" width="24" height="24" />
+        <text id="2001:25609" name="clock" x="37" y="32" width="30" height="18" />
+      </frame>
+      <frame id="2001:25612" name="Icon/cash" x="768" y="148" width="104" height="50">
+        <symbol id="2001:8675" name="Icon/cash" x="40" y="0" width="24" height="24" />
+        <text id="2001:25611" name="cash" x="39" y="32" width="26" height="18" />
+      </frame>
+      <frame id="2001:25614" name="Icon/bank" x="896" y="148" width="104" height="50">
+        <symbol id="2001:8679" name="Icon/bank" x="40" y="0" width="24" height="24" />
+        <text id="2001:25613" name="bank" x="38" y="32" width="28" height="18" />
+      </frame>
+      <frame id="2001:25616" name="Icon/calendar" x="1024" y="148" width="104" height="50">
+        <symbol id="2001:8683" name="Icon/calendar" x="40" y="0" width="24" height="24" />
+        <text id="2001:25615" name="calendar" x="27.5" y="32" width="49" height="18" />
+      </frame>
+      <frame id="2001:25618" name="Icon/star" x="1152" y="148" width="104" height="50">
+        <symbol id="2001:8686" name="Icon/star" x="40" y="0" width="24" height="24" />
+        <text id="2001:25617" name="star" x="41" y="32" width="22" height="18" />
+      </frame>
+      <frame id="2001:25620" name="Icon/arrow-in" x="1280" y="148" width="104" height="50">
+        <symbol id="2001:8690" name="Icon/arrow-in" x="40" y="0" width="24" height="24" />
+        <text id="2001:25619" name="arrow-in" x="27.5" y="32" width="49" height="18" />
+      </frame>
+      <frame id="2001:25622" name="Icon/arrow-out" x="1408" y="148" width="104" height="50">
+        <symbol id="2001:8694" name="Icon/arrow-out" x="40" y="0" width="24" height="24" />
+        <text id="2001:25621" name="arrow-out" x="23" y="32" width="58" height="18" />
+      </frame>
+      <frame id="2001:25624" name="Icon/swap" x="1536" y="148" width="104" height="50">
+        <symbol id="2001:8700" name="Icon/swap" x="40" y="0" width="24" height="24" />
+        <text id="2001:25623" name="swap" x="37" y="32" width="30" height="18" />
+      </frame>
+      <frame id="2001:25626" name="Icon/zap" x="0" y="222" width="104" height="50">
+        <symbol id="2001:8703" name="Icon/zap" x="40" y="0" width="24" height="24" />
+        <text id="2001:25625" name="zap" x="42" y="32" width="20" height="18" />
+      </frame>
+      <frame id="2001:25628" name="Icon/trash" x="128" y="222" width="104" height="50">
+        <symbol id="2001:8708" name="Icon/trash" x="40" y="0" width="24" height="24" />
+        <text id="2001:25627" name="trash" x="37.5" y="32" width="29" height="18" />
+      </frame>
+      <frame id="2001:25630" name="Icon/shield" x="256" y="222" width="104" height="50">
+        <symbol id="2001:8712" name="Icon/shield" x="40" y="0" width="24" height="24" />
+        <text id="2001:25629" name="shield" x="35" y="32" width="34" height="18" />
+      </frame>
+    </frame>
+  </frame>
+</canvas>

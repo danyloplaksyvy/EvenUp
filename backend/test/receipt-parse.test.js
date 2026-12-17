@@ -46,7 +46,7 @@ test("POST /v1/receipts/parse calls OpenAI and returns strict receipt JSON", asy
         currencyHint: "EUR"
       },
       {
-        "X-EvenUp-Request-Id": "receipt-scan-test"
+        "X-Setry-Request-Id": "receipt-scan-test"
       }
     ),
     {

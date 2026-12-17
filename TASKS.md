@@ -1,4 +1,7 @@
-# EvenUp MVP Tasks
+# Setry MVP Tasks
+
+This is the task list for the pitch-ready MVP and is kept for history. Current work follows
+`docs/REDESIGN_V2_PLAN.md`, one approved phase and step at a time.
 
 ## Working rules
 
@@ -7,7 +10,8 @@
 - Prefer small, reviewable changes.
 - Run the most specific relevant validation command before claiming a task is done.
 - Calculation-related changes require domain unit tests.
-- Guest-view work must follow `API_CONTRACT.md`, `DESIGN_SYSTEM.md`, and `docs/design/STITCH_REFERENCE.md`.
+- Guest-view work must follow `API_CONTRACT.md`, and `DESIGN_SYSTEM.md` (Figma is the design source of truth).
+- Friends work is post-MVP and follows `PRD_FRIENDS.md` plus `TASK_FRIENDS_IMPLEMENTATION.md`.
 
 ## Foundation
 
@@ -17,7 +21,7 @@ Goal: Keep repo planning docs present and internally consistent.
 
 Done when:
 
-- `AGENTS.md`, `MVP_SCOPE.md`, `ARCHITECTURE.md`, `CALCULATIONS.md`, `API_CONTRACT.md`, `DESIGN_SYSTEM.md`, `TASKS.md`, and `docs/design/STITCH_REFERENCE.md` agree on MVP behavior.
+- `AGENTS.md`, `MVP_SCOPE.md`, `ARCHITECTURE.md`, `CALCULATIONS.md`, `API_CONTRACT.md`, `DESIGN_SYSTEM.md`, and `TASKS.md` agree on MVP behavior.
 
 ### T001 - Verify Android project baseline
 
@@ -180,7 +184,7 @@ Goal: `GET /v1/expenses/:shareId` returns saved payloads by share ID.
 
 Requirements:
 
-- Protected rows require a remembered guest-access cookie or `X-EvenUp-Guest-Passcode`.
+- Protected rows require a remembered guest-access cookie or `X-Setry-Guest-Passcode`.
 - Legacy rows without passcode metadata remain public.
 
 Validation:
@@ -278,12 +282,12 @@ Validation:
 
 ### T061 - Implement base guest web page
 
-Goal: `GET /e/:shareId` renders a mobile-first, read-only page using the guest Stitch reference.
+Goal: `GET /e/:shareId` renders a mobile-first, read-only page using the Figma `ui v2` guest screens.
 
 Requirements:
 
 - No payment UI.
-- White/black premium style.
+- Visual style from the Figma design system and `ui v2` page.
 - Show expense title, merchant/date/total, payer, settlement summary, and participant overview.
 
 Validation:
@@ -421,8 +425,7 @@ Validation:
 
 Use:
 
-- `docs/design/stitch/new_expense/screen.png`
-- `docs/design/stitch/new_expense/code.html`
+- Figma `ui v2`: new expense screen
 
 The primary action is the multiline AI composer. Keep scan and manual actions below it, remove example chips/privacy card, and implement text/voice, clarification, offline, retry, cancellation, defaults, and discard/regeneration confirmation states.
 
@@ -440,29 +443,26 @@ Validation:
 
 Use:
 
-- `docs/design/stitch/receipt_scan/code.html`
+- Figma `ui v2`: receipt scan screen
 - `DESIGN_SYSTEM.md`
 
 ### T072 - Implement Manual Receipt Entry screen
 
 Use:
 
-- `docs/design/stitch/manual_entry/screen.png`
-- `docs/design/stitch/manual_entry/code.html`
+- Figma `ui v2`: manual entry screen
 
 ### T073 - Implement Receipt Review screen
 
 Use:
 
-- `docs/design/stitch/receipt_review/screen.png`
-- `docs/design/stitch/receipt_review/code.html`
+- Figma `ui v2`: receipt review screen
 
 ### T080 - Implement Choose People screen
 
 Use:
 
-- `docs/design/stitch/choose_people/screen.png`
-- `docs/design/stitch/choose_people/code.html`
+- Figma `ui v2`: choose people screen
 
 ### T081 - Implement saved participant names
 
@@ -472,8 +472,7 @@ Goal: Store reusable local participant names with DataStore.
 
 Use:
 
-- `docs/design/stitch/assign_items/screen.png`
-- `docs/design/stitch/assign_items/code.html`
+- Figma `ui v2`: assign items screen
 
 ### T091 - Implement full item assignment UI
 
@@ -487,8 +486,7 @@ Goal: Support quantity/unit-based item assignment.
 
 Use:
 
-- `docs/design/stitch/item_split/screen.png`
-- `docs/design/stitch/item_split/code.html`
+- Figma `ui v2`: item split screen
 
 ### T094 - Implement shared/custom/percentage split UI
 
@@ -498,15 +496,13 @@ Goal: Support all MVP split modes with inline validation.
 
 Use:
 
-- `docs/design/stitch/fees_allocation/screen.png`
-- `docs/design/stitch/fees_allocation/code.html`
+- Figma `ui v2`: fees allocation screen
 
 ### T101 - Implement Review Expense screen
 
 Use:
 
-- `docs/design/stitch/review_expense/screen.png`
-- `docs/design/stitch/review_expense/code.html`
+- Figma `ui v2`: review expense screen
 
 Expand it for AI drafts with original description, pricing mode, editable facts/items, people, assignments/base split, fees/discounts, review flags, and direct editor-return navigation.
 
@@ -518,8 +514,7 @@ Goal: Show expandable calculation details before save.
 
 Use:
 
-- `docs/design/stitch/expense_saved/screen.png`
-- `docs/design/stitch/expense_saved/code.html`
+- Figma `ui v2`: expense saved screen
 
 Also include the generated four-letter guest passcode.
 
@@ -539,7 +534,12 @@ Goal: Import receipt images from gallery.
 
 Use:
 
-- `docs/design/stitch/validation_states/screen.png`
-- `docs/design/stitch/validation_states/code.html`
+- Figma `ui v2`: validation states screen
 
 Goal: Polish empty states, validation, network errors, save failures, and loading states for the primary demo flow.
+
+### T130 - Deliver accepted Activity and transient Add flow
+
+Follow `PRD_ACTIVITY.md` and `TASK_ACTIVITY_IMPLEMENTATION.md`: implement the Friends/Add/Activity
+shell, stale-while-revalidate loading, durable Activity projection, account-scoped offline cache,
+read-only authenticated expense detail, and server-side Google-avatar synchronization.

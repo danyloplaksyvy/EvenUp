@@ -2,27 +2,44 @@
 
 ## Project
 
-EvenUp is an Android-only shared expense MVP.
+Setry is an Android-only app for splitting shared expenses with friends.
 
-The app lets a user describe an expense by English text or local speech transcription, scan a receipt, or enter it manually; review and edit the structured data; allocate the expense; save it; and create a passcode-gated read-only share link.
+A user adds an expense by typing the amount, scanning a receipt, typing the items, or describing
+it by English text or local speech transcription; chooses who paid and how to split it; saves
+it; and shares a passcode-gated read-only link with anyone not on Setry. Signed-in users keep
+balances with their Setry friends and settle up by recording payments made outside the app.
 
-## Current MVP goal
+The pitch-ready MVP (`MVP_SCOPE.md`) is the baseline. Redesign v2 (`docs/REDESIGN_V2_PLAN.md`)
+is the active delivery and follows the Figma `ux v2` flow.
 
-Build a fully functional pitch-ready MVP with scalable architecture.
+## Main flow (Redesign v2)
 
-Primary demo flow:
+1. Open the app on Home.
+2. Tap **+** to open Amount: type the total, currency, name and date.
+   Alternatives from Amount: Scan receipt (then Items found), Type the items, or Describe it
+   (AI text or voice, with clarification).
+3. Split: who paid, then Equally, Amount, Percent, or Items (per-item and per-fee options).
+4. Save expense.
+5. Saved: share the guest link and four-letter passcode with someone not on Setry.
+6. A guest opens the passcode-gated link.
+7. Signed-in friends see balances and can settle up (Phase 3).
 
-1. Open app.
-2. Describe by text/voice, scan a receipt, or enter manually.
-3. Clarify and review structured expense details.
-4. Add participants.
-5. Choose payer.
-6. Assign items.
-7. Allocate fees.
-8. Review settlement.
-9. Save expense.
-10. Review/share guest link and four-letter passcode.
-11. Open passcode-gated guest link.
+## Active post-MVP Friends and Activity delivery
+
+The accepted Friends release extends the MVP without changing the anonymous manual and guest
+sharing paths. Friends implementation work must also read:
+
+- `PRD_FRIENDS.md`
+- `TASK_FRIENDS_IMPLEMENTATION.md`
+- `PRD_ACTIVITY.md`
+- `TASK_ACTIVITY_IMPLEMENTATION.md`
+- `PRODUCTION_ARCHITECTURE.md`
+
+For this delivery, Friends, requests, blocks, invitation links, linked expense participants,
+Activity, read-only authenticated expense detail, Google avatar synchronization, and the minimum
+authenticated v2 expense-save foundation are in scope. The MVP scope document
+continues to describe the pitch-ready baseline; it is not a prohibition on this accepted
+post-MVP release.
 
 ## Read these project references before implementation
 
@@ -34,13 +51,11 @@ Before making implementation decisions, read:
 - `API_CONTRACT.md`
 - `DESIGN_SYSTEM.md`
 - `TASKS.md`
-- `docs/design/STITCH_REFERENCE.md`
 
-For UI work, also inspect the relevant folder under:
-
-- `docs/design/stitch/`
-
-The Stitch HTML and PNG files are design references only. Do not copy the HTML directly into production Android code. Implement native Jetpack Compose screens using project design system components.
+For UI work, the Figma file **SPLIT PAY** (`3PRXWpVbe3JStiSAfcODyc`) is the design source of
+truth: the `design system`, `ui v2`, and `ux v2` pages. Token snapshots live in
+`docs/design/figma/`. Figma reference code is never production code. Implement native Jetpack
+Compose screens using project design system components.
 
 ## Architecture rules
 
@@ -49,7 +64,7 @@ Use multi-module Clean Architecture with API/implementation separation.
 The app module is the composition root.
 
 Feature modules own UI, ViewModels, UI state, and UI events.
-Domain modules own business rules, validation, split calculation, fee allocation, rounding, and settlement logic.
+Domain modules own business rules, validation, split calculation, fee allocation, rounding, settlement, balance, and currency conversion logic.
 Data modules own network, local persistence, DTOs, repositories, and mappers.
 Core modules provide shared infrastructure through stable APIs.
 
@@ -96,6 +111,7 @@ Use:
 
 - Cloudflare Worker
 - Cloudflare D1
+- PostgreSQL through Cloudflare Hyperdrive for accounts, Friends, and authenticated expenses
 - OpenAI API only from the Worker, never from Android directly
 
 Required backend endpoints:
@@ -109,6 +125,10 @@ POST /e/:shareId/access
 GET /e/:shareId
 ```
 
+These are the anonymous v1 routes. Signed-in features use the v2 routes listed in
+`API_CONTRACT.md` and `PRODUCTION_ARCHITECTURE.md` (accounts, friends, activity, expenses, and
+from Redesign v2 Phase 3 balances, payments, exchange rates, contacts matching and push).
+
 ## Money rules
 
 Never use Float or Double for money.
@@ -121,6 +141,11 @@ Stable participant order:
 1. Payer first if included.
 2. Then participant creation order.
 
+Expenses and payments are stored in their own currency. Currency conversion is for display
+only: a friend's total is converted to the user's default currency at the latest daily rate,
+using fixed-point integer rates and half-even rounding. A payment stores the rate it was
+converted at, so recorded history never changes when rates move. See `CALCULATIONS.md`.
+
 Use percentage basis points for percentage splits.
 
 ```text
@@ -128,34 +153,67 @@ Use percentage basis points for percentage splits.
 2500 basis points = 25 percent
 ```
 
+## Active Redesign v2 delivery
+
+The accepted Redesign v2 (`docs/REDESIGN_V2_PLAN.md`) follows the Figma `ux v2` / `ui v2` flow and
+brings these into scope, phase by phase:
+
+- Groups
+- Balances across expenses and Settle up by recording a cash or bank payment (no money moves)
+- Notifications: in-app notes in Activity and push notifications (for example, a note asking a
+  friend to confirm a recorded payment)
+- Payment reminders, sent only as push notifications (see the rules below)
+- Finding friends from contacts by matching them with Setry accounts (opt-in, hashed; see the
+  privacy rules below)
+- Showing a friend's balance as one total converted to the user's default currency
+- PRO screen and gating (billing is a separate decision)
+- Activity chips and filter sheet
+
+The AI text/voice input and the passcode-gated guest share link stay, as described in the plan.
+Work only on the phase that has been approved, and only on the approved step within it.
+
 ## Product scope rules
 
 Do not implement out-of-scope features:
 
-- Groups
-- Friends/social graph
-- In-app payments
-- Expense history screen
-- Contacts import
-- Notifications
-- Payment reminders
-- Multi-expense settlement
+- In-app payments, payment links, or bank integration (no money moves through Setry)
+- Reminders by email, SMS or any channel other than push notifications, and automatic or
+  scheduled reminders
 - Editing finalized expenses after save
+- Email-code sign-in until its separate task is approved
 
-Participants are temporary names, not friends.
-Saved participants are local reusable names only.
+Expense participants may be linked only to the authenticated user or an active mutual friend.
+Manual guests and saved local reusable names remain supported and must never be auto-linked by
+matching text.
+
+Balances, payments and reminders:
+
+- Balances count only signed-in (v2) expenses where both the payer and the other person are
+  Setry accounts. Guests and anonymous shares have no balance.
+- A recorded payment counts as soon as it is saved. The other person can confirm it or mark it
+  "Not received", which undoes it; the person who recorded it can undo it.
+- Reminders are sent only when the friend owes the user, only by push notification, at most one
+  per friend per 24 hours, and never automatically.
+
+Contacts:
+
+- Contacts matching is opt-in on both sides: users choose to be findable, and the app asks for
+  the contacts permission with a clear explanation first.
+- Contact emails are normalized (trimmed, lowercased) and hashed with SHA-256 on the device;
+  only the hashes leave it. The server applies its own keyed hash (a Worker secret, never in the
+  app) before comparing them with findable users, and stores none of them.
 
 ## UI rules
 
-Use `DESIGN_SYSTEM.md` and `docs/design/STITCH_REFERENCE.md` as the design source of truth.
+Figma (`design system`, `ui v2`, `ux v2` pages) is the design source of truth; `DESIGN_SYSTEM.md`
+summarizes it and holds the behavior rules.
 Use the project design system components.
-Do not hardcode colors inside feature screens.
-Use a white/black premium fintech visual direction.
-Use subtle green only for success states.
+Do not hardcode colors, sizes, or fonts inside feature screens; use design system tokens.
+Follow the Figma visual direction: green brand, near-white canvas, Rubik and Lato, mascot cast.
 Use bottom sheets for complex item split configuration.
 Keep screens focused on one task.
 
-The generated Stitch export is a reference, not production source. Use it to match layout, hierarchy, spacing, tone, and screen states. Implement the UI in native Compose.
+Match Figma layout, hierarchy, spacing, tone, and screen states. Implement the UI in native Compose.
 
 Saved/share UI must show the generated four-letter guest passcode near the share link and use share text that includes both values separately.
 Guest web UI must be read-only, passcode-gated for new shares, and person-first: selecting or expanding a participant shows their item shares, fee shares, discount credits, paid amount, total share, and settlement result.
@@ -187,6 +245,9 @@ Minimum domain test coverage:
 - Final settlement calculation
 - Invalid assignment blocks save
 - Invalid fee allocation blocks save
+- Balance between two friends across expenses and payments, per currency
+- Currency conversion with half-even rounding
+- Payment undo and "Not received" restore the previous balance
 
 ## Implementation behavior
 

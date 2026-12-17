@@ -1,7 +1,8 @@
 plugins {
-    id("evenup.kotlin.library")
+    id("setry.kotlin.library")
 }
 
 dependencies {
+    api(project(":core:model"))
     testImplementation(libs.junit)
 }

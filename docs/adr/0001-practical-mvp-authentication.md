@@ -54,7 +54,7 @@ Trade-offs:
 - There is no account profile, history, cross-device ownership, email sign-in, account
   deletion workflow, or provider recovery in the MVP.
 - Firebase `sub` is sufficient only for the narrow cost boundary; future product data must
-  map it to an internal EvenUp UUID.
+  map it to an internal Setry UUID.
 - Anonymous expense shares are not claimable by the signed-in identity.
 
 ## Revisit criteria

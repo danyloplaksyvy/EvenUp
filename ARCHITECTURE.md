@@ -1,4 +1,4 @@
-# EvenUp Architecture
+# Setry Architecture
 
 ## Required architecture
 
@@ -187,6 +187,16 @@ Each screen should define:
 
 Navigation 3 must install saveable-state and ViewModel-store entry decorators. AI composer and editor ViewModels are created through explicit factories using dependencies supplied by the Hilt-injected navigation installer, so their lifetime follows the navigation entry without adding a Hilt Compose dependency.
 
+The application shell has two top-level destinations with independent Navigation 3 back stacks:
+`Friends` and `Activity`. Friends is the start and exit destination. `Add` is a centered button,
+never a selected tab, and creates a fresh transient expense-flow stack over the selected tab. The
+bottom bar is hidden for the whole expense flow. Closing restores the exact underlying screen;
+Back pops expense steps, invokes guarded Close at its root, moves Activity root to Friends, and
+exits from Friends root. Each persistent and transient stack owns separately decorated entries so
+saveable state and ViewModels survive tab changes.
+Invitation App Links construct a synthetic Friends stack so that Back always has a useful in-app
+destination. Profile is opened from either root and pops back to the originating stack.
+
 AI input state is persisted in DataStore through `AiExpenseSessionRepository`. The Worker interpretation call is stateless: every clarification sends prior extraction and history, while Android domain logic owns readiness, question ordering, defaults, participant matching, total-only allocation, and final validation.
 
 ## Domain use cases
@@ -246,18 +256,25 @@ receipt repositories receive the authenticated v2 adapter.
 `:feature:account` owns contextual Google sign-in plus optional Friends-ready profile setup.
 AI and receipt routes continue to authorize the verified Firebase subject without requiring
 profile activation. Friends and future social routes use `RequireRegisteredAccountUseCase`,
-which resolves Firebase `sub` to a PostgreSQL-owned internal EvenUp UUID.
+which resolves Firebase `sub` to a PostgreSQL-owned internal Setry UUID.
 
 Before activation, display name, email, and HTTPS photo URL remain ephemeral Firebase session
 presentation. Activation sends only a user-confirmed display name, normalized username,
 legal versions, and photo-consent boolean. Email is never stored or sent. When consented, the
 Worker obtains the verified Google photo claim itself and copies it once into private R2.
 
-Room caches only server profile metadata, with mandatory internal-account ownership. It is
+Room caches server profile and social metadata, with mandatory internal-account ownership. It is
 excluded from backup, locked on sign-out/unresolved identity, and clears the previous owner's
 server cache before another account is exposed. Draft and saved-participant persistence remain
-separate. Email links, editable uploads, provider linking, Friends graph, history, and expense
-ownership remain deferred to `PRODUCTION_ARCHITECTURE.md`.
+separate. The accepted Friends release adds the social modules and minimum authenticated expense
+ownership described by `PRD_FRIENDS.md`; email links, editable uploads, provider linking, and
+history UI remain deferred to `PRODUCTION_ARCHITECTURE.md`.
+
+A friend-to-expense handoff stores only the selected internal user ID in an in-memory composition
+service. Choose People resolves that ID again from the current owner's social repository before it
+creates a linked participant. Sign-out and account switching convert every linked participant in
+the open draft to its immutable guest snapshot before the previous social cache is locked and
+cleared, preserving item and fee allocations.
 
 Guest passcode rules:
 
@@ -284,8 +301,11 @@ The guest page should be person-first. A participant row expands to show the exa
 
 ## Post-pitch feature split
 
-For MVP speed, keep all screens in `:feature:expense-flow:impl`.
-After the pitch, split it into:
+Redesign v2 added `:feature:home` and `:feature:groups`; the Add expense screens stay in
+`:feature:expense-flow:impl` (Amount, Split, Scan, Items found, Type the items, Describe it,
+Saved). Phase 3 adds `:domain:balance` and `:data:balance` (api/impl) for balances, payments and
+currency conversion, and push notifications behind a `:core` api/impl pair. An earlier idea was
+to split the expense flow into:
 
 ```text
 :feature:new-expense
@@ -305,16 +325,14 @@ After the pitch, split it into:
 The design reference files live in:
 
 ```text
-docs/design/STITCH_REFERENCE.md
-docs/design/stitch/
-docs/design/original_refs/
+docs/design/figma/
 ```
 
 Architecture rule:
 
 - Design reference files are documentation only.
 - Feature modules must not import or depend on files from `docs/`.
-- Stitch HTML must not be copied into production Android code.
+- Figma reference code must not be copied into production Android code.
 - Implement native Compose screens using `:core:designsystem` components.
 
 For UI implementation, use this dependency direction:
@@ -326,3 +344,28 @@ For UI implementation, use this dependency direction:
 ```
 
 Do not introduce feature-to-design-file runtime dependencies.
+
+## Account resolution and shell state
+
+`AccountSessionState` is the source of truth for whether Friends can open. Its failure state owns
+a stable domain reason (`AppAttestation`, `Network`, `ServiceUnavailable`, `InvalidResponse`, or
+`Unknown`); UI code must not infer sign-out from an HTTP or infrastructure failure. Only an absent
+Firebase identity or a verified `401` resolves to `SignedOut`.
+
+`:data:account:impl` owns a single-flight `/v2/account` resolution. A forced resolution refreshes
+both Firebase ID and App Check credentials. `:feature:account` awaits that result after Google
+authentication, while `:feature:friends` maps it to its sealed access presentation.
+
+The app composition root owns `AppShellViewModel`. It observes the active account plus owner-scoped
+cached request/Activity counts and coordinates a single foreground account/social/Activity
+refresh. `MainActivity` contains no direct repository queries. `:feature:expense-flow:impl` owns
+the close coordinator and meaningful-draft discard policy.
+
+## Activity projection and cache
+
+`:domain:activity`, `:data:activity`, and `:feature:activity` use API/implementation boundaries.
+PostgreSQL activity is a retryable projection of committed v2 expense and social mutations, not a
+dependency of their transactions. Opaque keyset cursors and a monotonic account watermark provide
+stable pagination and exact unread counts. Android Room stores the owner-scoped feed, pagination,
+seen state, and last successful sync. Authenticated expense reads map immutable server snapshots to
+`SavedExpense`; UI renders those values without invoking calculation rules.

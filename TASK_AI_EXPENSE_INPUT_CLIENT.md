@@ -4,7 +4,7 @@
 
 Add a faster way to create a shared expense from natural-language text or voice on the existing **Add expense** screen.
 
-The user describes the expense in their own words. EvenUp extracts the relevant details, asks for missing information when necessary, shows a complete editable preview, and saves only after explicit confirmation.
+The user describes the expense in their own words. Setry extracts the relevant details, asks for missing information when necessary, shows a complete editable preview, and saves only after explicit confirmation.
 
 This document defines product behavior and client-side requirements only. Implementation details are intentionally left to Codex.
 

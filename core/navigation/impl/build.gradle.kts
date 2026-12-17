@@ -1,5 +1,5 @@
 plugins {
-    id("evenup.android.library")
+    id("setry.android.library")
 }
 
 kotlin {
@@ -10,4 +10,5 @@ kotlin {
 
 dependencies {
     implementation(project(":core:navigation:api"))
+    testImplementation(libs.junit)
 }
