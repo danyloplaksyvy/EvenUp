@@ -112,6 +112,10 @@ enum class SetryCharacter(
     companion object {
         /** Deterministic character for a stable key, for people who have not picked one. */
         fun forKey(key: String): SetryCharacter = entries[key.hashCode().mod(entries.size)]
+
+        /** The character a person picked ([pickedKey], a name such as "CLOVER"), else one from [userId]. */
+        fun forPerson(pickedKey: String?, userId: String): SetryCharacter =
+            pickedKey?.let { key -> entries.firstOrNull { it.name.equals(key, ignoreCase = true) } } ?: forKey(userId)
     }
 }
 

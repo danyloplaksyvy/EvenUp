@@ -11,6 +11,16 @@
     <string name="activity_empty">Your expense and friendship activity will appear here.</string>
     <string name="activity_load_more">Load more</string>
     <string name="activity_expense_created">Expense saved: %1$s</string>
+    <string name="activity_expense_added">%1$s added %2$s</string>
+    <string name="activity_loading">Loading activity…</string>
+    <string name="activity_chip_all">All</string>
+    <string name="activity_chip_you_paid">You paid</string>
+    <string name="activity_chip_you_owe">You owe</string>
+    <string name="activity_chip_settled">Settled</string>
+    <string name="activity_no_matches">Nothing here for these filters.</string>
+    <string name="activity_clear_filters">Clear filters</string>
+    <string name="activity_today">Today</string>
+    <string name="activity_yesterday">Yesterday</string>
     <string name="activity_request_received">%1$s sent you a friend request</string>
     <string name="activity_payment_recorded_they_paid">%1$s recorded paying you</string>
     <string name="activity_payment_recorded_you_paid">%1$s recorded that you paid them</string>
