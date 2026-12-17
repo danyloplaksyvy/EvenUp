@@ -45,6 +45,7 @@ internal data class ActivityEventEntity(
     val paymentStatus: String? = null,
     val paymentYouPaid: Boolean? = null,
     val paymentRecordedByYou: Boolean? = null,
+    val groupName: String? = null,
 )
 
 @Entity(tableName = "activity_feed_state")
@@ -132,7 +133,7 @@ internal interface ActivityDao {
 
 @Database(
     entities = [ActivityEventEntity::class, ActivityFeedStateEntity::class, ActivityCacheSessionEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 internal abstract class ActivityDatabase : RoomDatabase() {
@@ -197,6 +198,7 @@ private fun ActivityEventEntity.toDomain(): ActivityEvent = ActivityEvent(
         } else {
             ActivityTarget.Unavailable
         }
+        "GROUP" -> targetId?.let { ActivityTarget.Group(it) } ?: ActivityTarget.Unavailable
         else -> ActivityTarget.Unavailable
     },
     occurredAtEpochMillis = occurredAtEpochMillis,
@@ -204,6 +206,7 @@ private fun ActivityEventEntity.toDomain(): ActivityEvent = ActivityEvent(
     expenseAmountMinor = expenseAmountMinor,
     expenseCurrency = expenseCurrency,
     expenseDate = expenseDate,
+    groupName = groupName,
     payment = paymentAmountMinor?.let { amount ->
         val status = paymentStatus?.let { runCatching { ActivityPaymentStatus.valueOf(it) }.getOrNull() }
         if (paymentCurrency == null || status == null) {

@@ -254,6 +254,11 @@ private fun eventCopy(event: ActivityEvent): String = when (event.type) {
         R.string.activity_payment_not_received,
         event.actor?.displayName.orEmpty(),
     )
+    ActivityEventType.GROUP_MEMBER_ADDED -> stringResource(
+        R.string.activity_group_member_added,
+        event.actor?.displayName.orEmpty(),
+        event.groupName.orEmpty(),
+    )
 }
 
 @Composable

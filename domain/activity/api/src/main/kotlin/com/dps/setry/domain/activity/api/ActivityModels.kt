@@ -16,6 +16,8 @@ enum class ActivityEventType {
     PAYMENT_CONFIRMED,
     PAYMENT_UNDONE,
     PAYMENT_NOT_RECEIVED,
+    /** Someone added the viewer to a group (Redesign v2 Phase 4). */
+    GROUP_MEMBER_ADDED,
 }
 
 data class ActivityActor(
@@ -30,6 +32,8 @@ sealed interface ActivityTarget {
     data class FriendProfile(val userId: UserId) : ActivityTarget
     /** A payment between the viewer and [friendUserId]; opens that friend's balance. */
     data class Payment(val paymentId: String, val friendUserId: UserId) : ActivityTarget
+    /** A group the viewer is still a member of; opens the group. */
+    data class Group(val groupId: String) : ActivityTarget
     data object Unavailable : ActivityTarget
 }
 
@@ -63,6 +67,7 @@ data class ActivityEvent(
     val expenseCurrency: String? = null,
     val expenseDate: String? = null,
     val payment: ActivityPayment? = null,
+    val groupName: String? = null,
 )
 
 data class ActivityFeed(

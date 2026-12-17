@@ -141,6 +141,7 @@ private data class ActivityEventDto(
     val occurredAt: String,
     val expense: ActivityExpenseDto? = null,
     val payment: ActivityPaymentDto? = null,
+    val group: ActivityGroupDto? = null,
 ) {
     fun toEntity(owner: UserId) = ActivityEventEntity(
         ownerUserId = owner.value,
@@ -162,6 +163,7 @@ private data class ActivityEventDto(
         paymentStatus = payment?.status,
         paymentYouPaid = payment?.direction?.let { it == "YOU_PAID" },
         paymentRecordedByYou = payment?.recordedByYou,
+        groupName = group?.name,
     )
 }
 
@@ -188,4 +190,5 @@ private val KNOWN_EVENT_TYPES = ActivityEventType.entries.map { it.name }.toSet(
     val currency: String,
     val date: String? = null,
 )
+@Serializable private data class ActivityGroupDto(val id: String, val name: String)
 @Serializable private data class MarkSeenRequestDto(val cursor: String)
