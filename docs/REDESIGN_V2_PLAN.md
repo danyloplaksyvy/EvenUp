@@ -1,10 +1,10 @@
-# Redesign v2 plan (draft for approval)
+# Redesign v2 plan
 
 Source: Figma SPLIT PAY, pages `ux v2` (flows, `docs/design/figma/ux-v2-structure.xml`),
 `ui v2` (29 screens, `ui-v2-structure.xml`), and `design system` (`tokens.md`).
 
-Status: **draft**. Nothing below is implemented. Each phase is its own set of small tasks and
-needs approval before it starts.
+Status: **in delivery**. Phases 0–6 are done and merged (PRs #16–#19); Phase 7 (PRO) is next.
+Each phase is its own set of small tasks and needs approval before it starts.
 
 ## What v2 changes
 
@@ -43,7 +43,7 @@ notifications only (Phase 3).
 Each phase ships on its own branch, keeps the app working, and keeps calculation rules
 (integer minor units, deterministic rounding, stable participant order) with domain tests.
 
-### Phase 0 — Design system foundation (no product change)
+### Phase 0 — Design system foundation (no product change) (done 2026-12-15)
 
 - Tokens in `:core:designsystem` from `tokens.md`: colors, Rubik/Lato typography, spacing,
   radius, elevation.
@@ -64,7 +64,7 @@ Each phase ships on its own branch, keeps the app working, and keeps calculation
   number). The Groups tab shows an empty state with "Add a single expense"; "Create a group"
   waits for Phase 4.
 
-### Phase 2 — Add expense v2
+### Phase 2 — Add expense v2 (done 2026-12-15)
 
 - Amount screen: keypad, group preselected, name, date, "Scan receipt" entry.
 - Split screen: Paid by + Change; Equal / Amount / % / Items in one segmented control; running
@@ -213,7 +213,7 @@ Needs your decision before its step:
 - 3g (decided 2026-12-16): Firebase Messaging dependency and Cloudflare Queues approved. FCM
   uses the existing Firebase service-account secrets.
 
-### Phase 4 — Groups (backend + domain + UI)
+### Phase 4 — Groups (backend + domain + UI) (done 2026-12-17)
 
 Figma: ui v2 › 15 Groups, 16 New group, 17 Group expenses, 18 Group balances, and the group chip
 on 10 Amount; ux v2 › 17 Back in the group. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/groups` (migration 0008 applied
@@ -250,13 +250,12 @@ Steps (one commit each, checked on both devices and with backend tests):
 - 4g (done) Add expense in a group: the group chip on Amount (last group preselected), members as the
   people, and back in the group after Save.
 
-### Phase 5 — Activity and Profile
+### Phase 5 — Activity and Profile (done 2026-12-17)
 
 Figma: ui v2 › 24 Activity, 25 Activity filter, 27 Profile (from the avatar on Home). Status:
 approved 2026-12-17; done 2026-12-17 on branch `feature/activity-profile` (migration 0009 applied
-and the Worker deployed; checked on both devices). Still to do: show friends' picked characters
-on Home, Friends, Balances and Groups too (today only Activity, Profile and your own Home
-avatar use them).
+and the Worker deployed; checked on both devices). Friends' picked characters on Home, Friends,
+Balances and Groups followed in Phase 6 (6g).
 
 Decided 2026-12-17 for Phase 5:
 
@@ -286,7 +285,7 @@ Steps (one commit each, checked on both devices and with backend tests):
 - 5f Profile: character, name and email, Change character, Notifications, Currency,
   Appearance, Privacy and security (blocked users, privacy, terms, delete account), Log out.
 
-### Phase 6 — First run and sign-in
+### Phase 6 — First run and sign-in (done 2026-12-17)
 
 Figma: ui v2 › 01 Splash, 02–04 Onboarding, 05 Log in or sign up, 07 Pick your character,
 08 Home first open. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/first-run`
