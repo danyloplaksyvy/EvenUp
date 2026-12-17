@@ -1,5 +1,8 @@
 package com.dps.setry.feature.account.impl
 
+import com.dps.setry.feature.account.api.EmailCodeDestination
+import com.dps.setry.core.auth.api.CustomTokenAuthenticator
+import com.dps.setry.data.account.api.EmailCodeRepository
 import android.app.Activity
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -88,6 +91,8 @@ object AccountNavigationModule {
         firstRunRules: FirstRunRules,
         pushSwitch: PushNotificationSwitch,
         expensePreferences: AiExpensePreferencesRepository,
+        emailCodes: EmailCodeRepository,
+        customTokenAuthenticator: CustomTokenAuthenticator,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
             fun accountViewModelFactory() = AuthenticationViewModel.factory(
@@ -183,20 +188,60 @@ object AccountNavigationModule {
                 val model: AuthenticationViewModel = viewModel(factory = accountViewModelFactory())
                 val state by model.state.collectAsStateWithLifecycle()
                 val activity = LocalContext.current as Activity
+                val emailModel: EmailCodeViewModel = viewModel(
+                    factory = EmailCodeViewModel.factory(emailCodes, customTokenAuthenticator, resolveAccount),
+                )
+                val emailState by emailModel.state.collectAsStateWithLifecycle()
                 SignUpScreen(
                     state = state,
+                    email = emailState,
+                    onEmailChange = emailModel::setEmail,
+                    onSendCode = {
+                        emailModel.sendCode { email, resendAfterSeconds ->
+                            navigator.navigate(EmailCodeDestination(email, resendAfterSeconds))
+                        }
+                    },
                     termsUrl = legal.termsUrl,
                     privacyUrl = legal.privacyUrl,
                     onGoogle = {
                         model.authenticate(activity) { accountState ->
                             navigator.navigateBack()
-                            // New to Setry: set up the profile. Anyone else lands on Home.
+                            // New to Split Pay: set up the profile. Anyone else lands on Home.
                             if (accountState == AccountSessionState.ActivationRequired) {
                                 navigator.navigate(AccountSetupDestination(termsShown = true))
                             }
                         }
                     },
                     onNotNow = { navigator.navigateBack() },
+                )
+            }
+            entry<EmailCodeDestination> { destination ->
+                val model: EmailCodeViewModel = viewModel(
+                    factory = EmailCodeViewModel.factory(
+                        emailCodes,
+                        customTokenAuthenticator,
+                        resolveAccount,
+                        initialEmail = destination.email,
+                        initialResendInSeconds = destination.resendAfterSeconds,
+                    ),
+                )
+                val state by model.state.collectAsStateWithLifecycle()
+                EmailCodeScreen(
+                    state = state,
+                    onDigit = { digit ->
+                        model.typeDigit(digit) { accountState ->
+                            // Leave Check your email and Log in or sign up.
+                            navigator.navigateBack()
+                            navigator.navigateBack()
+                            // New to Split Pay: set up the profile. Anyone else lands on Home.
+                            if (accountState == AccountSessionState.ActivationRequired) {
+                                navigator.navigate(AccountSetupDestination(termsShown = true))
+                            }
+                        }
+                    },
+                    onDelete = model::deleteDigit,
+                    onResend = model::resendCode,
+                    onBack = { navigator.navigateBack() },
                 )
             }
             entry<AccountDestination> {

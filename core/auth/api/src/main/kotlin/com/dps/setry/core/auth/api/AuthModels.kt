@@ -2,6 +2,9 @@ package com.dps.setry.core.auth.api
 
 enum class AuthProviderType {
     Google,
+
+    /** Email + 6-digit code: a Firebase custom token from the Worker for a verified address. */
+    Email,
 }
 
 data class AuthIdentity(

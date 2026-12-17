@@ -10,6 +10,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.dps.setry.core.designsystem.api.SetryInput
+import com.dps.setry.core.designsystem.api.SetryButton
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.dps.setry.core.designsystem.api.SetryLightStatusBarIcons
@@ -43,8 +50,11 @@ import com.dps.setry.core.auth.api.AuthSessionState
 @Composable
 internal fun SignUpScreen(
     state: AuthenticationUiState,
+    email: EmailCodeUiState,
     termsUrl: String,
     privacyUrl: String,
+    onEmailChange: (String) -> Unit,
+    onSendCode: () -> Unit,
     onGoogle: () -> Unit,
     onNotNow: () -> Unit,
 ) {
@@ -85,11 +95,34 @@ internal fun SignUpScreen(
                     )
                     Spacer(Modifier.height(spacing.space8))
                     Text(stringResource(R.string.sign_up_body), style = SetryTheme.typography.bodyL, color = c.textSecondary)
+                    Spacer(Modifier.height(spacing.space24))
+                    SetryInput(
+                        value = email.email,
+                        onValueChange = onEmailChange,
+                        label = stringResource(R.string.sign_up_email_label),
+                        placeholder = stringResource(R.string.sign_up_email_placeholder),
+                        error = email.problem?.let { stringResource(it.message()) },
+                        enabled = !email.isBusy && !state.isBusy,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            autoCorrectEnabled = false,
+                            imeAction = ImeAction.Done,
+                        ),
+                    )
                     Spacer(Modifier.height(spacing.space20))
+                    SetryButton(
+                        text = stringResource(R.string.sign_up_send_code),
+                        onClick = onSendCode,
+                        enabled = email.canSendCode && !state.isBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(spacing.space24))
+                    OrDivider()
+                    Spacer(Modifier.height(spacing.space24))
                     AuthenticationError(state.error)
                     GoogleSignInButton(
                         onClick = onGoogle,
-                        enabled = !state.isBusy && state.session !is AuthSessionState.Resolving,
+                        enabled = !state.isBusy && !email.isBusy && state.session !is AuthSessionState.Resolving,
                     )
                     Spacer(Modifier.height(spacing.space8))
                     SetryTextButton(
@@ -103,6 +136,22 @@ internal fun SignUpScreen(
                 TermsLine(termsUrl, privacyUrl)
             }
         }
+    }
+}
+
+/** "or" between the email and Google ways in (Figma 05). */
+@Composable
+private fun OrDivider() {
+    val c = SetryTheme.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(Modifier.weight(1f), color = c.borderSubtle)
+        Text(
+            stringResource(R.string.sign_up_or),
+            style = SetryTheme.typography.bodyM,
+            color = c.textSecondary,
+            modifier = Modifier.padding(horizontal = SetryTheme.spacing.space12),
+        )
+        HorizontalDivider(Modifier.weight(1f), color = c.borderSubtle)
     }
 }
 

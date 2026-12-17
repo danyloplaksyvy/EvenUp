@@ -5,7 +5,7 @@
     <string name="pick_character_title">Pick your character</string>
     <string name="pick_character_name">Your name</string>
     <string name="pick_character_start">Start splitting</string>
-    <string name="sign_up_body">Use your Google account to keep balances with friends and settle up.</string>
+    <string name="sign_up_body">Enter your email and we\'ll send a 6-digit code. No password to remember.</string>
     <string name="sign_up_not_now">Not now</string>
     <string name="sign_up_terms_line">By continuing you agree to the Split Pay %1$s and %2$s.</string>
     <string name="sign_up_terms">Terms of Service</string>
@@ -138,4 +138,22 @@
     <string name="account_friend_request_badge">%1$d pending</string>
     <string name="account_blocked_users">Blocked users</string>
     <string name="account_manage">Manage</string>
+    <string name="sign_up_email_label">Email</string>
+    <string name="sign_up_send_code">Send code</string>
+    <string name="sign_up_or">or</string>
+    <string name="sign_up_email_placeholder">you@example.com</string>
+    <string name="email_code_title">Check your email</string>
+    <string name="email_code_body">We sent a 6-digit code to %1$s</string>
+    <string name="email_code_new_in">New code in %1$s</string>
+    <string name="email_code_send_new">Send a new code</string>
+    <string name="email_code_back">Back</string>
+    <string name="email_code_delete_digit">Delete digit</string>
+    <string name="email_code_cells">Code, %1$d of 6 digits entered</string>
+    <string name="email_code_problem_invalid_email">Check the email address and try again.</string>
+    <string name="email_code_problem_wrong">That code didn\'t match. Check the latest email or get a new one.</string>
+    <string name="email_code_problem_expired">That code has expired. Get a new one.</string>
+    <string name="email_code_problem_too_many">Too many tries. Wait a minute and try again.</string>
+    <string name="email_code_problem_unavailable">Email sign-in isn\'t available right now. Try Continue with Google.</string>
+    <string name="email_code_problem_network">No connection. Check it and try again.</string>
+    <string name="email_code_problem_sign_in">We couldn\'t sign you in. Try again.</string>
 </resources>

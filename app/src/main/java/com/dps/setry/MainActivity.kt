@@ -48,6 +48,7 @@ import com.dps.setry.feature.account.api.OnboardingDestination
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.dps.setry.feature.account.api.AccountSetupDestination
+import com.dps.setry.feature.account.api.EmailCodeDestination
 import com.dps.setry.feature.account.api.SignUpDestination
 import com.dps.setry.domain.account.api.StartScreen
 import com.dps.setry.core.designsystem.api.SetrySplash
@@ -368,4 +369,5 @@ private fun SetryBottomBar(
 private const val SPLASH_HANDOFF_FRAMES = 3
 
 private fun NavKey.isFirstRunScreen(): Boolean =
-    this is OnboardingDestination || this is SignUpDestination || this is AccountSetupDestination
+    this is OnboardingDestination || this is SignUpDestination || this is EmailCodeDestination ||
+        this is AccountSetupDestination

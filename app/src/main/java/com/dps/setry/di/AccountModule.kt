@@ -6,6 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.dps.setry.BuildConfig
 import com.dps.setry.core.auth.api.AppAttestationTokenProvider
+import com.dps.setry.core.auth.api.CustomTokenAuthenticator
+import com.dps.setry.core.network.api.WorkerApiClient
+import com.dps.setry.data.account.api.EmailCodeRepository
+import com.dps.setry.data.account.impl.WorkerEmailCodeRepository
 import com.dps.setry.core.auth.api.AuthAnalytics
 import com.dps.setry.core.auth.api.AuthConfiguration
 import com.dps.setry.core.auth.api.AuthSessionManager
@@ -22,7 +26,6 @@ import com.dps.setry.core.auth.impl.NoOpAuthAnalytics
 import com.dps.setry.core.datastore.api.StringDataStore
 import com.dps.setry.core.datastore.impl.PreferencesStringDataStore
 import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
-import com.dps.setry.core.network.api.WorkerApiClient
 import com.dps.setry.core.network.impl.AuthenticatedV2WorkerApiClient
 import com.dps.setry.core.network.impl.DefaultAuthenticatedWorkerApiClient
 import com.dps.setry.data.account.api.PendingAuthActionRepository
@@ -108,6 +111,15 @@ object AccountModule {
     @Provides fun provideAuthStateObserver(gateway: FirebaseAuthGateway): AuthStateObserver = gateway
     @Provides fun provideAuthTokenProvider(gateway: FirebaseAuthGateway): AuthTokenProvider = gateway
     @Provides fun provideAppAttestation(gateway: FirebaseAuthGateway): AppAttestationTokenProvider = gateway
+
+    @Provides fun provideCustomTokenAuthenticator(gateway: FirebaseAuthGateway): CustomTokenAuthenticator = gateway
+
+    @Provides
+    @Singleton
+    fun provideEmailCodeRepository(
+        client: WorkerApiClient,
+        appAttestation: AppAttestationTokenProvider,
+    ): EmailCodeRepository = WorkerEmailCodeRepository(client, appAttestation)
     @Provides @Singleton fun provideAuthAnalytics(): AuthAnalytics = NoOpAuthAnalytics()
 
     @Provides

@@ -46,3 +46,10 @@ data object OnboardingDestination : NavKey
 /** Log in or sign up (Figma 05). */
 @Serializable
 data object SignUpDestination : NavKey
+
+/** Check your email (Figma 06 and 06b): enter the 6-digit code sent to [email]. */
+@Serializable
+data class EmailCodeDestination(
+    val email: String,
+    val resendAfterSeconds: Int,
+) : NavKey
