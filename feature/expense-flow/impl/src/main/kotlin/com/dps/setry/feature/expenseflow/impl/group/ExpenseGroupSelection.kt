@@ -56,7 +56,10 @@ class ExpenseGroupSelection(
         if (mutableState.value.instanceId == instanceId) return
         mutableState.value = ExpenseGroupState(instanceId = instanceId)
         val owner = owner() ?: return
+        // A group just made (here or on another phone) may be missing from the cached list: when
+        // started from it, load the list first.
         val cached = groups.observeGroups(owner).first()?.groups
+            ?.takeIf { list -> explicitGroupId == null || list.any { it.id.value == explicitGroupId } }
         val list = cached ?: (groups.refresh(owner, displayCurrency()) as? GroupResult.Success)?.value?.groups.orEmpty()
         val selected = when {
             explicitGroupId != null -> list.firstOrNull { it.id.value == explicitGroupId }
@@ -64,7 +67,7 @@ class ExpenseGroupSelection(
             else -> rules.preselectGroup(groups.lastUsedGroup(owner), list)
         }
         mutableState.update { if (it.instanceId == instanceId) it.copy(available = list, selected = selected) else it }
-        // The cached list may be stale (a group made on another phone): refresh in the background.
+        // The cached list may be stale: refresh in the background, keeping the choice.
         if (cached != null) {
             val fresh = (groups.refresh(owner, displayCurrency()) as? GroupResult.Success)?.value?.groups ?: return
             mutableState.update { state ->

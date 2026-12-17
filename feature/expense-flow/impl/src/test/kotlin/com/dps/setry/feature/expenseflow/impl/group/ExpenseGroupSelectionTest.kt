@@ -58,6 +58,16 @@ class ExpenseGroupSelectionTest {
     }
 
     @Test
+    fun `a group missing from the cached list is loaded before choosing it`() = runTest {
+        val groups = FakeGroupRepository(cachedIds = listOf("g-2"))
+        val selection = selection(groups)
+
+        selection.start("flow-1", explicitGroupId = "g-1", forFriend = false)
+
+        assertEquals("g-1", selection.selectedGroupId)
+    }
+
+    @Test
     fun `the same flow keeps a choice made on the chip`() = runTest {
         val selection = selection(FakeGroupRepository(lastUsed = GroupId("g-2")))
         selection.start("flow-1", explicitGroupId = null, forFriend = false)
@@ -111,9 +121,12 @@ private class FakeAccounts(private val state: AccountSessionState) : AccountRepo
 
 private fun summary(id: String) = GroupSummary(GroupId(id), "Group $id", GroupKind.Trip, 3, 0, emptyList(), null)
 
-internal class FakeGroupRepository(var lastUsed: GroupId? = null) : GroupRepository {
+internal class FakeGroupRepository(
+    var lastUsed: GroupId? = null,
+    cachedIds: List<String>? = null,
+) : GroupRepository {
     private val overview = GroupsOverview("USD", listOf(summary("g-1"), summary("g-2")), null)
-    private val cached = MutableStateFlow<GroupsOverview?>(null)
+    private val cached = MutableStateFlow(cachedIds?.let { ids -> GroupsOverview("USD", ids.map(::summary), null) })
 
     override fun observeGroups(owner: UserId): Flow<GroupsOverview?> = cached
 
