@@ -150,6 +150,7 @@ private data class ActivityEventDto(
         actorUserId = actor?.userId,
         actorDisplayName = actor?.displayName,
         actorAvatarAvailable = actor?.avatarAvailable == true,
+        actorCharacter = actor?.character,
         targetKind = target.kind,
         targetId = target.id,
         occurredAtEpochMillis = Instant.parse(occurredAt).toEpochMilli(),
@@ -163,7 +164,11 @@ private data class ActivityEventDto(
         paymentStatus = payment?.status,
         paymentYouPaid = payment?.direction?.let { it == "YOU_PAID" },
         paymentRecordedByYou = payment?.recordedByYou,
-        groupName = group?.name,
+        groupName = group?.name ?: expense?.groupName ?: payment?.groupName,
+        expensePaidByYou = expense?.paidBy?.isYou,
+        expensePayerName = expense?.paidBy?.displayName,
+        expenseRole = expense?.you?.kind,
+        expenseRoleAmountMinor = expense?.you?.amountMinor,
     )
 }
 
@@ -176,12 +181,14 @@ private val KNOWN_EVENT_TYPES = ActivityEventType.entries.map { it.name }.toSet(
     val status: String,
     val direction: String,
     val recordedByYou: Boolean = false,
+    val groupName: String? = null,
 )
 
 @Serializable private data class ActivityActorDto(
     val userId: String,
     val displayName: String,
     val avatarAvailable: Boolean = false,
+    val character: String? = null,
 )
 @Serializable private data class ActivityTargetDto(val kind: String, val id: String? = null)
 @Serializable private data class ActivityExpenseDto(
@@ -189,6 +196,11 @@ private val KNOWN_EVENT_TYPES = ActivityEventType.entries.map { it.name }.toSet(
     val amountMinor: Long,
     val currency: String,
     val date: String? = null,
+    val groupName: String? = null,
+    val paidBy: ActivityPaidByDto? = null,
+    val you: ActivityYouDto? = null,
 )
+@Serializable private data class ActivityPaidByDto(val displayName: String? = null, val isYou: Boolean = false)
+@Serializable private data class ActivityYouDto(val kind: String, val amountMinor: Long = 0)
 @Serializable private data class ActivityGroupDto(val id: String, val name: String)
 @Serializable private data class MarkSeenRequestDto(val cursor: String)

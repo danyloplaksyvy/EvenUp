@@ -6,6 +6,8 @@ import com.dps.setry.data.activity.api.ActivityCacheLifecycle
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.data.activity.impl.RoomActivityStore
 import com.dps.setry.data.activity.impl.WorkerActivityRepository
+import com.dps.setry.domain.activity.api.ActivityRules
+import com.dps.setry.domain.activity.impl.DefaultActivityRules
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,4 +30,5 @@ object ActivityModule {
 
     @Provides fun provideActivityRepository(repository: WorkerActivityRepository): ActivityRepository = repository
     @Provides fun provideActivityCacheLifecycle(repository: WorkerActivityRepository): ActivityCacheLifecycle = repository
+    @Provides fun provideActivityRules(): ActivityRules = DefaultActivityRules()
 }

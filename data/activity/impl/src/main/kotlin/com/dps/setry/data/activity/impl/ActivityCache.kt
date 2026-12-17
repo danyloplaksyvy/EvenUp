@@ -16,6 +16,8 @@ import com.dps.setry.domain.activity.api.ActivityActor
 import com.dps.setry.domain.activity.api.ActivityEvent
 import com.dps.setry.domain.activity.api.ActivityEventId
 import com.dps.setry.domain.activity.api.ActivityEventType
+import com.dps.setry.domain.activity.api.ActivityExpenseInvolvement
+import com.dps.setry.domain.activity.api.ActivityExpenseRole
 import com.dps.setry.domain.activity.api.ActivityFeed
 import com.dps.setry.domain.activity.api.ActivityPayment
 import com.dps.setry.domain.activity.api.ActivityPaymentStatus
@@ -32,6 +34,7 @@ internal data class ActivityEventEntity(
     val actorUserId: String?,
     val actorDisplayName: String?,
     val actorAvatarAvailable: Boolean,
+    val actorCharacter: String? = null,
     val targetKind: String,
     val targetId: String?,
     val occurredAtEpochMillis: Long,
@@ -46,6 +49,10 @@ internal data class ActivityEventEntity(
     val paymentYouPaid: Boolean? = null,
     val paymentRecordedByYou: Boolean? = null,
     val groupName: String? = null,
+    val expensePaidByYou: Boolean? = null,
+    val expensePayerName: String? = null,
+    val expenseRole: String? = null,
+    val expenseRoleAmountMinor: Long? = null,
 )
 
 @Entity(tableName = "activity_feed_state")
@@ -133,7 +140,7 @@ internal interface ActivityDao {
 
 @Database(
     entities = [ActivityEventEntity::class, ActivityFeedStateEntity::class, ActivityCacheSessionEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 internal abstract class ActivityDatabase : RoomDatabase() {
@@ -185,7 +192,7 @@ private fun ActivityEventEntity.toDomain(): ActivityEvent = ActivityEvent(
     id = ActivityEventId(eventId),
     type = ActivityEventType.valueOf(type),
     actor = actorUserId?.let { userId ->
-        ActivityActor(UserId(userId), actorDisplayName.orEmpty(), actorAvatarAvailable)
+        ActivityActor(UserId(userId), actorDisplayName.orEmpty(), actorAvatarAvailable, actorCharacter)
     },
     target = when (targetKind) {
         "EXPENSE" -> targetId?.let { ActivityTarget.Expense(it) } ?: ActivityTarget.Unavailable
@@ -207,6 +214,14 @@ private fun ActivityEventEntity.toDomain(): ActivityEvent = ActivityEvent(
     expenseCurrency = expenseCurrency,
     expenseDate = expenseDate,
     groupName = groupName,
+    expenseInvolvement = expenseRole?.let { runCatching { ActivityExpenseRole.valueOf(it) }.getOrNull() }?.let { role ->
+        ActivityExpenseInvolvement(
+            paidByYou = expensePaidByYou == true,
+            payerName = expensePayerName,
+            role = role,
+            amountMinor = expenseRoleAmountMinor ?: 0,
+        )
+    },
     payment = paymentAmountMinor?.let { amount ->
         val status = paymentStatus?.let { runCatching { ActivityPaymentStatus.valueOf(it) }.getOrNull() }
         if (paymentCurrency == null || status == null) {
