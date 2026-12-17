@@ -262,6 +262,64 @@ notification carries `data.friendUserId` (and `data.paymentId` for payments); th
 friend's balance. Notifications older than 24 hours are dropped; FCM `UNREGISTERED` tokens are
 deleted.
 
+## Groups (Redesign v2 Phase 4)
+
+Same gates as balances. Only active members read or change a group; anything else is
+`404 GROUP_NOT_FOUND`. Balances inside a group are per pair and never simplified: they come from
+the group's expenses (each linked person owes the payer their share) and the payments recorded
+in the group. `currency` is the display currency for converted totals (default `USD`).
+
+`GET /v2/groups?currency=EUR` — your active groups, most recently updated first:
+
+```json
+{ "displayCurrency": "EUR", "rateDate": "2026-12-15",
+  "groups": [{ "id": "uuid", "name": "Trip to Paris", "kind": "TRIP", "memberCount": 5,
+               "updatedAt": "…", "balances": [{ "currency": "EUR", "amountMinor": 8650 }],
+               "total": { "currency": "EUR", "amountMinor": 8650, "approximate": false } }],
+  "overall": { "currency": "EUR", "owedToYouMinor": 8650, "youOweMinor": 0, "approximate": false } }
+```
+
+Positive amounts mean others owe you. An empty `balances` list means settled. `total` and
+`overall` are `null` when a rate is missing.
+
+`POST /v2/groups?currency=EUR` `{ "name": "Trip to Paris", "kind": "TRIP", "memberUserIds": ["uuid"] }`
+— `kind` is `TRIP`, `FLAT`, `DINNER`, `GIFT` or `OTHER`; the name is trimmed, 1–60 characters;
+up to 50 members. You can add only your active friends who have not blocked you
+(`409 GROUP_MEMBER_NOT_ELIGIBLE`). Idempotent. Returns `201` with the group detail.
+
+`GET /v2/groups/:groupId?currency=EUR` — the group detail:
+
+```json
+{ "displayCurrency": "EUR", "rateDate": "…",
+  "group": { "id", "name", "kind", "createdAt", "spent": [{ "currency", "amountMinor" }],
+             "members": [{ "userId", "displayName", "username", "avatarAvailable", "isYou", "isFriend" }] },
+  "yourBalances": [{ "currency", "amountMinor" }], "yourTotal": { "currency", "amountMinor", "approximate" },
+  "withMembers": [{ "userId", "displayName", "balances": [...], "total": {...} }],
+  "betweenOthers": [{ "debtorUserId", "debtorName", "creditorUserId", "creditorName", "currency", "amountMinor" }],
+  "expenses": [{ "id", "title", "date", "occurredAt", "currency", "totalMinor",
+                 "paidBy": { "userId", "displayName", "isYou" },
+                 "you": { "kind": "LENT | BORROWED | NOT_INVOLVED", "amountMinor" } }] }
+```
+
+Members come first as you, then by when they joined. Members who are not your friends are listed
+by name.
+
+`POST /v2/groups/:groupId/members` `{ "userIds": ["uuid"] }` — any member adds their own friends
+(or adds back someone who left). Returns `200` with the group detail. Each added person gets a
+`GROUP_MEMBER_ADDED` Activity note (`target.kind = "GROUP"`, `group: { "id", "name" }`).
+
+`POST /v2/groups/:groupId/leave` — only when your balance in the group is zero in every currency
+(`409 GROUP_BALANCE_NOT_SETTLED`). Returns `{ "left": true, "groupDeleted": false }`; the group is
+marked deleted when its last member leaves.
+
+`POST /v2/expenses` accepts `"groupId": "uuid"`. You must be an active member, and every linked
+person must be an active member too (`409 LINKED_PARTICIPANT_NOT_ELIGIBLE`). A member who is not
+your friend uses `"source": "GROUP_MEMBER"`, which is allowed only in a group expense. Every
+member can open a group expense with `GET /v2/expenses/:expenseId`.
+
+`POST /v2/payments` accepts `"groupId": "uuid"`. Then `friendUserId` may be any member, friend
+or not, and the limit is what is owed between the two of you in that group.
+
 ## GET /health
 
 Purpose:

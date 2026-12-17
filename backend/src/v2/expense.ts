@@ -17,10 +17,12 @@ import {
   V2HttpError,
 } from "./platform";
 import type { VerifiedIdentity, WorkerEnv } from "./types";
+import { requireMembership } from "./groups";
 
 const PARTICIPANT_SOURCES = new Set([
   "SELF",
   "FRIEND",
+  "GROUP_MEMBER",
   "REGISTERED_GUEST",
   "SAVED_LOCAL_NAME",
   "MANUAL_GUEST",
@@ -64,6 +66,14 @@ export async function handleExpenseRequest(
               SELECT 1 FROM expense_participants participant
               WHERE participant.expense_id = expense.id
                 AND participant.linked_user_id = ${account.userId}::uuid
+            ) OR (
+              -- Everyone in a group sees its expenses, including the ones they are not part of.
+              expense.group_id IS NOT NULL AND EXISTS (
+                SELECT 1 FROM group_members member
+                WHERE member.group_id = expense.group_id
+                  AND member.user_id = ${account.userId}::uuid
+                  AND member.left_at IS NULL
+              )
             )
           )
         LIMIT 1
@@ -88,6 +98,7 @@ export async function handleExpenseRequest(
 
     const expense = payload as Record<string, any>;
     const participants = expense.participants as ParticipantSnapshot[];
+    const groupId = typeof expense.groupId === "string" ? expense.groupId.toLowerCase() : null;
     const result = await sql.begin((tx) => runIdempotent(
       tx,
       request,
@@ -102,7 +113,11 @@ export async function handleExpenseRequest(
             await tx`SELECT setry_lock_social_pair(${account.userId}::uuid, ${participant.linkedUserId}::uuid)`;
           }
         }
-        const invalidInTransaction = await ineligibleParticipantRefs(tx as any, account.userId, participants);
+        if (groupId) {
+          await tx`SELECT id FROM groups WHERE id = ${groupId}::uuid FOR SHARE`;
+          await requireMembership(tx, groupId, account.userId);
+        }
+        const invalidInTransaction = await ineligibleParticipantRefs(tx as any, account.userId, participants, groupId);
         if (invalidInTransaction.length) {
           throw new V2HttpError(409, "LINKED_PARTICIPANT_NOT_ELIGIBLE", {
             participantRefs: invalidInTransaction,
@@ -120,12 +135,12 @@ export async function handleExpenseRequest(
           INSERT INTO account_expenses (
             owner_user_id, legacy_expense_id, share_id, title, payload,
             guest_passcode_hash, guest_passcode_salt, currency, total_minor,
-            transaction_date, snapshot_schema_version
+            transaction_date, snapshot_schema_version, group_id
           ) VALUES (
             ${account.userId}::uuid, ${legacyExpenseId}, ${shareId}, ${expense.title.trim()},
             ${tx.json(storedPayload)}, ${passcodeMaterial.hash}, ${passcodeMaterial.salt},
             ${receipt.currency}, ${receipt.totalMinor}, ${receipt.transactionDate ?? null},
-            ${expense.schemaVersion}
+            ${expense.schemaVersion}, ${groupId}::uuid
           )
           RETURNING id::text, created_at
         `;
@@ -148,6 +163,7 @@ export async function handleExpenseRequest(
             )
           `;
         }
+        if (groupId) await tx`UPDATE groups SET updated_at = now() WHERE id = ${groupId}::uuid`;
         await insertOutbox(tx, {
           actorUserId: account.userId,
           aggregateType: "EXPENSE",
@@ -203,6 +219,9 @@ export function validateAuthenticatedExpense(payload: unknown, actorUserId: stri
   const receipt = expense.receipt;
   if (!/^[A-Z]{3}$/u.test(receipt.currency ?? "")) return "receipt.currency must be an uppercase ISO currency code.";
   if (!Number.isSafeInteger(receipt.totalMinor) || receipt.totalMinor <= 0) return "receipt.totalMinor must be a positive integer.";
+  const groupId = expense.groupId;
+  if (groupId !== undefined && groupId !== null && !isUuid(groupId)) return "groupId must be a UUID or null.";
+  const inGroup = typeof groupId === "string";
 
   const participantIds = new Set<string>();
   const creationOrders = new Set<number>();
@@ -229,6 +248,9 @@ export function validateAuthenticatedExpense(payload: unknown, actorUserId: stri
       if (linked !== actorUserId) return "SELF must link to the authenticated account.";
     } else if (participant.source === "FRIEND") {
       if (!linked || linked === actorUserId) return "FRIEND must link to a different account.";
+    } else if (participant.source === "GROUP_MEMBER") {
+      if (!inGroup) return "GROUP_MEMBER is allowed only in a group expense.";
+      if (!linked || linked === actorUserId) return "GROUP_MEMBER must link to a different account.";
     } else if (linked !== null && linked !== undefined) {
       return "Guest participant sources cannot link to an account.";
     }
@@ -310,9 +332,33 @@ async function ineligibleParticipantRefs(
   sql: any,
   actorUserId: string,
   participants: ParticipantSnapshot[],
+  groupId: string | null,
 ): Promise<string[]> {
+  const invalid = new Set<string>();
+  if (groupId) {
+    // In a group expense every linked person must be an active member who has not blocked, or been
+    // blocked by, the person saving it.
+    const linked = participants.filter((participant) => participant.source !== "SELF" && participant.linkedUserId);
+    if (linked.length) {
+      const rows = await sql`
+        SELECT candidate.id::text
+        FROM unnest(${linked.map((participant) => participant.linkedUserId as string)}::uuid[]) AS candidate(id)
+        JOIN users u ON u.id = candidate.id AND u.status = 'ACTIVE'
+        JOIN group_members m ON m.group_id = ${groupId}::uuid AND m.user_id = candidate.id AND m.left_at IS NULL
+        WHERE NOT EXISTS (
+          SELECT 1 FROM blocked_users b
+          WHERE (b.blocker_id = ${actorUserId}::uuid AND b.blocked_id = candidate.id)
+             OR (b.blocker_id = candidate.id AND b.blocked_id = ${actorUserId}::uuid)
+        )
+      `;
+      const members = new Set(rows.map((row: any) => String(row.id)));
+      for (const participant of linked) {
+        if (!members.has(participant.linkedUserId as string)) invalid.add(participant.id);
+      }
+    }
+  }
   const friends = participants.filter((participant) => participant.source === "FRIEND" && participant.linkedUserId);
-  if (!friends.length) return [];
+  if (!friends.length) return [...invalid];
   const linkedUserIds = friends.map((participant) => participant.linkedUserId as string);
   const rows = await sql`
     SELECT candidate.id::text
@@ -328,9 +374,10 @@ async function ineligibleParticipantRefs(
     )
   `;
   const eligible = new Set(rows.map((row: any) => String(row.id)));
-  return friends
-    .filter((participant) => !eligible.has(participant.linkedUserId as string))
-    .map((participant) => participant.id);
+  for (const participant of friends) {
+    if (!eligible.has(participant.linkedUserId as string)) invalid.add(participant.id);
+  }
+  return [...invalid];
 }
 
 function isUuid(value: unknown): value is string {

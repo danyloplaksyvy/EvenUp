@@ -25,6 +25,7 @@ const ACTIVITY_TYPES = new Set([
   "EXPENSE_CREATED",
   "FRIEND_REQUEST_CREATED",
   "FRIENDSHIP_CREATED",
+  "GROUP_MEMBER_ADDED",
   ...PAYMENT_TYPES,
 ]);
 
@@ -118,6 +119,11 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
                payment.method AS payment_method, payment.status AS payment_status,
                payment.from_user_id::text AS payment_from_user_id,
                payment.recorded_by_user_id::text AS payment_recorded_by_user_id,
+               grp.name AS group_name,
+               (grp.state = 'ACTIVE' AND EXISTS (
+                 SELECT 1 FROM group_members member
+                 WHERE member.group_id = grp.id AND member.user_id = ae.audience_user_id AND member.left_at IS NULL
+               )) AS group_member,
                EXISTS (
                  SELECT 1 FROM friendships friendship
                  WHERE friendship.user_low_id = LEAST(ae.audience_user_id, ae.actor_user_id)
@@ -134,6 +140,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
         LEFT JOIN account_expenses expense ON expense.id = ae.aggregate_id AND ae.event_type = 'EXPENSE_CREATED'
         LEFT JOIN friend_requests request ON request.id = ae.aggregate_id AND ae.event_type = 'FRIEND_REQUEST_RECEIVED'
         LEFT JOIN payments payment ON payment.id = ae.aggregate_id AND ae.event_type LIKE 'PAYMENT\_%'
+        LEFT JOIN groups grp ON grp.id = ae.aggregate_id AND ae.event_type = 'GROUP_MEMBER_ADDED'
         WHERE ae.audience_user_id = ${userId}::uuid
           AND (ae.projected_at, ae.id) < (${cursor.projectedAt}::timestamptz, ${cursor.id}::uuid)
         ORDER BY ae.projected_at DESC, ae.id DESC
@@ -151,6 +158,11 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
                payment.method AS payment_method, payment.status AS payment_status,
                payment.from_user_id::text AS payment_from_user_id,
                payment.recorded_by_user_id::text AS payment_recorded_by_user_id,
+               grp.name AS group_name,
+               (grp.state = 'ACTIVE' AND EXISTS (
+                 SELECT 1 FROM group_members member
+                 WHERE member.group_id = grp.id AND member.user_id = ae.audience_user_id AND member.left_at IS NULL
+               )) AS group_member,
                EXISTS (
                  SELECT 1 FROM friendships friendship
                  WHERE friendship.user_low_id = LEAST(ae.audience_user_id, ae.actor_user_id)
@@ -167,6 +179,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
         LEFT JOIN account_expenses expense ON expense.id = ae.aggregate_id AND ae.event_type = 'EXPENSE_CREATED'
         LEFT JOIN friend_requests request ON request.id = ae.aggregate_id AND ae.event_type = 'FRIEND_REQUEST_RECEIVED'
         LEFT JOIN payments payment ON payment.id = ae.aggregate_id AND ae.event_type LIKE 'PAYMENT\_%'
+        LEFT JOIN groups grp ON grp.id = ae.aggregate_id AND ae.event_type = 'GROUP_MEMBER_ADDED'
         WHERE ae.audience_user_id = ${userId}::uuid
         ORDER BY ae.projected_at DESC, ae.id DESC
         LIMIT ${limit + 1}
@@ -211,6 +224,9 @@ function renderEvent(row: any): Record<string, unknown> {
   } else if (row.event_type === "FRIENDSHIP_CREATED" && row.friendship_active && actorAvailable) {
     target = { kind: "FRIEND_PROFILE", id: String(row.actor_user_id) };
   }
+  if (row.event_type === "GROUP_MEMBER_ADDED" && row.group_member) {
+    target = { kind: "GROUP", id: String(row.aggregate_id) };
+  }
   if (PAYMENT_TYPES.has(String(row.event_type)) && row.payment_amount_minor && actorAvailable) {
     target = { kind: "PAYMENT", id: String(row.aggregate_id) };
   }
@@ -233,6 +249,9 @@ function renderEvent(row: any): Record<string, unknown> {
         direction: row.payment_from_user_id === row.audience_user_id ? "YOU_PAID" : "THEY_PAID",
         recordedByYou: row.payment_recorded_by_user_id === row.audience_user_id,
       },
+    } : {}),
+    ...(row.event_type === "GROUP_MEMBER_ADDED" && row.group_name ? {
+      group: { id: String(row.aggregate_id), name: String(row.group_name) },
     } : {}),
     ...(row.event_type === "EXPENSE_CREATED" && row.expense_title ? {
       expense: {
@@ -280,7 +299,8 @@ export async function projectActivityEvents(sql: Sql): Promise<void> {
       WHERE outbox.activity_projected_at IS NULL
         AND outbox.event_type IN (
           'EXPENSE_CREATED', 'FRIEND_REQUEST_CREATED', 'FRIENDSHIP_CREATED',
-          'PAYMENT_RECORDED', 'PAYMENT_CONFIRMED', 'PAYMENT_UNDONE', 'PAYMENT_NOT_RECEIVED'
+          'PAYMENT_RECORDED', 'PAYMENT_CONFIRMED', 'PAYMENT_UNDONE', 'PAYMENT_NOT_RECEIVED',
+          'GROUP_MEMBER_ADDED'
         )
       ORDER BY outbox.created_at, outbox.id
       LIMIT 100
@@ -322,6 +342,23 @@ export async function projectActivityEvents(sql: Sql): Promise<void> {
             FROM payments payment
             WHERE payment.id = ${event.aggregate_id}::uuid
               AND ${audience}::uuid IN (payment.from_user_id, payment.to_user_id)
+            ON CONFLICT (dedupe_key) DO NOTHING
+          `;
+        }
+      } else if (event.event_type === "GROUP_MEMBER_ADDED") {
+        // "Added you to a group" goes to the person who was added.
+        const audience = stringValue(objectValue(event.payload).audienceUserId);
+        if (isUuid(audience)) {
+          await tx`
+            INSERT INTO activity_events (
+              dedupe_key, source_outbox_id, audience_user_id, actor_user_id,
+              event_type, aggregate_id, occurred_at
+            )
+            SELECT 'outbox:' || ${event.id} || ':' || ${audience},
+                   ${event.id}::uuid, ${audience}::uuid, ${event.actor_user_id}::uuid,
+                   'GROUP_MEMBER_ADDED', grp.id, ${event.created_at}
+            FROM groups grp
+            WHERE grp.id = ${event.aggregate_id}::uuid
             ON CONFLICT (dedupe_key) DO NOTHING
           `;
         }

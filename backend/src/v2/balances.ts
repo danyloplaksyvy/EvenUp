@@ -17,6 +17,7 @@ import {
 } from "./platform";
 import type { ServiceResult, ActiveAccount } from "./platform";
 import type { VerifiedIdentity, WorkerEnv } from "./types";
+import { groupDebts, requireMembership } from "./groups";
 
 // Redesign v2 Phase 3: balances between friends, recorded payments, contacts discovery, and push
 // devices. No money moves through Setry; payments record what happened outside the app.
@@ -148,7 +149,7 @@ export async function balanceRows(
   }));
 }
 
-async function latestRates(sql: Sql | any): Promise<{ rates: Map<string, bigint>; rateDate: string | null }> {
+export async function latestRates(sql: Sql | any): Promise<{ rates: Map<string, bigint>; rateDate: string | null }> {
   const rows = await sql`
     SELECT DISTINCT ON (quote_currency) quote_currency::text, rate_scaled::text, rate_date::text
     FROM exchange_rates
@@ -363,7 +364,11 @@ async function recordPayment(context: Context, request: Request): Promise<Servic
   const currency = body.currency;
   const method = body.method;
   const shown = body.displayCurrency ?? null;
+  const groupId = body.groupId === undefined || body.groupId === null
+    ? null
+    : typeof body.groupId === "string" ? body.groupId.toLowerCase() : "";
   if (!new RegExp(`^${UUID}$`, "iu").test(friendUserId) ||
+      (groupId !== null && !new RegExp(`^${UUID}$`, "iu").test(groupId)) ||
       (direction !== "YOU_PAID" && direction !== "THEY_PAID") ||
       typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0 ||
       !isCurrencyCode(currency) ||
@@ -372,13 +377,33 @@ async function recordPayment(context: Context, request: Request): Promise<Servic
     throw new V2HttpError(400, "INVALID_INPUT");
   }
   const { sql, account } = context;
-  const validated = { friendUserId, direction, amountMinor: amount, currency, method, displayCurrency: shown };
+  const validated = { friendUserId, direction, amountMinor: amount, currency, method, displayCurrency: shown, groupId };
   return sql.begin(async (tx: any) => runIdempotent(tx, request, account.userId, "payment.record", validated, async () => {
     await lockPair(tx, account.userId, friendUserId);
-    await requireFriend(tx, account.userId, friendUserId);
-    // Settle up never records more than is owed in that currency, in that direction.
-    const [row] = await balanceRows(tx, account.userId, friendUserId).then((rows) => rows.filter((r) => r.currency === currency));
-    const owedToYou = row?.amountMinor ?? 0n;
+    let owedToYou: bigint;
+    if (groupId) {
+      // In a group the other person may not be a friend; both must be members, and the limit is
+      // what is owed between the two of them in that group.
+      await ensureNotBlocked(tx, account.userId, friendUserId);
+      await requireMembership(tx, groupId, account.userId);
+      try {
+        await requireMembership(tx, groupId, friendUserId);
+      } catch {
+        throw new V2HttpError(404, "RELATIONSHIP_NOT_FOUND");
+      }
+      const debts = (await groupDebts(tx, [groupId])).get(groupId) ?? [];
+      owedToYou = debts
+        .filter((debt) => debt.currency === currency)
+        .reduce((sum, debt) =>
+          debt.creditorId === account.userId && debt.debtorId === friendUserId ? sum + debt.amountMinor
+            : debt.debtorId === account.userId && debt.creditorId === friendUserId ? sum - debt.amountMinor
+              : sum, 0n);
+    } else {
+      await requireFriend(tx, account.userId, friendUserId);
+      // Settle up never records more than is owed in that currency, in that direction.
+      const [row] = await balanceRows(tx, account.userId, friendUserId).then((rows) => rows.filter((r) => r.currency === currency));
+      owedToYou = row?.amountMinor ?? 0n;
+    }
     const owed = direction === "YOU_PAID" ? -owedToYou : owedToYou;
     if (BigInt(amount) > owed) throw new V2HttpError(409, "PAYMENT_EXCEEDS_BALANCE");
 
@@ -394,10 +419,10 @@ async function recordPayment(context: Context, request: Request): Promise<Servic
     const [payment] = await tx`
       INSERT INTO payments (
         from_user_id, to_user_id, recorded_by_user_id, amount_minor, currency, method,
-        display_currency, display_rate_scaled
+        display_currency, display_rate_scaled, group_id
       ) VALUES (
         ${fromUser}::uuid, ${toUser}::uuid, ${account.userId}::uuid, ${amount}, ${currency}, ${method},
-        ${displayRate ? shown : null}, ${displayRate ? displayRate.toString() : null}
+        ${displayRate ? shown : null}, ${displayRate ? displayRate.toString() : null}, ${groupId}::uuid
       )
       RETURNING id::text, from_user_id::text, recorded_by_user_id::text, amount_minor::text, currency::text,
                 method, status, display_currency::text, display_rate_scaled::text, created_at, resolved_at
