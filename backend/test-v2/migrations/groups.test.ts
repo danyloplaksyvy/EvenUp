@@ -21,6 +21,7 @@ const CHAIN = [
   "0007_push_and_reminders.sql",
   "0008_groups.sql",
   "0009_profile_character.sql",
+  "0010_email_sign_in_codes.sql",
 ];
 
 const rejected = (error: { code?: string }) => error.code === "23514";

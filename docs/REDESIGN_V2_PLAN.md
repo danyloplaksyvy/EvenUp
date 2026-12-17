@@ -380,12 +380,16 @@ Steps (one commit each, checked on the Samsung):
 - 6.1e (done 2026-12-17) Log in or sign up (05) restyle with Google and Not now (email field arrives in 6.1h).
 - 6.1f (done 2026-12-17) Pick your character (07) spacing and art size.
 - 6.1g (done 2026-12-17) Rename to Split Pay in app text, share text, guest web page and docs.
-- 6.1h Backend: email-code start and verify routes, Resend sender, custom token, tests.
+- 6.1h (done 2026-12-17, not deployed) Backend: email-code start and verify routes, Resend sender, custom token, tests.
 - 6.1i Android: email field on 05, Check your email (06) and wrong code (06b), sign-in with the
   custom token.
 
-Needs from the owner before 6.1h can be deployed: a Resend account with a verified sending
-domain, and the Worker secrets for the Resend API key and the Firebase service-account key.
+Needs from the owner before 6.1h can be deployed (see `API_CONTRACT.md`, Email-code sign-in):
+
+- A Resend account with a verified sending domain, and `EMAIL_CODE_FROM` set to a sender on it.
+- Worker secrets `RESEND_API_KEY` and `EMAIL_CODE_KEY` (a long random string).
+- The Firebase Authentication Admin role for the service account already used for push.
+- Migration `0010_email_sign_in_codes.sql` applied, then `EMAIL_SIGN_IN_ENABLED = "true"`.
 
 ### Phase 7 — PRO
 

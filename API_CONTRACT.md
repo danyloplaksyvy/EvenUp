@@ -332,6 +332,40 @@ member can open a group expense with `GET /v2/expenses/:expenseId`.
 `POST /v2/payments` accepts `"groupId": "uuid"`. Then `friendUserId` may be any member, friend
 or not, and the limit is what is owed between the two of you in that group.
 
+## Email-code sign-in (Redesign v2 Phase 6.1)
+
+Two routes let a person sign in with an email address and a 6-digit code. They need App Check
+(per environment) but no Firebase session, and answer `503 EMAIL_SIGN_IN_DISABLED` until
+`EMAIL_SIGN_IN_ENABLED` is `"true"`.
+
+`POST /v2/auth/email-code` with `{"email": "olha@example.com"}` sends a code by Resend and
+answers `202 {"expiresInSeconds": 600, "resendAfterSeconds": 60}`.
+
+- The address is trimmed and lowercased; a bad one gets `400 INVALID_EMAIL`.
+- A new code replaces the pending one and resets its tries.
+- Limits: one code a minute and 10 a day per address, 10 a minute and 50 a day per network
+  (`CF-Connecting-IP`); over a limit gets `429 RATE_LIMITED`.
+- If Resend fails the code is removed and the answer is `502 EMAIL_SIGN_IN_UNAVAILABLE`.
+
+`POST /v2/auth/email-code/verify` with `{"email": "...", "code": "123456"}` answers
+`200 {"customToken": "..."}`. The app signs in to Firebase with it
+(`signInWithCustomToken`) and uses Firebase ID tokens from then on.
+
+- A wrong code: `400 EMAIL_CODE_INVALID` with `"details": {"attemptsLeft": n}`.
+- Expired (10 minutes), used, missing, or the fifth wrong try: `400 EMAIL_CODE_EXPIRED`.
+- 30 checks a minute per network.
+
+The custom token is for the Firebase user with that email: the existing one (a person who signed
+up with Google gets the same account), or a new one created with the email marked verified. A
+disabled Firebase user gets `403 ACCOUNT_DISABLED`. The Worker accepts ID tokens whose
+`sign_in_provider` is `custom` only when `email_verified` is true.
+
+The Worker stores neither the address nor the code: the `email_sign_in_codes` table keeps keyed
+HMACs (secret `EMAIL_CODE_KEY`) with the expiry and failed tries. Secrets: `EMAIL_CODE_KEY`,
+`RESEND_API_KEY`, and the existing `FIREBASE_SERVICE_ACCOUNT_EMAIL` /
+`FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY`, whose service account also needs the Firebase
+Authentication Admin role. Variable: `EMAIL_CODE_FROM`, a sender on a domain verified in Resend.
+
 ## GET /health
 
 Purpose:

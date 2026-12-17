@@ -52,7 +52,9 @@ export async function verifyFirebaseIdentity(
   const firebase = payload.firebase as {
     sign_in_provider?: string;
   } | undefined;
-  const provider = providerCategory(firebase?.sign_in_provider);
+  // Email-code sign-in uses a custom token the Worker mints only after a correct code, for a
+  // Firebase user whose email it has just verified (see email-code.ts).
+  const provider = providerCategory(firebase?.sign_in_provider, payload.email_verified === true);
   const claimChecks: FirebaseClaimChecks = {
     algorithmAllowed: protectedHeader.alg === "RS256",
     keyResolved: typeof protectedHeader.kid === "string" && protectedHeader.kid.length > 0,
@@ -71,7 +73,7 @@ export async function verifyFirebaseIdentity(
   if (!claimChecks.issuedAtValid) {
     throw new AuthenticationError("INVALID_ISSUED_AT", 401, provider, claimChecks);
   }
-  if (provider !== "GOOGLE") {
+  if (provider !== "GOOGLE" && provider !== "EMAIL") {
     throw new AuthenticationError("GOOGLE_PROVIDER_REQUIRED", 403, provider, claimChecks);
   }
   return {
@@ -131,8 +133,9 @@ export async function verifyAppCheck(
   }
 }
 
-function providerCategory(provider: string | undefined): VerifiedIdentity["provider"] {
+function providerCategory(provider: string | undefined, emailVerified: boolean): VerifiedIdentity["provider"] {
   if (provider === "google.com") return "GOOGLE";
+  if (provider === "custom" && emailVerified) return "EMAIL";
   if (provider) return "OTHER";
   return "UNKNOWN";
 }

@@ -316,6 +316,14 @@ function userMessage(code: string): string {
     case "V2_EXPENSES_DISABLED": return "Authenticated expense saving is temporarily unavailable.";
     case "DATABASE_UNAVAILABLE": return "Split Pay services are temporarily unavailable.";
     case "RATE_LIMITED": return "Too many attempts. Try again later.";
+    case "INVALID_EMAIL": return "Check the email address and try again.";
+    case "EMAIL_CODE_INVALID": return "That code isn't right. Check it and try again.";
+    case "EMAIL_CODE_EXPIRED": return "That code has expired. Ask for a new one.";
+    case "EMAIL_SIGN_IN_DISABLED":
+    case "EMAIL_SIGN_IN_NOT_CONFIGURED":
+    case "EMAIL_SIGN_IN_UNAVAILABLE": return "Email sign-in is temporarily unavailable.";
+    case "ACCOUNT_DISABLED": return "This account is disabled.";
+    case "METHOD_NOT_ALLOWED": return "That method is not allowed here.";
     case "INVALID_CURSOR": return "That page cursor is invalid.";
     case "INVALID_INPUT": return "Check the request and try again.";
     case "IDEMPOTENCY_KEY_REQUIRED": return "A valid Idempotency-Key is required.";
