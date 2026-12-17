@@ -71,6 +71,7 @@ class WorkerBalanceRepository(
                     currency = command.currency.code(),
                     method = if (command.method == PaymentMethod.Cash) "CASH" else "BANK_TRANSFER",
                     displayCurrency = command.displayCurrency?.code(),
+                    groupId = command.groupId?.also { require(UUID_PATTERN.matches(it)) { "Group ID must be a UUID." } },
                 ),
             ),
         ) { body -> json.decodeFromString<PaymentEnvelopeDto>(body).payment.toDomain() }
@@ -244,6 +245,7 @@ internal data class RecordPaymentDto(
     val currency: String,
     val method: String,
     val displayCurrency: String? = null,
+    val groupId: String? = null,
 )
 
 @Serializable

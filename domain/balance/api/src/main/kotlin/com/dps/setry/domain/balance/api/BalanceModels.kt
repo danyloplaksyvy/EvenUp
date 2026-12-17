@@ -113,6 +113,8 @@ data class RecordPaymentCommand(
     val currency: String,
     val method: PaymentMethod,
     val displayCurrency: String?,
+    /** Set when settling inside a group; then the other person may be any member, friend or not. */
+    val groupId: String? = null,
 )
 
 enum class PaymentAction { Undo, Confirm, NotReceived }
