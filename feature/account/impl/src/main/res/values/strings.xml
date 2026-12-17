@@ -5,7 +5,8 @@
     <string name="pick_character_title">Pick your character</string>
     <string name="pick_character_name">Your name</string>
     <string name="pick_character_start">Start splitting</string>
-    <string name="sign_up_body">Enter your email and we\'ll send a 6-digit code. No password to remember.</string>
+    <string name="sign_up_body">Use your Google account to keep balances with friends and settle up.</string>
+    <string name="sign_up_body_email">Enter your email and we\'ll send a 6-digit code. No password to remember.</string>
     <string name="sign_up_not_now">Not now</string>
     <string name="sign_up_terms_line">By continuing you agree to the Split Pay %1$s and %2$s.</string>
     <string name="sign_up_terms">Terms of Service</string>

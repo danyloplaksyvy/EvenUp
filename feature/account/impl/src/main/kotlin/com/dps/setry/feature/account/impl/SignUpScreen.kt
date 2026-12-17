@@ -51,6 +51,7 @@ import com.dps.setry.core.auth.api.AuthSessionState
 internal fun SignUpScreen(
     state: AuthenticationUiState,
     email: EmailCodeUiState,
+    emailSignInEnabled: Boolean,
     termsUrl: String,
     privacyUrl: String,
     onEmailChange: (String) -> Unit,
@@ -94,31 +95,39 @@ internal fun SignUpScreen(
                         modifier = Modifier.semantics { heading() },
                     )
                     Spacer(Modifier.height(spacing.space8))
-                    Text(stringResource(R.string.sign_up_body), style = SetryTheme.typography.bodyL, color = c.textSecondary)
-                    Spacer(Modifier.height(spacing.space24))
-                    SetryInput(
-                        value = email.email,
-                        onValueChange = onEmailChange,
-                        label = stringResource(R.string.sign_up_email_label),
-                        placeholder = stringResource(R.string.sign_up_email_placeholder),
-                        error = email.problem?.let { stringResource(it.message()) },
-                        enabled = !email.isBusy && !state.isBusy,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Email,
-                            autoCorrectEnabled = false,
-                            imeAction = ImeAction.Done,
-                        ),
+                    Text(
+                        stringResource(if (emailSignInEnabled) R.string.sign_up_body_email else R.string.sign_up_body),
+                        style = SetryTheme.typography.bodyL,
+                        color = c.textSecondary,
                     )
-                    Spacer(Modifier.height(spacing.space20))
-                    SetryButton(
-                        text = stringResource(R.string.sign_up_send_code),
-                        onClick = onSendCode,
-                        enabled = email.canSendCode && !state.isBusy,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(spacing.space24))
-                    OrDivider()
-                    Spacer(Modifier.height(spacing.space24))
+                    if (emailSignInEnabled) {
+                        Spacer(Modifier.height(spacing.space24))
+                        SetryInput(
+                            value = email.email,
+                            onValueChange = onEmailChange,
+                            label = stringResource(R.string.sign_up_email_label),
+                            placeholder = stringResource(R.string.sign_up_email_placeholder),
+                            error = email.problem?.let { stringResource(it.message()) },
+                            enabled = !email.isBusy && !state.isBusy,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Email,
+                                autoCorrectEnabled = false,
+                                imeAction = ImeAction.Done,
+                            ),
+                        )
+                        Spacer(Modifier.height(spacing.space20))
+                        SetryButton(
+                            text = stringResource(R.string.sign_up_send_code),
+                            onClick = onSendCode,
+                            enabled = email.canSendCode && !state.isBusy,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(spacing.space24))
+                        OrDivider()
+                        Spacer(Modifier.height(spacing.space24))
+                    } else {
+                        Spacer(Modifier.height(spacing.space20))
+                    }
                     AuthenticationError(state.error)
                     GoogleSignInButton(
                         onClick = onGoogle,

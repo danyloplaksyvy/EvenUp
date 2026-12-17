@@ -96,6 +96,7 @@ object AccountModule {
         webClientId = BuildConfig.AUTH_WEB_CLIENT_ID,
         appCheckDebug = BuildConfig.APP_CHECK_DEBUG,
         debugDiagnostics = BuildConfig.DEBUG,
+        emailSignInEnabled = BuildConfig.EMAIL_SIGN_IN_ENABLED,
     )
 
     @Provides

@@ -195,6 +195,7 @@ object AccountNavigationModule {
                 SignUpScreen(
                     state = state,
                     email = emailState,
+                    emailSignInEnabled = configuration.emailSignInEnabled,
                     onEmailChange = emailModel::setEmail,
                     onSendCode = {
                         emailModel.sendCode { email, resendAfterSeconds ->

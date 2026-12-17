@@ -380,8 +380,8 @@ Steps (one commit each, checked on the Samsung):
 - 6.1e (done 2026-12-17) Log in or sign up (05) restyle with Google and Not now (email field arrives in 6.1h).
 - 6.1f (done 2026-12-17) Pick your character (07) spacing and art size.
 - 6.1g (done 2026-12-17) Rename to Split Pay in app text, share text, guest web page and docs.
-- 6.1h (done 2026-12-17, not deployed) Backend: email-code start and verify routes, Resend sender, custom token, tests.
-- 6.1i (done 2026-12-17, waits for the 6.1h deploy) Android: email field on 05, Check your email (06) and wrong code (06b), sign-in with the
+- 6.1h (built 2026-12-17; off until there is a sending domain) Backend: email-code start and verify routes, Resend sender, custom token, tests.
+- 6.1i (built 2026-12-17; hidden by EMAIL_SIGN_IN_ENABLED until 6.1h is on) Android: email field on 05, Check your email (06) and wrong code (06b), sign-in with the
   custom token.
 
 Needs from the owner before 6.1h can be deployed (see `API_CONTRACT.md`, Email-code sign-in):

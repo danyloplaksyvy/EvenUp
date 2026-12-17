@@ -53,4 +53,6 @@ data class AuthConfiguration(
     val webClientId: String,
     val appCheckDebug: Boolean,
     val debugDiagnostics: Boolean,
+    /** Shows the email + 6-digit code way in on Log in or sign up (Phase 6.1). */
+    val emailSignInEnabled: Boolean = false,
 )
