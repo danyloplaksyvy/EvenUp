@@ -168,7 +168,11 @@ object AccountNavigationModule {
                 metadata = NavDisplay.transitionSpec { EnterTransition.None togetherWith ExitTransition.None },
             ) {
                 OnboardingScreen(
-                    onSkip = { navigator.navigateBack() },
+                    // Figma: Skip and Get started both lead to Log in or sign up; Not now there goes Home.
+                    onSkip = {
+                        navigator.navigateBack()
+                        navigator.navigate(SignUpDestination)
+                    },
                     onGetStarted = {
                         navigator.navigateBack()
                         navigator.navigate(SignUpDestination)

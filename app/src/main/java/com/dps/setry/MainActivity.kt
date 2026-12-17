@@ -45,6 +45,10 @@ import com.dps.setry.feature.activity.api.ActivityDestination
 import com.dps.setry.feature.groups.api.GroupsDestination
 import com.dps.setry.feature.home.api.HomeDestination
 import com.dps.setry.feature.account.api.OnboardingDestination
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import com.dps.setry.feature.account.api.AccountSetupDestination
+import com.dps.setry.feature.account.api.SignUpDestination
 import com.dps.setry.domain.account.api.StartScreen
 import com.dps.setry.core.designsystem.api.SetrySplash
 import com.dps.setry.core.designsystem.api.LocalPickedCharacters
@@ -207,7 +211,11 @@ class MainActivity : ComponentActivity() {
                         ) {
                             NavDisplay(
                                 entries = renderedEntries,
-                                modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
+                                modifier = Modifier.fillMaxSize().padding(
+                                    // First-run screens draw to the bottom edge and pad for the navigation bar themselves.
+                                    bottom = if (navigator.currentDestination.isFirstRunScreen()) 0.dp
+                                    else padding.calculateBottomPadding(),
+                                ),
                                 onBack = {
                                     if (!navigator.navigateBack()) {
                                         if (navigator.isExpenseFlowActive && BuildConfig.ACTIVITY_ENABLED) {
@@ -358,3 +366,6 @@ private fun SetryBottomBar(
 
 /** Frames to wait after opening onboarding before the splash is removed. */
 private const val SPLASH_HANDOFF_FRAMES = 3
+
+private fun NavKey.isFirstRunScreen(): Boolean =
+    this is OnboardingDestination || this is SignUpDestination || this is AccountSetupDestination
