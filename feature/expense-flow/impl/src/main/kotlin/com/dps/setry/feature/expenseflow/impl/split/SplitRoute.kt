@@ -1,6 +1,7 @@
 package com.dps.setry.feature.expenseflow.impl.split
 
 import androidx.compose.runtime.Composable
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupSelection
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,13 +49,14 @@ class SplitDependencies(
     val socialAnalytics: SocialAnalytics,
     val convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase,
     val pendingExpenseFriend: PendingExpenseFriendSelection,
+    val groupSelection: ExpenseGroupSelection? = null,
 )
 
 @Composable
 fun SplitRoute(
     dependencies: SplitDependencies,
     onBack: () -> Unit,
-    onSaved: (shareUrl: String, guestPasscode: String) -> Unit,
+    onSaved: (shareUrl: String, guestPasscode: String, groupId: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val factory = remember(dependencies) {
@@ -74,6 +76,7 @@ fun SplitRoute(
                         sendFriendRequest = sendFriendRequest,
                         analytics = socialAnalytics,
                         pendingExpenseFriend = pendingExpenseFriend,
+                        groupMembers = groupSelection?.let { selection -> { selection.members() } },
                     ),
                     buildSplit = buildSplit,
                     savedParticipantRepository = savedParticipantRepository,
@@ -87,6 +90,7 @@ fun SplitRoute(
                     accountRepository = accountRepository,
                     observeFriends = observeFriends,
                     convertLinkedParticipantsToGuests = convertLinkedParticipantsToGuests,
+                    groupSelection = groupSelection,
                 ),
             )
         }
@@ -101,7 +105,7 @@ fun SplitRoute(
             when (effect) {
                 is SplitEffect.Saved -> {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    currentOnSaved(effect.shareUrl, effect.guestPasscode)
+                    currentOnSaved(effect.shareUrl, effect.guestPasscode, effect.groupId)
                 }
             }
         }

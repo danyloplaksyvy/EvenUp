@@ -9,6 +9,8 @@ data class ExpenseSavedUiState(
     val isWorking: Boolean = false,
     val snackbarMessage: String? = null,
     val snackbarMessageId: Long = 0L,
+    /** The expense went into a group: Saved offers going back to it. */
+    val inGroup: Boolean = false,
 ) {
     val bareShareLink: String = shareUrl.trim()
     val normalizedGuestCode: String = guestPasscode.trim().uppercase()

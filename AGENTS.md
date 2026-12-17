@@ -182,7 +182,9 @@ Do not implement out-of-scope features:
 - Editing finalized expenses after save
 - Email-code sign-in until its separate task is approved
 
-Expense participants may be linked only to the authenticated user or an active mutual friend.
+Expense participants may be linked only to the authenticated user or an active mutual friend,
+or, in a group expense, to another active member of that group (members need not be friends with
+each other; they are added by a friend who is already a member).
 Manual guests and saved local reusable names remain supported and must never be auto-linked by
 matching text.
 

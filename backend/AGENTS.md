@@ -38,6 +38,7 @@ The Worker must:
 - match opted-in users with hashed contact details sent by the app, without storing them
 - send push notifications (payment notes and reminders) through Firebase Cloud Messaging from
   background work, never inline in a user request
+- own groups: membership, group expenses and group balances (per pair, not simplified)
 
 ## Security rules
 
@@ -58,6 +59,10 @@ authorization.
 Payments: only the two people involved may record, undo, confirm, or reject a payment; both
 must still be friends and not blocked; amounts are positive integer minor units in a supported
 currency; never more than one undo or rejection per payment.
+Groups: only active members may read a group, its expenses and balances; a member adds only
+their own active friends who have not blocked them; a member may leave only when their balance in
+the group is zero in every currency; a group with no members left is marked deleted, and its
+expenses stay immutable.
 Exchange rates: store rates as fixed-point integers with their source and date; never change a
 stored expense or payment amount when rates change.
 Contacts matching: accept only SHA-256 hashes of normalized emails (computed on the device),

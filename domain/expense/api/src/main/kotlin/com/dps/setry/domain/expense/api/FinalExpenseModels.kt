@@ -24,4 +24,6 @@ data class FinalizedExpensePayload(
     val summary: ExpenseSummary,
     val guestPasscode: String? = null,
     val baseAllocation: ExpenseBaseAllocation? = null,
+    /** The group the expense belongs to; signed-in saves only. */
+    val groupId: String? = null,
 )

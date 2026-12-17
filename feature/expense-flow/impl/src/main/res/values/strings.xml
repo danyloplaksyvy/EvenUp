@@ -89,6 +89,11 @@
     <string name="amount_accessibility">Amount, %1$s</string>
     <string name="amount_missing">Enter an amount.</string>
     <string name="amount_currency_click_label">Change currency</string>
+    <string name="amount_group_none">No group</string>
+    <string name="amount_group_none_detail">Split with anyone, outside a group</string>
+    <string name="amount_group_click_label">Choose a group</string>
+    <string name="amount_group_sheet_title">Add to a group</string>
+    <string name="saved_back_to_group">Back to the group</string>
     <string name="amount_currency_sheet_title">Currency</string>
     <string name="amount_name_placeholder">What was it for?</string>
     <string name="amount_name_label">Expense name</string>

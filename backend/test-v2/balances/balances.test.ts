@@ -75,6 +75,7 @@ const MIGRATIONS = [
   "0005_balances_payments_rates.sql",
   "0006_outbox_projection_and_lookups.sql",
   "0007_push_and_reminders.sql",
+  "0008_groups.sql",
 ];
 
 interface Users { owner: string; friend: string; stranger: string }

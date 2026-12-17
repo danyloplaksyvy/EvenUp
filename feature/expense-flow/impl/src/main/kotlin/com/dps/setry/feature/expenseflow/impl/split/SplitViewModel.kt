@@ -21,7 +21,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 sealed interface SplitEffect {
-    data class Saved(val shareUrl: String, val guestPasscode: String) : SplitEffect
+    data class Saved(val shareUrl: String, val guestPasscode: String, val groupId: String? = null) : SplitEffect
 }
 
 class SplitViewModel internal constructor(
@@ -96,7 +96,7 @@ class SplitViewModel internal constructor(
                 }
                 when (result) {
                     is SaveExpenseResult.Saved -> {
-                        mutableEffects.emit(SplitEffect.Saved(result.shareUrl, result.guestPasscode))
+                        mutableEffects.emit(SplitEffect.Saved(result.shareUrl, result.guestPasscode, result.groupId))
                         mutableUiState.value.copy(isSaving = false)
                     }
                     SaveExpenseResult.MissingDraft -> mutableUiState.value.copy(isSaving = false, missingDraft = true)

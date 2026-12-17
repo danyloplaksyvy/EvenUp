@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":feature:account:api"))
     implementation(project(":feature:activity:api"))
     implementation(project(":feature:friends:api"))
+    implementation(project(":feature:groups:api"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material.icons.extended)

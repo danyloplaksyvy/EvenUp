@@ -15,7 +15,7 @@ const skipReason = !databaseUrl || !acknowledged
 type Database = ReturnType<typeof postgres>;
 
 async function migrations(): Promise<string[]> {
-  return Promise.all(["0001_accounts.sql", "0002_friends_ready_accounts.sql", "0003_social_and_v2_expenses.sql", "0004_activity_and_google_avatar_sync.sql", "0005_balances_payments_rates.sql", "0006_outbox_projection_and_lookups.sql", "0007_push_and_reminders.sql"]
+  return Promise.all(["0001_accounts.sql", "0002_friends_ready_accounts.sql", "0003_social_and_v2_expenses.sql", "0004_activity_and_google_avatar_sync.sql", "0005_balances_payments_rates.sql", "0006_outbox_projection_and_lookups.sql", "0007_push_and_reminders.sql", "0008_groups.sql"]
     .map((name) => readFile(new URL(`../../postgres-migrations/${name}`, import.meta.url), "utf8")));
 }
 

@@ -56,6 +56,13 @@ import com.dps.setry.feature.expenseflow.impl.receiptscan.ReceiptScanRoute
 import com.dps.setry.feature.expenseflow.impl.receiptreview.ReceiptReviewRoute
 import com.dps.setry.feature.expenseflow.impl.split.SplitDependencies
 import com.dps.setry.feature.expenseflow.impl.split.SplitRoute
+import com.dps.setry.core.navigation.api.TopLevelDestination
+import com.dps.setry.data.group.api.GroupRepository
+import com.dps.setry.domain.balance.api.resolveDisplayCurrency
+import com.dps.setry.domain.group.api.GroupRules
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupSelection
+import com.dps.setry.feature.groups.api.GroupDestination
+import java.util.Locale
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -103,12 +110,27 @@ object ExpenseFlowNavigationModule {
         convertLinkedParticipantsToGuests: ConvertLinkedParticipantsToGuestsUseCase,
         pendingExpenseFriend: PendingExpenseFriendSelection,
         buildSplit: BuildExpenseSplitUseCase,
+        groupRepository: GroupRepository,
+        groupRules: GroupRules,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         // The confirmation is a secondary Add destination. Replacing the entire stack made it
         // look like a top-level root, which exposed the app bottom bar and gave it root Back.
-        val openSaved: (String, String) -> Unit = { shareUrl, guestPasscode ->
+        val groupSelection = ExpenseGroupSelection(accountRepository, groupRepository, groupRules) {
+            resolveDisplayCurrency(aiExpensePreferencesRepository.getDefaultCurrency(), Locale.getDefault())
+        }
+        val openSaved: (String, String, String?) -> Unit = { shareUrl, guestPasscode, groupId ->
             navigator.resetExpenseFlow(NewExpenseDestination.fresh())
-            navigator.navigate(ExpenseSavedDestination(shareUrl = shareUrl, guestPasscode = guestPasscode))
+            navigator.navigate(ExpenseSavedDestination(shareUrl = shareUrl, guestPasscode = guestPasscode, groupId = groupId))
+        }
+        // "Back to the group": close the flow and show the group, opening it if the flow was
+        // started elsewhere (Home, say).
+        val backToGroup: (String) -> Unit = { groupId ->
+            navigator.dismissExpenseFlow()
+            val destination = GroupDestination(groupId)
+            if (navigator.currentDestination != destination) {
+                navigator.selectTopLevel(TopLevelDestination.GROUPS)
+                if (navigator.currentDestination != destination) navigator.navigate(destination)
+            }
         }
         val splitDependencies = SplitDependencies(
             draftRepository = draftRepository,
@@ -128,6 +150,7 @@ object ExpenseFlowNavigationModule {
             socialAnalytics = socialAnalytics,
             convertLinkedParticipantsToGuests = convertLinkedParticipantsToGuests,
             pendingExpenseFriend = pendingExpenseFriend,
+            groupSelection = groupSelection,
         )
         with(scope) {
             entry<SplitDestination> {
@@ -141,6 +164,11 @@ object ExpenseFlowNavigationModule {
                 androidx.compose.runtime.LaunchedEffect(destination.instanceId) {
                     destination.preselectedFriendId?.let { pendingExpenseFriend.select(UserId(it)) }
                         ?: pendingExpenseFriend.clear()
+                    groupSelection.start(
+                        instanceId = destination.instanceId,
+                        explicitGroupId = destination.groupId,
+                        forFriend = destination.preselectedFriendId != null,
+                    )
                 }
                 AmountRoute(
                     draftRepository = draftRepository,
@@ -151,6 +179,7 @@ object ExpenseFlowNavigationModule {
                     onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
                     onDescribe = { navigator.navigate(DescribeExpenseDestination) },
                     onContinue = { navigator.navigate(SplitDestination) },
+                    groupSelection = groupSelection,
                 )
             }
             entry<DescribeExpenseDestination> {
@@ -230,6 +259,7 @@ object ExpenseFlowNavigationModule {
                     draftRepository = draftRepository,
                     aiSessionRepository = aiExpenseSessionRepository,
                     onAddAnother = { navigator.replaceAll(NewExpenseDestination.fresh()) },
+                    onBackToGroup = destination.groupId?.let { id -> { backToGroup(id) } },
                 )
             }
         }

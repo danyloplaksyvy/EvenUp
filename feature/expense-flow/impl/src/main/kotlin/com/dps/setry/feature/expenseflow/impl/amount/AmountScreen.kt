@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,13 +52,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 
-/** Figma: ui v2 › 10 New expense, amount. The group picker (Phase 4) and PRO pill (Phase 7) wait. */
+/** Figma: ui v2 › 10 New expense, amount, with the group chip on top. The PRO pill (Phase 7) waits. */
 @Composable
 fun AmountScreen(
     uiState: AmountUiState,
     onEvent: (AmountUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     locale: Locale = Locale.getDefault(),
+    groupChip: @Composable () -> Unit = {},
 ) {
     val c = SetryTheme.colors
     val spacing = SetryTheme.spacing
@@ -79,6 +81,10 @@ fun AmountScreen(
             onNavigate = close,
             type = SetryNavBarType.Modal,
         )
+        // The group chip stays in view while the form below scrolls.
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            groupChip()
+        }
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -89,14 +95,13 @@ fun AmountScreen(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { focusManager.clearFocus() }
-                .padding(horizontal = spacing.space20, vertical = spacing.space16),
+                .padding(horizontal = spacing.space20, vertical = spacing.space8),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(spacing.space16),
+            verticalArrangement = Arrangement.spacedBy(spacing.space12),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.space8),
-                modifier = Modifier.padding(top = spacing.space24),
             ) {
                 SetryAmountDisplay(
                     text = amountText,

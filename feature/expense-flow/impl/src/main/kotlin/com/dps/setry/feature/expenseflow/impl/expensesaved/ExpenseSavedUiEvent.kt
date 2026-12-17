@@ -10,4 +10,6 @@ sealed interface ExpenseSavedUiEvent {
     data object QrOpenClick : ExpenseSavedUiEvent
 
     data object AddAnotherClick : ExpenseSavedUiEvent
+
+    data object BackToGroupClick : ExpenseSavedUiEvent
 }

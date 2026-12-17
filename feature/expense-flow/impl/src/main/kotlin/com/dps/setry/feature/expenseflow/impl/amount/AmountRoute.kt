@@ -21,6 +21,8 @@ import com.dps.setry.feature.account.api.AuthenticationReason
 import java.util.Currency
 import java.util.Locale
 import java.util.UUID
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupChip
+import com.dps.setry.feature.expenseflow.impl.group.ExpenseGroupSelection
 import kotlinx.coroutines.launch
 
 @Composable
@@ -34,6 +36,7 @@ fun AmountRoute(
     onDescribe: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
+    groupSelection: ExpenseGroupSelection? = null,
 ) {
     val locale = Locale.getDefault()
     val factory = remember(draftRepository, validateReceipt, preferencesRepository, locale) {
@@ -86,6 +89,17 @@ fun AmountRoute(
         },
         modifier = modifier,
         locale = locale,
+        groupChip = {
+            if (groupSelection != null) {
+                val groupState by groupSelection.state.collectAsStateWithLifecycle()
+                ExpenseGroupChip(
+                    state = groupState,
+                    onOpen = groupSelection::openPicker,
+                    onSelect = groupSelection::select,
+                    onDismiss = groupSelection::dismissPicker,
+                )
+            }
+        },
     )
 }
 

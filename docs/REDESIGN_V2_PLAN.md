@@ -215,9 +215,40 @@ Needs your decision before its step:
 
 ### Phase 4 — Groups (backend + domain + UI)
 
-- Postgres schema and v2 endpoints for groups, membership, group expenses.
-- Groups list with your balance per row; New group (name, type, members); group Expenses and
-  Balances tabs; Settle up from a group.
+Figma: ui v2 › 15 Groups, 16 New group, 17 Group expenses, 18 Group balances, and the group chip
+on 10 Amount; ux v2 › 17 Back in the group. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/groups` (migration 0008 applied
+and the Worker deployed; checked on both devices).
+
+Decided 2026-12-17 for Phase 4:
+
+- Group balances are per pair and not simplified ("Ervin owes Adrienne · Groceries"). They use
+  the same ledger as Friends: a friend's total includes group expenses, and a group shows only
+  its own part. A group expense or payment carries its group; expenses outside groups stay as now.
+- Members are added by an existing member from their own friends (the creator first). Members
+  who are not friends with each other see each other's names inside the group and can share its
+  expenses and record payments between them there. "Share invite link" reuses the friend invite
+  link; joining a group by link is a later step.
+- A member can leave only when their balance in the group is zero. The group is marked deleted
+  when its last member leaves. Expenses stay uneditable after save.
+- No due dates: a row shows "N people · updated …" or Settled.
+
+Steps (one commit each, checked on both devices and with backend tests):
+
+- 4a (done) Docs: these decisions in this plan and the instruction files. No code.
+- 4b (done) Backend data: Postgres migration 0008 — `groups` (name, type Trip/Flat/Dinner/Gift/Other,
+  creator, state), `group_members` (added by, joined, left), optional group on v2 expenses and
+  payments (immutable), a `GROUP_MEMBER` participant source for members who are not friends,
+  and activity types for being added to a group.
+- 4c (done) Backend API: `GET/POST /v2/groups`, `GET /v2/groups/:id`, add members, leave; group
+  expenses and group balances (yours and between others); group on `POST /v2/expenses` and
+  `POST /v2/payments`; activity for members. API_CONTRACT.md updated; route tests.
+- 4d (done) Android data and domain (`:domain:group`, `:data:group`) with the group balance rules as
+  tested pure functions.
+- 4e (done) Groups list (overall, balance or Settled per row, empty state) and New group (name, type
+  tiles, pick friends).
+- 4f (done; also Add people, Leave group and group notes in Activity) Group detail: header, "You get back / You owe" with Settle up, Expenses and Balances tabs.
+- 4g (done) Add expense in a group: the group chip on Amount (last group preselected), members as the
+  people, and back in the group after Save.
 
 ### Phase 5 — Activity and Profile
 

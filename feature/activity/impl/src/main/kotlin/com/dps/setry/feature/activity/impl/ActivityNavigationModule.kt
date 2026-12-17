@@ -22,6 +22,7 @@ import com.dps.setry.feature.account.api.ContextualGoogleSignInDestination
 import com.dps.setry.feature.activity.api.ActivityDestination
 import com.dps.setry.feature.activity.api.ActivityExpenseDestination
 import com.dps.setry.feature.friends.api.FriendProfileDestination
+import com.dps.setry.feature.groups.api.GroupDestination
 import com.dps.setry.feature.friends.api.FriendRequestsDestination
 import dagger.Module
 import dagger.Provides
@@ -64,6 +65,7 @@ object ActivityNavigationModule {
                             is ActivityTarget.FriendRequest -> navigator.navigate(FriendRequestsDestination)
                             is ActivityTarget.FriendProfile -> navigator.navigate(FriendProfileDestination(target.userId.value))
                             is ActivityTarget.Payment -> navigator.navigate(FriendProfileDestination(target.friendUserId.value))
+                            is ActivityTarget.Group -> navigator.navigate(GroupDestination(target.groupId))
                             ActivityTarget.Unavailable -> Unit
                         }
                     },

@@ -4,6 +4,7 @@ import { handleFriendsRequest, isFriendsPath } from "../friends/routes";
 import { handleExpenseRequest, isExpensePath } from "./expense";
 import { handleActivityRequest, isActivityPath } from "./activity";
 import { handleBalancesRequest, isBalancesPath } from "./balances";
+import { handleGroupsRequest, isGroupsPath } from "./groups";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -19,6 +20,7 @@ type FriendsHandler = typeof handleFriendsRequest;
 type ExpenseHandler = typeof handleExpenseRequest;
 type ActivityHandler = typeof handleActivityRequest;
 type BalancesHandler = typeof handleBalancesRequest;
+type GroupsHandler = typeof handleGroupsRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
@@ -28,6 +30,7 @@ export interface V2RouterDependencies {
   handleExpenseRequest?: ExpenseHandler;
   handleActivityRequest?: ActivityHandler;
   handleBalancesRequest?: BalancesHandler;
+  handleGroupsRequest?: GroupsHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -47,6 +50,7 @@ export async function handleV2Request(
     handleExpenseRequest,
     handleActivityRequest,
     handleBalancesRequest,
+    handleGroupsRequest,
   },
 ): Promise<Response | null> {
   const url = new URL(request.url);
@@ -59,7 +63,9 @@ export async function handleV2Request(
   const isExpenseRoute = isExpensePath(url.pathname);
   const isActivityRoute = isActivityPath(url.pathname);
   const isBalancesRoute = isBalancesPath(url.pathname);
-  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute) {
+  const isGroupsRoute = isGroupsPath(url.pathname);
+  if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute &&
+      !isGroupsRoute) {
     return problem(404, "NOT_FOUND", requestId);
   }
 
@@ -76,6 +82,8 @@ export async function handleV2Request(
     let response: Response;
     if (legacyPath) {
       response = await legacyHandler(rewritePath(request, legacyPath, requestId), env);
+    } else if (isGroupsRoute) {
+      response = await (dependencies.handleGroupsRequest ?? handleGroupsRequest)(request, env, identity, requestId);
     } else if (isBalancesRoute) {
       response = await (dependencies.handleBalancesRequest ?? handleBalancesRequest)(request, env, identity, requestId);
     } else if (isFriendsRoute) {
@@ -186,6 +194,7 @@ function safeLogRoute(path: string): string {
   if (path.startsWith("/v2/friends/")) return "/v2/friends/:userId";
   if (path.startsWith("/v2/blocks/")) return "/v2/blocks/:userId";
   if (path.startsWith("/v2/expenses/")) return "/v2/expenses/:expenseId";
+  if (path.startsWith("/v2/groups/")) return path.replace(/^\/v2\/groups\/[^/]+/u, "/v2/groups/:groupId");
   return path;
 }
 

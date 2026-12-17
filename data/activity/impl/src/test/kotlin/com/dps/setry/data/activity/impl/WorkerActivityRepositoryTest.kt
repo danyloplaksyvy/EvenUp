@@ -122,6 +122,41 @@ class WorkerActivityRepositoryTest {
         assertEquals(ActivityPaymentStatus.RECORDED, youPaid.status)
     }
 
+    @Test
+    fun `group notes keep the group name and open the group, or nothing once you left`() = runTest {
+        val client = FakeClient().apply {
+            getResults += WorkerApiResult.Success(
+                WorkerApiResponse(
+                    200,
+                    """{
+                      "events":[
+                        {"id":"g-1","type":"GROUP_MEMBER_ADDED",
+                         "actor":{"userId":"friend-1","displayName":"Alice"},
+                         "target":{"kind":"GROUP","id":"group-1"},
+                         "occurredAt":"2026-12-16T10:00:00Z",
+                         "group":{"id":"group-1","name":"Trip to Paris"}},
+                        {"id":"g-2","type":"GROUP_MEMBER_ADDED",
+                         "actor":{"userId":"friend-1","displayName":"Alice"},
+                         "target":{"kind":"UNAVAILABLE"},
+                         "occurredAt":"2026-12-15T10:00:00Z"}
+                      ],
+                      "unreadCount":1
+                    }""".trimIndent(),
+                ),
+            )
+        }
+        val repository = WorkerActivityRepository(client, RoomActivityStore(FakeDao()), enabled = true)
+        val owner = UserId("owner")
+
+        assertTrue(repository.refresh(owner) is ActivityResult.Success)
+
+        val events = repository.observeFeed(owner).first().events.associateBy { it.id.value }
+        assertEquals(ActivityTarget.Group("group-1"), events.getValue("g-1").target)
+        assertEquals("Trip to Paris", events.getValue("g-1").groupName)
+        assertEquals(ActivityTarget.Unavailable, events.getValue("g-2").target)
+        assertNull(events.getValue("g-2").groupName)
+    }
+
     private fun successPage(
         eventId: String = "event-1",
         unread: Int = 0,

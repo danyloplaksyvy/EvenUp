@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.flowOf
 import com.dps.setry.domain.expenseinput.api.AiExpenseSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -210,6 +211,36 @@ class WorkerExpenseRepositoryTest {
         assertTrue(authenticated.lastBody.orEmpty().contains("\"linkedUserId\":\"22222222-2222-4222-8222-222222222222\""))
         assertTrue(authenticated.lastBody.orEmpty().contains("\"displayNameSnapshot\":\"Ben\""))
         assertTrue(authenticated.lastBody.orEmpty().contains("\"source\":\"FRIEND\""))
+    }
+
+    @Test
+    fun `a group expense sends its group and group members on v2, and v1 never sends a group`() = runBlocking {
+        val authenticated = FakeAuthenticatedWorkerApiClient(
+            WorkerApiResult.Success(
+                WorkerApiResponse(201, """{"expenseId":"e","shareId":"ShareV2002","shareUrl":"https://setry.app/e/ShareV2002"}"""),
+            ),
+        )
+        val anonymous = FakeWorkerApiClient("""{"expenseId":"v1","shareId":"ShareV1002","shareUrl":"https://setry.app/e/ShareV1002"}""")
+        val repository = WorkerExpenseRepository(
+            workerApiClient = anonymous,
+            shareLinkResponseMapper = DefaultShareLinkResponseMapper(),
+            authenticatedWorkerApiClient = authenticated,
+            v2Enabled = true,
+        )
+        val payload = finalizedPayload().copy(
+            groupId = "33333333-3333-4333-8333-333333333333",
+            participants = listOf(
+                Participant(ParticipantId("p1"), "Anna", 0, UserId("11111111-1111-4111-8111-111111111111"), ParticipantSource.SELF),
+                Participant(ParticipantId("p2"), "Cleo", 1, UserId("44444444-4444-4444-8444-444444444444"), ParticipantSource.GROUP_MEMBER),
+            ),
+        )
+
+        repository.saveFinalizedExpense(payload, ExpenseSaveTarget.AuthenticatedV2)
+        repository.saveFinalizedExpense(finalizedPayload().copy(groupId = "33333333-3333-4333-8333-333333333333"), ExpenseSaveTarget.AnonymousV1)
+
+        assertTrue(authenticated.lastBody.orEmpty().contains("\"groupId\":\"33333333-3333-4333-8333-333333333333\""))
+        assertTrue(authenticated.lastBody.orEmpty().contains("\"source\":\"GROUP_MEMBER\""))
+        assertFalse(anonymous.lastBody.contains("groupId"))
     }
 
     @Test

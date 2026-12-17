@@ -8,6 +8,8 @@ enum class ParticipantSource {
     REGISTERED_GUEST,
     SAVED_LOCAL_NAME,
     MANUAL_GUEST,
+    /** Another member of the expense's group who is not the saver's friend (Redesign v2 Phase 4). */
+    GROUP_MEMBER,
 }
 
 data class Participant(
@@ -50,6 +52,7 @@ data class Participant(
         val linkedSources = setOf(
             ParticipantSource.SELF,
             ParticipantSource.FRIEND,
+            ParticipantSource.GROUP_MEMBER,
         )
     }
 }

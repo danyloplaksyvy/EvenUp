@@ -170,6 +170,17 @@ export async function enforceRateLimit(
   if (Number(row.request_count) > maximum) throw new V2HttpError(429, "RATE_LIMITED");
 }
 
+/**
+ * A `date` column as "YYYY-MM-DD". The driver returns a Date at UTC midnight; String() of it would
+ * give "Thu Dec 17 2026 00:00:00 GMT+0000 (...)".
+ */
+export function dateOnly(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  const text = String(value);
+  return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
+}
+
 export function encodeCursor(value: Record<string, string>): string {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   let binary = "";
