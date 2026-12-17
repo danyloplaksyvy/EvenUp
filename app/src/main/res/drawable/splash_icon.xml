@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen icon (Android 12+): the white stacked Split Pay logo, smaller than the launcher
+     foreground because some launchers (One UI) mask the splash icon to a tighter circle. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/setry_logo_stacked_white"
+    android:insetLeft="35dp"
+    android:insetRight="35dp"
+    android:insetTop="44dp"
+    android:insetBottom="44dp" />
