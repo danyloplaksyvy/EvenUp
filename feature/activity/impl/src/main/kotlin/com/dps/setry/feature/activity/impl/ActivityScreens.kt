@@ -19,7 +19,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,6 +37,9 @@ import com.dps.setry.core.designsystem.api.SetryButtonSize
 import com.dps.setry.core.designsystem.api.SetryButtonStyle
 import com.dps.setry.core.designsystem.api.SetryCharacter
 import com.dps.setry.core.designsystem.api.SetryChip
+import com.dps.setry.core.designsystem.api.SetryIcon
+import com.dps.setry.core.designsystem.api.SetryIconButton
+import com.dps.setry.core.designsystem.api.SetryIconButtonStyle
 import com.dps.setry.core.designsystem.api.SetryLoadingState
 import com.dps.setry.core.designsystem.api.SetryMoneyTone
 import com.dps.setry.core.designsystem.api.SetryPrimaryButton
@@ -42,6 +49,7 @@ import com.dps.setry.core.designsystem.api.SetryTopBar
 import com.dps.setry.domain.activity.api.ActivityEvent
 import com.dps.setry.domain.activity.api.ActivityEventType
 import com.dps.setry.domain.activity.api.ActivityExpenseRole
+import com.dps.setry.domain.activity.api.ActivityFilter
 import com.dps.setry.domain.activity.api.ActivityPayment
 import com.dps.setry.domain.activity.api.ActivityPaymentStatus
 import com.dps.setry.domain.activity.api.ActivityQuickFilter
@@ -68,7 +76,10 @@ internal fun ActivityScreen(
     onPaymentAction: (ActivityEvent, Boolean) -> Unit = { _, _ -> },
     onQuick: (ActivityQuickFilter) -> Unit = {},
     onClearFilters: () -> Unit = {},
+    onApplyFilter: (ActivityFilter) -> Unit = {},
+    countFor: (ActivityFilter) -> Int = { 0 },
 ) {
+    var filterOpen by rememberSaveable { mutableStateOf(false) }
     val spacing = SetryTheme.spacing
     val c = SetryTheme.colors
     Column(
@@ -92,7 +103,28 @@ internal fun ActivityScreen(
                 style = SetryTheme.typography.headingL,
                 color = c.textPrimary,
             )
+            if (state.access == ActivityAccess.READY) {
+                SetryIconButton(
+                    icon = SetryIcon.Sliders,
+                    contentDescription = stringResource(
+                        if (state.filter.isEmpty) R.string.activity_filter else R.string.activity_filter_on,
+                    ),
+                    onClick = { filterOpen = true },
+                    style = if (state.filter.isEmpty) SetryIconButtonStyle.Subtle else SetryIconButtonStyle.Primary,
+                )
+            }
         }
+        ActivityFilterSheet(
+            visible = filterOpen,
+            initial = state.filter,
+            people = state.people,
+            countFor = countFor,
+            onApply = {
+                onApplyFilter(it)
+                filterOpen = false
+            },
+            onDismiss = { filterOpen = false },
+        )
         when (state.access) {
             ActivityAccess.RESOLVING -> SetryLoadingState(stringResource(R.string.activity_loading))
             ActivityAccess.SIGNED_OUT -> ActivityGate(

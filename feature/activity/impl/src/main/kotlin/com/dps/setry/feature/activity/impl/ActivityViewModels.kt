@@ -8,6 +8,7 @@ import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.data.expense.api.ExpenseRepository
 import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.domain.activity.api.ActivityActor
 import com.dps.setry.domain.activity.api.ActivityEvent
 import com.dps.setry.domain.activity.api.ActivityEventId
 import com.dps.setry.domain.activity.api.ActivityFailure
@@ -44,6 +45,8 @@ internal data class ActivityUiState(
     val filter: ActivityFilter = ActivityFilter(),
     /** The notes that pass the chip and the filter. */
     val visible: List<ActivityEvent> = emptyList(),
+    /** The people in the loaded notes, for the filter's Who row. */
+    val people: List<ActivityActor> = emptyList(),
 ) {
     val filtered: Boolean get() = quick != ActivityQuickFilter.ALL || !filter.isEmpty
 }
@@ -87,6 +90,7 @@ internal class ActivityViewModel(
             quick = chip,
             filter = chosen,
             visible = rules.filter(current.feed.events, chip, chosen, LocalDate.now(zoneId), zoneId),
+            people = rules.people(current.feed.events),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
 
@@ -130,6 +134,12 @@ internal class ActivityViewModel(
 
     fun applyFilter(value: ActivityFilter) {
         filter.value = value
+    }
+
+    /** How many loaded notes [candidate] would show with the current chip. */
+    fun countFor(candidate: ActivityFilter): Int {
+        val zoneId = zone()
+        return rules.filter(state.value.feed.events, quick.value, candidate, LocalDate.now(zoneId), zoneId).size
     }
 
     fun clearFilters() {

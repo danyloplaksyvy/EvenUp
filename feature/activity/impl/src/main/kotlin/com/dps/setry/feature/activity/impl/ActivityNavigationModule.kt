@@ -77,6 +77,8 @@ object ActivityNavigationModule {
                     onPaymentAction = model::respond,
                     onQuick = model::selectQuick,
                     onClearFilters = model::clearFilters,
+                    onApplyFilter = model::applyFilter,
+                    countFor = model::countFor,
                 )
             }
             entry<ActivityExpenseDestination> { destination ->
