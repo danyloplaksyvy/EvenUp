@@ -52,9 +52,9 @@ test("GET /e/:shareId renders read-only guest page", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
   const html = await response.text();
-  assert.match(html, /Setry/);
-  assert.match(html, /class="brand-logo"/);
-  assert.match(html, /data:image\/png;base64/);
+  assert.match(html, /Split Pay/);
+  assert.match(html, /<svg class="brand-logo"/);
+  assert.doesNotMatch(html, /Setry/);
   assert.doesNotMatch(html, /class="brand-mark"/);
   assert.doesNotMatch(html, /class="brand-wordmark"/);
   assert.match(html, /Bella Roma/);

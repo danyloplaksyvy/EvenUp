@@ -2,4 +2,9 @@
 <resources>
 
     <style name="Theme.Setry" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Launch screen: brand green until MainActivity switches to Theme.Setry. -->
+    <style name="Theme.Setry.Starting">
+        <item name="android:windowBackground">@color/launch_brand</item>
+    </style>
 </resources>

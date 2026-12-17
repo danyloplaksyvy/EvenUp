@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -25,6 +24,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -38,7 +40,7 @@ import com.dps.setry.core.designsystem.api.SetryCharacter
 import com.dps.setry.core.designsystem.api.SetryCharacterArt
 import com.dps.setry.core.designsystem.api.SetryCharacterTile
 import com.dps.setry.core.designsystem.api.SetryPose
-import com.dps.setry.core.designsystem.api.SetryTextField
+import com.dps.setry.core.designsystem.api.SetryInput
 import com.dps.setry.core.designsystem.api.SetryTheme
 import java.util.Locale
 
@@ -49,6 +51,7 @@ import java.util.Locale
 @Composable
 internal fun PickCharacterScreen(
     state: AuthenticationUiState,
+    showTerms: Boolean,
     termsUrl: String,
     privacyUrl: String,
     onNameChange: (String) -> Unit,
@@ -70,8 +73,7 @@ internal fun PickCharacterScreen(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = spacing.space16),
-            verticalArrangement = Arrangement.spacedBy(spacing.space12),
+                .padding(top = spacing.space16, bottom = spacing.space20),
         ) {
             Text(
                 stringResource(R.string.pick_character_title),
@@ -79,35 +81,27 @@ internal fun PickCharacterScreen(
                 color = c.textPrimary,
                 modifier = Modifier.semantics { heading() },
             )
+            Spacer(Modifier.height(spacing.space8))
             Text(stringResource(R.string.profile_character_body), style = SetryTheme.typography.bodyL, color = c.textSecondary)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(ART_ASPECT)
-                    .clip(SetryTheme.shapes.large)
-                    .background(picked.tint()),
-                contentAlignment = Alignment.Center,
-            ) {
-                SetryCharacterArt(
-                    picked,
-                    SetryPose.Wave,
-                    modifier = Modifier.fillMaxHeight().padding(spacing.space16),
-                    contentDescription = picked.name,
-                )
-            }
-            SetryCharacter.entries.chunked(COLUMNS).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.space8)) {
-                    row.forEach { character ->
-                        SetryCharacterTile(
-                            character = character,
-                            selected = character == picked,
-                            onClick = { picked = character },
-                            modifier = Modifier.weight(1f),
-                        )
+            Spacer(Modifier.height(spacing.space20))
+            CharacterStage(picked)
+            Spacer(Modifier.height(spacing.space20))
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.space8)) {
+                SetryCharacter.entries.chunked(COLUMNS).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.space8)) {
+                        row.forEach { character ->
+                            SetryCharacterTile(
+                                character = character,
+                                selected = character == picked,
+                                onClick = { picked = character },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
-            SetryTextField(
+            Spacer(Modifier.height(spacing.space20))
+            SetryInput(
                 value = state.displayName,
                 onValueChange = onNameChange,
                 label = stringResource(R.string.pick_character_name),
@@ -115,7 +109,6 @@ internal fun PickCharacterScreen(
                     capitalization = KeyboardCapitalization.Words,
                     imeAction = ImeAction.Done,
                 ),
-                modifier = Modifier.fillMaxWidth(),
             )
             AuthenticationError(state.error)
         }
@@ -123,11 +116,46 @@ internal fun PickCharacterScreen(
             text = stringResource(R.string.pick_character_start),
             onClick = { onStart(picked.name.uppercase(Locale.ROOT)) },
             enabled = !state.isBusy && state.displayName.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().padding(top = spacing.space16),
+            modifier = Modifier.fillMaxWidth(),
         )
-        // People who signed in from Friends or Activity have not seen the line on Log in or sign up.
-        TermsLine(termsUrl, privacyUrl)
+        // Signing in from Friends, Activity or Profile does not pass Log in or sign up and its terms line.
+        if (showTerms) {
+            Spacer(Modifier.height(spacing.space12))
+            TermsLine(termsUrl, privacyUrl)
+        }
         Spacer(Modifier.height(spacing.space16))
+    }
+}
+
+/**
+ * Figma 07 stage: 390 × 248 in the picked character's tint, with the waving character
+ * 240 × 260 standing in it and reaching 10 over its top edge.
+ */
+@Composable
+private fun CharacterStage(picked: SetryCharacter) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(STAGE_WIDTH / STAGE_HEIGHT),
+    ) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(SetryTheme.shapes.large)
+                .background(picked.tint()),
+        )
+        SetryCharacterArt(
+            picked,
+            SetryPose.Wave,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = -maxHeight * (ART_OVERFLOW_TOP / STAGE_HEIGHT))
+                .size(
+                    width = maxWidth * (ART_WIDTH / STAGE_WIDTH),
+                    height = maxHeight * (ART_HEIGHT / STAGE_HEIGHT),
+                ),
+            contentDescription = picked.name,
+        )
     }
 }
 
@@ -147,4 +175,8 @@ private fun SetryCharacter.tint(): Color {
 }
 
 private const val COLUMNS = 4
-private const val ART_ASPECT = 1.6f
+private const val STAGE_WIDTH = 390f
+private const val STAGE_HEIGHT = 248f
+private const val ART_WIDTH = 240f
+private const val ART_HEIGHT = 260f
+private const val ART_OVERFLOW_TOP = 10f

@@ -5,6 +5,7 @@ import { handleExpenseRequest, isExpensePath } from "./expense";
 import { handleActivityRequest, isActivityPath } from "./activity";
 import { handleBalancesRequest, isBalancesPath } from "./balances";
 import { handleGroupsRequest, isGroupsPath } from "./groups";
+import { handleEmailCodeRequest, isEmailCodePath } from "./email-code";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -21,6 +22,7 @@ type ExpenseHandler = typeof handleExpenseRequest;
 type ActivityHandler = typeof handleActivityRequest;
 type BalancesHandler = typeof handleBalancesRequest;
 type GroupsHandler = typeof handleGroupsRequest;
+type EmailCodeHandler = typeof handleEmailCodeRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
@@ -31,6 +33,7 @@ export interface V2RouterDependencies {
   handleActivityRequest?: ActivityHandler;
   handleBalancesRequest?: BalancesHandler;
   handleGroupsRequest?: GroupsHandler;
+  handleEmailCodeRequest?: EmailCodeHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -64,8 +67,9 @@ export async function handleV2Request(
   const isActivityRoute = isActivityPath(url.pathname);
   const isBalancesRoute = isBalancesPath(url.pathname);
   const isGroupsRoute = isGroupsPath(url.pathname);
+  const isEmailCodeRoute = isEmailCodePath(url.pathname);
   if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute &&
-      !isGroupsRoute) {
+      !isGroupsRoute && !isEmailCodeRoute) {
     return problem(404, "NOT_FOUND", requestId);
   }
 
@@ -78,6 +82,11 @@ export async function handleV2Request(
   let identity: VerifiedIdentity | undefined;
   try {
     appCheck = await dependencies.verifyAppCheck(request, env);
+    if (isEmailCodeRoute) {
+      // Signing in: there is no Firebase session yet, so only App Check guards these two routes.
+      const response = await (dependencies.handleEmailCodeRequest ?? handleEmailCodeRequest)(request, env, requestId);
+      return withResponseHeader(response, "X-Request-Id", requestId);
+    }
     identity = await dependencies.verifyFirebaseIdentity(request, env);
     let response: Response;
     if (legacyPath) {

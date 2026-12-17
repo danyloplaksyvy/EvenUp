@@ -10,7 +10,7 @@
     </plurals>
     <string name="home_empty_title">Start your first group</string>
     <string name="home_create_group">Create a group</string>
-    <string name="home_empty_body">A trip, a flat, a dinner. Add friends and Setry does the math.</string>
+    <string name="home_empty_body">A trip, a flat, a dinner. Add friends and Split Pay does the math.</string>
     <string name="home_add_expense">Add a single expense</string>
     <string name="home_overall_get_back">Overall you get back</string>
     <string name="home_overall_owe">Overall you owe</string>

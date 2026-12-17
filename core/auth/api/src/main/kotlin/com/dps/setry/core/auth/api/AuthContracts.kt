@@ -11,6 +11,11 @@ interface AuthenticationProvider {
     suspend fun authenticateWithGoogle(activity: Activity): AuthResult
 }
 
+/** Signs in with a Firebase custom token the Worker returned for a correct email code. */
+interface CustomTokenAuthenticator {
+    suspend fun authenticateWithCustomToken(token: String): AuthResult
+}
+
 interface ReauthenticationManager {
     suspend fun reauthenticateWithGoogle(activity: Activity): AuthResult
 }

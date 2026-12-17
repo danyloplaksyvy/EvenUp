@@ -1,4 +1,4 @@
-# Setry Friends Feature PRD
+# Split Pay Friends Feature PRD
 
 **Status:** Accepted product requirements  
 **Target:** First production Friends release  
@@ -26,7 +26,7 @@ The first release supports:
 2. Email is never searchable.
 3. Remote discovery is exact username lookup only.
 4. Only the authenticated user and active mutual friends may be saved as linked expense participants.
-5. A discoverable Setry user who is not a mutual friend is added to an expense as an unlinked guest.
+5. A discoverable Split Pay user who is not a mutual friend is added to an expense as an unlinked guest.
 6. Friendship and expense membership are separate concepts.
 7. Removing or blocking a friend never rewrites historical expense snapshots.
 8. Identity is never inferred from a matching display name or saved local name.
@@ -36,10 +36,10 @@ The first release supports:
 ## 3. Terminology
 
 ### Friend
-A registered Setry user connected through an accepted mutual friendship.
+A registered Split Pay user connected through an accepted mutual friendship.
 
 ### Registered participant
-A participant linked to a Setry user account in a specific expense.
+A participant linked to a Split Pay user account in a specific expense.
 
 ### Guest participant
 An unlinked participant represented by a display-name snapshot.
@@ -103,7 +103,7 @@ to Friends. Signed-out Friends shows a contextual Google sign-in gate without re
 
 ## 6. Friends screen
 
-The Friends screen uses compact, Telegram-style list density expressed with Setry typography,
+The Friends screen uses compact, Telegram-style list density expressed with Split Pay typography,
 spacing, semantic colors, and accessibility behavior. It contains:
 
 - one search field;
@@ -234,7 +234,7 @@ Invitations are:
 - valid for 30 days;
 - explicitly accepted or declined.
 
-Flow for a recipient without Setry:
+Flow for a recipient without Split Pay:
 
 ```text
 Open link
@@ -273,7 +273,7 @@ Rules:
 - authenticated user is selected as payer by default;
 - user may remove themselves when creating an expense for others;
 - selecting a friend creates a linked participant;
-- selecting a non-friend Setry result creates a guest;
+- selecting a non-friend Split Pay result creates a guest;
 - selecting a saved name creates a guest;
 - duplicate visible names remain separate and labelled by source;
 - matching names never merge automatically.
@@ -511,7 +511,7 @@ Never record usernames, names, user IDs, request IDs, invite tokens, expense IDs
 
 ## 23. Authenticated recovery and exact-result actions
 
-Firebase authentication and Setry account availability are separate states. A signed-in user
+Firebase authentication and Split Pay account availability are separate states. A signed-in user
 must never be sent back to Google because App Check, networking, or the account service failed.
 Friends presents resolving, signed-out, profile-activation, ready/cached-offline,
 deletion-pending, and typed unavailable states.

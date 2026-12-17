@@ -80,7 +80,7 @@ fun NewExpenseScreen(
                 modifier = if (uiState.isProcessing) Modifier.clearAndSetSemantics { } else Modifier,
             ) {
                 SetryTopBar(
-                    title = "Setry",
+                    title = "Split Pay",
                     // Describe it is pushed on top of Amount or Review, so its leading action goes back.
                     onNavigationClick = if (closeEnabled) ({ onEvent(NewExpenseUiEvent.CloseClick) }) else null,
                     navigationContentDescription = "Back",

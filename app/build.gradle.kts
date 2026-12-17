@@ -76,6 +76,15 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_DEV_AUTH_WEB_CLIENT_ID")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("dev").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
+            // Email + 6-digit code sign-in (Phase 6.1): hidden until the Worker can send from a verified domain.
+            buildConfigField(
+                "boolean",
+                "EMAIL_SIGN_IN_ENABLED",
+                environmentValue("SETRY_DEV_EMAIL_SIGN_IN_ENABLED", "false")
+                    .toBooleanStrictOrNull()
+                    ?.toString()
+                    ?: "false",
+            )
             buildConfigField(
                 "boolean",
                 "ACCOUNT_FOUNDATION_ENABLED",
@@ -123,6 +132,7 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("staging").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
             buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
+            buildConfigField("boolean", "EMAIL_SIGN_IN_ENABLED", "false")
             buildConfigField("boolean", "FRIENDS_ENABLED", "false")
             buildConfigField("boolean", "V2_EXPENSES_ENABLED", "false")
             buildConfigField("boolean", "ACTIVITY_ENABLED", "false")
@@ -139,6 +149,7 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("prod").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
             buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
+            buildConfigField("boolean", "EMAIL_SIGN_IN_ENABLED", "false")
             buildConfigField("boolean", "FRIENDS_ENABLED", "false")
             buildConfigField("boolean", "V2_EXPENSES_ENABLED", "false")
             buildConfigField("boolean", "ACTIVITY_ENABLED", "false")

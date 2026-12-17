@@ -36,6 +36,18 @@ export interface WorkerEnv {
   OUTBOX_QUEUE?: { send(message: unknown): Promise<void> };
   /** Test hook for FCM and OAuth calls. */
   FCM_FETCH?: typeof fetch;
+  /** Email + 6-digit code sign-in (Phase 6.1). */
+  EMAIL_SIGN_IN_ENABLED?: string;
+  /** Secret key for the email and code HMACs (Worker secret). */
+  EMAIL_CODE_KEY?: string;
+  /** Resend API key (Worker secret). */
+  RESEND_API_KEY?: string;
+  /** Sender, e.g. "Split Pay <hello@example.com>", on a domain verified in Resend. */
+  EMAIL_CODE_FROM?: string;
+  EMAIL_CODES_PER_EMAIL_PER_DAY?: string;
+  EMAIL_CODES_PER_IP_PER_DAY?: string;
+  /** Test hook for Resend, OAuth and Identity Toolkit calls. */
+  EMAIL_CODE_FETCH?: typeof fetch;
 }
 
 export interface R2ObjectLike {
@@ -57,7 +69,7 @@ export interface VerifiedIdentity {
   principal: string;
   issuedAt: number;
   authenticatedAt: number;
-  provider: "GOOGLE" | "OTHER" | "UNKNOWN";
+  provider: "GOOGLE" | "EMAIL" | "OTHER" | "UNKNOWN";
   displayName?: string;
   photoUrl?: string;
   /** Verified email from the token, kept in memory only (contacts discovery). */

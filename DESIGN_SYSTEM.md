@@ -1,4 +1,4 @@
-# Setry Design System
+# Split Pay Design System
 
 ## Source of truth
 
@@ -91,7 +91,7 @@ Code lives in `:core:designsystem:api`: `SetryControls.kt` (controls, keypad), `
 `SetryEntryControls.kt` holds the Add expense entry controls from `ui v2` › 10: action chip
 (icon chips such as Scan receipt, the date, and the currency picker), the label-less icon
 field, the auto-shrinking amount display, and `SetryDatePickerDialog` (Material date picker in
-Setry colors; later days can be blocked).
+Split Pay colors; later days can be blocked).
 `SetrySplitComponents.kt` holds the Split screen pieces from `ui v2` › 11–14: payer card, the
 editable share field for amounts and percents, the item row with its + assign button, and the
 per-person total under the Items split. `SetryIconSize` gives the S (20 dp) and M (24 dp) icon sizes.
@@ -115,7 +115,7 @@ These rules are product behavior and apply regardless of visual design.
 - Complex item split and fee configuration use bottom sheets.
 - Avoid dialogs unless a confirmation is truly required (for example sign-out or discarding a
   draft).
-- No UI that moves money. Settle up only records a cash or bank payment made outside Setry,
+- No UI that moves money. Settle up only records a cash or bank payment made outside Split Pay,
   and says so.
 - Reminders are a push notification the user sends on purpose; never automatic.
 
@@ -139,7 +139,7 @@ These rules are product behavior and apply regardless of visual design.
   sign-in.
 - Google sign-in uses the standard Google `G` and **Continue with Google**. Google brand colors
   are the only approved feature-local color exception.
-- Keep the privacy statement visible: Google verifies the sign-in and Setry does not send expense
+- Keep the privacy statement visible: Google verifies the sign-in and Split Pay does not send expense
   details to Google.
 - Back, system back, and Cancel on a contextual sign-in all cancel the protected action, keep
   the draft, and return to its origin.

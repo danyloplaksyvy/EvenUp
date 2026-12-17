@@ -16,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
@@ -44,6 +45,11 @@ import com.dps.setry.feature.activity.api.ActivityDestination
 import com.dps.setry.feature.groups.api.GroupsDestination
 import com.dps.setry.feature.home.api.HomeDestination
 import com.dps.setry.feature.account.api.OnboardingDestination
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import com.dps.setry.feature.account.api.AccountSetupDestination
+import com.dps.setry.feature.account.api.EmailCodeDestination
+import com.dps.setry.feature.account.api.SignUpDestination
 import com.dps.setry.domain.account.api.StartScreen
 import com.dps.setry.core.designsystem.api.SetrySplash
 import com.dps.setry.core.designsystem.api.LocalPickedCharacters
@@ -89,6 +95,8 @@ class MainActivity : ComponentActivity() {
     lateinit var friendInviteInstallReferrer: FriendInviteInstallReferrer
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The manifest theme only paints the green launch screen.
+        setTheme(R.style.Theme_Setry)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
@@ -135,11 +143,15 @@ class MainActivity : ComponentActivity() {
                     }
                     val start by shellViewModel.start.collectAsStateWithLifecycle()
                     var onboardingOpened by rememberSaveable { mutableStateOf(false) }
+                    var onboardingDrawn by rememberSaveable { mutableStateOf(false) }
                     LaunchedEffect(start) {
                         if (start == StartScreen.ONBOARDING && !onboardingOpened) {
                             onboardingOpened = true
                             navigator.navigate(OnboardingDestination)
+                            // Its first frame is slow (large scenes): keep the splash on top until it is drawn.
+                            repeat(SPLASH_HANDOFF_FRAMES) { withFrameNanos { } }
                         }
+                        onboardingDrawn = onboardingOpened
                     }
                     val selected by rememberUpdatedState(navigator.selectedTopLevel)
                     LaunchedEffect(selected) { restoredTopLevel = selected }
@@ -200,7 +212,11 @@ class MainActivity : ComponentActivity() {
                         ) {
                             NavDisplay(
                                 entries = renderedEntries,
-                                modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
+                                modifier = Modifier.fillMaxSize().padding(
+                                    // First-run screens draw to the bottom edge and pad for the navigation bar themselves.
+                                    bottom = if (navigator.currentDestination.isFirstRunScreen()) 0.dp
+                                    else padding.calculateBottomPadding(),
+                                ),
                                 onBack = {
                                     if (!navigator.navigateBack()) {
                                         if (navigator.isExpenseFlowActive && BuildConfig.ACTIVITY_ENABLED) {
@@ -213,7 +229,8 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                    if (start == null) SetrySplash()
+                    // The splash stays until onboarding is drawn over Home, so Home never shows first.
+                    if (start == null || (start == StartScreen.ONBOARDING && !onboardingDrawn)) SetrySplash()
                     if (showDiscardConfirmation) {
                         AlertDialog(
                             onDismissRequest = expenseFlowCloseViewModel::cancelClose,
@@ -347,3 +364,10 @@ private fun SetryBottomBar(
         onAdd = onAdd,
     )
 }
+
+/** Frames to wait after opening onboarding before the splash is removed. */
+private const val SPLASH_HANDOFF_FRAMES = 3
+
+private fun NavKey.isFirstRunScreen(): Boolean =
+    this is OnboardingDestination || this is SignUpDestination || this is EmailCodeDestination ||
+        this is AccountSetupDestination

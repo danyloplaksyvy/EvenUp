@@ -54,7 +54,7 @@ class AuthenticationScreensTest {
         compose.onNodeWithText("Sign in to organize this expense").assertIsDisplayed()
         compose.onNodeWithText("Continue with Google").assertIsDisplayed().assertIsEnabled()
         compose.onNodeWithText(
-            "Google verifies your sign-in. Setry does not send your expense details to Google.",
+            "Google verifies your sign-in. Split Pay does not send your expense details to Google.",
         ).assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
 
@@ -76,7 +76,7 @@ class AuthenticationScreensTest {
 
         compose.onNodeWithText("Sign in to scan receipts").assertIsDisplayed()
         compose.onNodeWithText(
-            "Google sign-in is required before Setry parses a receipt with AI.",
+            "Google sign-in is required before Split Pay parses a receipt with AI.",
         ).assertIsDisplayed()
     }
 
@@ -225,12 +225,12 @@ class AuthenticationScreensTest {
 
         compose.onNodeWithText("Google account").assertIsDisplayed()
         compose.onNodeWithText("Sign out").performClick()
-        compose.onNodeWithText("Sign out of Setry?").assertIsDisplayed()
+        compose.onNodeWithText("Sign out of Split Pay?").assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
         assertFalse(signedOut)
 
         compose.onNodeWithText("Sign out").performClick()
-        compose.onNodeWithText("Sign out of Setry?").assertIsDisplayed()
+        compose.onNodeWithText("Sign out of Split Pay?").assertIsDisplayed()
         compose.onAllNodesWithText("Sign out")[1].performClick()
         assertTrue(signedOut)
     }
@@ -249,7 +249,7 @@ class AuthenticationScreensTest {
             }
         }
 
-        compose.onNodeWithText("Set up Setry profile").assertIsDisplayed()
+        compose.onNodeWithText("Set up Split Pay profile").assertIsDisplayed()
         compose.onNodeWithText("Sign out").assertIsDisplayed()
     }
 

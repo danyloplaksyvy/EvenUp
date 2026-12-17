@@ -22,6 +22,7 @@ import com.dps.setry.core.auth.api.AuthSessionState
 import com.dps.setry.core.auth.api.AuthStateObserver
 import com.dps.setry.core.auth.api.AuthTokenProvider
 import com.dps.setry.core.auth.api.AuthenticationProvider
+import com.dps.setry.core.auth.api.CustomTokenAuthenticator
 import com.dps.setry.core.auth.api.ReauthenticationManager
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -44,6 +45,7 @@ class FirebaseAuthGateway(
     context: Context,
     private val configuration: AuthConfiguration,
 ) : AuthenticationProvider,
+    CustomTokenAuthenticator,
     ReauthenticationManager,
     AuthSessionManager,
     AuthTokenProvider,
@@ -69,7 +71,7 @@ class FirebaseAuthGateway(
             installAppCheck()
             auth.addAuthStateListener { source ->
                 mutableAuthSessionState.value = source.currentUser
-                    ?.toGoogleIdentityOrNull()
+                    ?.toIdentityOrNull()
                     ?.let(AuthSessionState::Authenticated)
                     ?: AuthSessionState.SignedOut
             }
@@ -97,7 +99,18 @@ class FirebaseAuthGateway(
         }
     }
 
-    override fun currentIdentity(): AuthIdentity? = firebaseAuth?.currentUser?.toGoogleIdentityOrNull()
+    override suspend fun authenticateWithCustomToken(token: String): AuthResult {
+        val auth = firebaseAuth ?: return AuthResult.Failure(AuthFailureReason.ConfigurationMissing)
+        return try {
+            val identity = auth.signInWithCustomToken(token).await().user.requireIdentity()
+            logIdentityDiagnostics(identity)
+            AuthResult.Success(identity)
+        } catch (error: Throwable) {
+            AuthResult.Failure(error.toFailureReason())
+        }
+    }
+
+    override fun currentIdentity(): AuthIdentity? = firebaseAuth?.currentUser?.toIdentityOrNull()
 
     override suspend fun reauthenticateWithGoogle(activity: Activity): AuthResult {
         val auth = firebaseAuth ?: return AuthResult.Failure(AuthFailureReason.ConfigurationMissing)
@@ -129,7 +142,7 @@ class FirebaseAuthGateway(
 
     override suspend fun getIdToken(forceRefresh: Boolean): String? =
         firebaseAuth?.currentUser
-            ?.takeIf { it.toGoogleIdentityOrNull() != null }
+            ?.takeIf { it.toIdentityOrNull() != null }
             ?.getIdToken(forceRefresh)
             ?.await()
             ?.token
@@ -210,8 +223,16 @@ class FirebaseAuthGateway(
 
 private fun FirebaseUser?.requireIdentity(): AuthIdentity =
     requireNotNull(this) { "Firebase returned no authenticated user." }
-        .toGoogleIdentityOrNull()
-        ?: error("Firebase session is not authenticated with Google.")
+        .toIdentityOrNull()
+        ?: error("Firebase session is not authenticated with Google or a verified email.")
+
+/** A Google profile when there is one; otherwise a verified email from email-code sign-in. */
+private fun FirebaseUser.toIdentityOrNull(): AuthIdentity? =
+    toGoogleIdentityOrNull() ?: mapEmailIdentity(
+        email = email,
+        displayName = displayName,
+        isEmailVerified = isEmailVerified,
+    )
 
 private fun FirebaseUser.toGoogleIdentityOrNull(): AuthIdentity? {
     val googleProfile = providerData.firstOrNull { provider ->
@@ -249,6 +270,22 @@ internal fun mapGoogleIdentity(
         photoUrl = providerPhotoUrl.validHttpsUrl()
             ?: fallbackPhotoUrl.validHttpsUrl(),
         isEmailVerified = isEmailVerified,
+    )
+}
+
+internal fun mapEmailIdentity(
+    email: String?,
+    displayName: String?,
+    isEmailVerified: Boolean,
+): AuthIdentity? {
+    val address = email.normalizedIdentityValue() ?: return null
+    if (!isEmailVerified) return null
+    return AuthIdentity(
+        provider = AuthProviderType.Email,
+        displayName = displayName.normalizedIdentityValue(),
+        email = address,
+        photoUrl = null,
+        isEmailVerified = true,
     )
 }
 
