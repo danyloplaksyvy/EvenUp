@@ -90,7 +90,8 @@ internal class ActivityViewModel(
             quick = chip,
             filter = chosen,
             visible = rules.filter(current.feed.events, chip, chosen, LocalDate.now(zoneId), zoneId),
-            people = rules.people(current.feed.events),
+            // You are not someone to filter by.
+            people = rules.people(current.feed.events).filterNot { it.userId == owner.value },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
 

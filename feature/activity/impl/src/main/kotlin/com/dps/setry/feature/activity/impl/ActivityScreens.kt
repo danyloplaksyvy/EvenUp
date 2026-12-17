@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.dps.setry.core.designsystem.api.SetryActivityRow
+import com.dps.setry.core.designsystem.api.SetryAvatarSize
 import com.dps.setry.core.designsystem.api.SetryButton
 import com.dps.setry.core.designsystem.api.SetryButtonSize
 import com.dps.setry.core.designsystem.api.SetryButtonStyle
@@ -238,7 +239,7 @@ private fun ActivityTimeline(
                     }
                     item(key = "card-$day") {
                         SetrySurfaceCard(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(vertical = spacing.space8)) {
+                            Column(Modifier.padding(horizontal = spacing.space16, vertical = spacing.space4)) {
                                 events.forEach { event ->
                                     ActivityNote(
                                         event = event,
@@ -322,11 +323,8 @@ private fun ActivityNote(
         // Only the note for the recording can be acted on; later notes describe the outcome.
         if (event.type == ActivityEventType.PAYMENT_RECORDED && payment?.canConfirm == true) {
             Row(
-                modifier = Modifier.padding(
-                    start = SetryTheme.spacing.space16,
-                    end = SetryTheme.spacing.space16,
-                    bottom = SetryTheme.spacing.space12,
-                ),
+                // The card already pads the sides; line the buttons up with the text after the avatar.
+                modifier = Modifier.padding(start = SetryAvatarSize.L + SetryTheme.spacing.space12, bottom = SetryTheme.spacing.space12),
                 horizontalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space8),
             ) {
                 SetryButton(

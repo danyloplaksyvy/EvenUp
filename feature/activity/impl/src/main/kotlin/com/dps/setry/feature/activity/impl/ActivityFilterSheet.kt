@@ -154,7 +154,6 @@ internal fun ActivityFilterSheet(
             SetryButton(
                 text = stringResource(R.string.activity_filter_clear_all),
                 onClick = { draft = ActivityFilter() },
-                modifier = Modifier.weight(1f),
                 style = SetryButtonStyle.Secondary,
             )
             val count = countFor(draft)
