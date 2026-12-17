@@ -216,7 +216,8 @@ Needs your decision before its step:
 ### Phase 4 — Groups (backend + domain + UI)
 
 Figma: ui v2 › 15 Groups, 16 New group, 17 Group expenses, 18 Group balances, and the group chip
-on 10 Amount; ux v2 › 17 Back in the group. Status: approved 2026-12-17; branch `feature/groups`.
+on 10 Amount; ux v2 › 17 Back in the group. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/groups` (migration 0008 applied
+and the Worker deployed; checked on both devices).
 
 Decided 2026-12-17 for Phase 4:
 
@@ -233,20 +234,20 @@ Decided 2026-12-17 for Phase 4:
 
 Steps (one commit each, checked on both devices and with backend tests):
 
-- 4a Docs: these decisions in this plan and the instruction files. No code.
-- 4b Backend data: Postgres migration 0008 — `groups` (name, type Trip/Flat/Dinner/Gift/Other,
+- 4a (done) Docs: these decisions in this plan and the instruction files. No code.
+- 4b (done) Backend data: Postgres migration 0008 — `groups` (name, type Trip/Flat/Dinner/Gift/Other,
   creator, state), `group_members` (added by, joined, left), optional group on v2 expenses and
   payments (immutable), a `GROUP_MEMBER` participant source for members who are not friends,
   and activity types for being added to a group.
-- 4c Backend API: `GET/POST /v2/groups`, `GET /v2/groups/:id`, add members, leave; group
+- 4c (done) Backend API: `GET/POST /v2/groups`, `GET /v2/groups/:id`, add members, leave; group
   expenses and group balances (yours and between others); group on `POST /v2/expenses` and
   `POST /v2/payments`; activity for members. API_CONTRACT.md updated; route tests.
-- 4d Android data and domain (`:domain:group`, `:data:group`) with the group balance rules as
+- 4d (done) Android data and domain (`:domain:group`, `:data:group`) with the group balance rules as
   tested pure functions.
-- 4e Groups list (overall, balance or Settled per row, empty state) and New group (name, type
+- 4e (done) Groups list (overall, balance or Settled per row, empty state) and New group (name, type
   tiles, pick friends).
-- 4f Group detail: header, "You get back / You owe" with Settle up, Expenses and Balances tabs.
-- 4g Add expense in a group: the group chip on Amount (last group preselected), members as the
+- 4f (done; also Add people, Leave group and group notes in Activity) Group detail: header, "You get back / You owe" with Settle up, Expenses and Balances tabs.
+- 4g (done) Add expense in a group: the group chip on Amount (last group preselected), members as the
   people, and back in the group after Save.
 
 ### Phase 5 — Activity and Profile
