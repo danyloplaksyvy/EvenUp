@@ -136,6 +136,7 @@ function isAccountPath(path: string): boolean {
     path === "/v2/account/deletion/cancel" ||
     path === "/v2/profile" ||
     path === "/v2/profile/avatar" ||
+    path === "/v2/profile/character" ||
     path === "/v2/profile/avatar/google-import" ||
     (path.startsWith("/v2/usernames/") && path.endsWith("/availability"));
 }

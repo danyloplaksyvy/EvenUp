@@ -180,6 +180,20 @@ class WorkerAccountRepository(
         }
     }
 
+    override suspend fun updateCharacter(characterKey: String?): Profile {
+        val body = requireSuccess(
+            client.sendJson(
+                method = "PUT",
+                path = "/v2/profile/character",
+                body = json.encodeToString(CharacterRequest(characterKey)),
+            ),
+        )
+        return parseProfile(body, activeAccountId()).also { profile ->
+            updateReadyProfile(profile)
+            profileCache.write(profile.toCache())
+        }
+    }
+
     override suspend fun isUsernameAvailable(username: String): Boolean {
         val normalized = Username.parse(username)?.value ?: return false
         val body = requireSuccess(client.get("/v2/usernames/$normalized/availability"))
@@ -355,6 +369,7 @@ private fun Profile.toCache(): CachedProfileRecord = CachedProfileRecord(
     avatarSource = avatar.source.name.uppercase(),
     version = version.value,
     updatedAt = updatedAt,
+    characterKey = characterKey,
 )
 
 private fun CachedProfileRecord.toDomain(): Profile = Profile(
@@ -373,6 +388,7 @@ private fun CachedProfileRecord.toDomain(): Profile = Profile(
         }.getOrDefault(AvatarSource.None),
     ),
     updatedAt = updatedAt,
+    characterKey = characterKey,
 )
 
 @Serializable
@@ -388,6 +404,9 @@ private data class LegalAcceptanceDto(
     val termsVersion: String,
     val privacyVersion: String,
 )
+
+@Serializable
+private data class CharacterRequest(val character: String?)
 
 @Serializable
 private data class ProfilePatchRequest(val displayName: String, val username: String)
@@ -407,6 +426,7 @@ private data class ProfileDto(
     val version: Long,
     val avatar: AvatarDto,
     val updatedAt: String,
+    val character: String? = null,
 ) {
     fun toDomain(accountId: AccountId): Profile = Profile(
         ownerAccountId = accountId,
@@ -426,6 +446,7 @@ private data class ProfileDto(
             source = if (avatar.source == "GOOGLE") AvatarSource.Google else AvatarSource.None,
         ),
         updatedAt = updatedAt,
+        characterKey = character,
     )
 }
 

@@ -13,6 +13,7 @@ data class CachedProfileRecord(
     val avatarSource: String = "NONE",
     val version: Long,
     val updatedAt: String,
+    val characterKey: String? = null,
 )
 
 interface AccountProfileCache {

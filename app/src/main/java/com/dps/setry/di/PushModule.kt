@@ -1,6 +1,7 @@
 package com.dps.setry.di
 
 import android.content.Context
+import com.dps.setry.core.push.api.PushNotificationSwitch
 import com.dps.setry.core.push.api.PushTokenProvider
 import com.dps.setry.core.push.impl.FirebasePushTokenProvider
 import com.dps.setry.data.account.api.AccountRepository
@@ -29,4 +30,7 @@ object PushModule {
         devices: PushDeviceRepository,
         tokens: PushTokenProvider,
     ): PushRegistrationCoordinator = PushRegistrationCoordinator(context, accounts, devices, tokens)
+
+    @Provides
+    fun providePushNotificationSwitch(coordinator: PushRegistrationCoordinator): PushNotificationSwitch = coordinator
 }

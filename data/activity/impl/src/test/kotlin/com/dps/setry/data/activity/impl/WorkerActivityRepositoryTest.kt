@@ -6,6 +6,8 @@ import com.dps.setry.core.network.api.WorkerApiResponse
 import com.dps.setry.core.network.api.WorkerApiResult
 import com.dps.setry.core.network.api.WorkerBinaryResult
 import com.dps.setry.core.network.api.WorkerNetworkError
+import com.dps.setry.domain.activity.api.ActivityExpenseInvolvement
+import com.dps.setry.domain.activity.api.ActivityExpenseRole
 import com.dps.setry.domain.activity.api.ActivityPaymentStatus
 import com.dps.setry.domain.activity.api.ActivityResult
 import com.dps.setry.domain.activity.api.ActivityTarget
@@ -155,6 +157,50 @@ class WorkerActivityRepositoryTest {
         assertEquals("Trip to Paris", events.getValue("g-1").groupName)
         assertEquals(ActivityTarget.Unavailable, events.getValue("g-2").target)
         assertNull(events.getValue("g-2").groupName)
+    }
+
+    @Test
+    fun `expense notes keep who paid, your part, the group and the actor's character`() = runTest {
+        val client = FakeClient().apply {
+            getResults += WorkerApiResult.Success(
+                WorkerApiResponse(
+                    200,
+                    """{
+                      "events":[
+                        {"id":"e-1","type":"EXPENSE_CREATED",
+                         "actor":{"userId":"friend-1","displayName":"Jaime","character":"TRI"},
+                         "target":{"kind":"EXPENSE","id":"expense-1"},
+                         "occurredAt":"2026-12-16T10:00:00Z",
+                         "expense":{"title":"Taxi","amountMinor":2400,"currency":"USD","date":"2026-12-16",
+                                    "groupName":"Trip to Paris",
+                                    "paidBy":{"displayName":"Jaime","isYou":false},
+                                    "you":{"kind":"BORROWED","amountMinor":1200}}},
+                        {"id":"p-1","type":"PAYMENT_RECORDED",
+                         "actor":{"userId":"friend-1","displayName":"Jaime"},
+                         "target":{"kind":"PAYMENT","id":"payment-1"},
+                         "occurredAt":"2026-12-15T10:00:00Z",
+                         "payment":{"amountMinor":1800,"currency":"USD","method":"CASH","status":"RECORDED",
+                                    "direction":"THEY_PAID","groupName":"Birthday party"}}
+                      ],
+                      "unreadCount":0
+                    }""".trimIndent(),
+                ),
+            )
+        }
+        val repository = WorkerActivityRepository(client, RoomActivityStore(FakeDao()), enabled = true)
+        val owner = UserId("owner")
+
+        assertTrue(repository.refresh(owner) is ActivityResult.Success)
+
+        val events = repository.observeFeed(owner).first().events.associateBy { it.id.value }
+        val expense = events.getValue("e-1")
+        assertEquals("TRI", expense.actor?.characterKey)
+        assertEquals("Trip to Paris", expense.groupName)
+        assertEquals(ActivityExpenseInvolvement(false, "Jaime", ActivityExpenseRole.BORROWED, 1200), expense.expenseInvolvement)
+        val payment = events.getValue("p-1")
+        assertEquals("Birthday party", payment.groupName)
+        assertNull(payment.actor?.characterKey)
+        assertNull(payment.expenseInvolvement)
     }
 
     private fun successPage(

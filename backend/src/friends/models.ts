@@ -5,6 +5,7 @@ export interface PublicProfileRow {
   username: unknown;
   display_name: unknown;
   avatar_object_key?: unknown;
+  character_key?: unknown;
 }
 
 export function publicProfile(
@@ -19,6 +20,7 @@ export function publicProfile(
     displayName: String(row.display_name),
     relationshipState,
     ...(pendingRequestId !== undefined ? { pendingRequestId } : {}),
+    character: row.character_key ? String(row.character_key) : null,
     avatar: {
       available: Boolean(row.avatar_object_key),
       url: row.avatar_object_key ? `/v2/users/${encodeURIComponent(userId)}/avatar` : null,

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import postgres from "postgres";
+import { handleAccountRequest } from "../../src/v2/account";
 import { handleActivityRequest, projectActivityEvents } from "../../src/v2/activity";
 import { handleBalancesRequest } from "../../src/v2/balances";
 import { handleExpenseRequest } from "../../src/v2/expense";
@@ -74,6 +75,7 @@ const MIGRATIONS = [
   "0006_outbox_projection_and_lookups.sql",
   "0007_push_and_reminders.sql",
   "0008_groups.sql",
+  "0009_profile_character.sql",
 ];
 
 // owner–friend and friend–member are friends; owner and member are not; stranger knows nobody.
@@ -282,4 +284,42 @@ test("the last member leaving deletes the group", {
   assert.deepEqual(left.body, { left: true, groupDeleted: true });
   const [group] = await sql`SELECT state FROM groups WHERE id = ${groupId}::uuid`;
   assert.equal(group.state, "DELETED");
+}));
+
+test("activity notes carry who paid, your part, the group and the picked character", {
+  skip: skipReason,
+}, async () => withGroups(async (sql, env, users) => {
+  const created = await call(handleGroupsRequest, env, "owner", "POST", "/v2/groups?currency=EUR", {
+    name: "Flat", kind: "FLAT", memberUserIds: [users.friend],
+  });
+  const groupId = created.body.group.id;
+
+  const picked = await call(handleAccountRequest, env, "owner", "PUT", "/v2/profile/character", { character: "CLOVER" });
+  assert.equal(picked.status, 200, JSON.stringify(picked.body));
+  assert.equal(picked.body.character, "CLOVER");
+  assert.equal((await call(handleAccountRequest, env, "owner", "PUT", "/v2/profile/character", { character: "DRAGON" })).status, 400);
+  assert.equal((await call(handleAccountRequest, env, "friend", "GET", "/v2/profile")).body.character, null);
+
+  const saved = await handleExpenseRequest(request("POST", "/v2/expenses", dinner(groupId, users.owner, users.friend, "FRIEND")), env, identity("firebase-owner"), "t");
+  assert.equal(saved.status, 201);
+  const paid = await call(handleBalancesRequest, env, "friend", "POST", "/v2/payments", {
+    friendUserId: users.owner, direction: "YOU_PAID", amountMinor: 6025, currency: "EUR", method: "CASH", groupId,
+  });
+  assert.equal(paid.status, 201, JSON.stringify(paid.body));
+  await projectActivityEvents(sql);
+
+  const friendFeed = await call(handleActivityRequest, env, "friend", "GET", "/v2/activity");
+  const expenseNote = friendFeed.body.events.find((event: any) => event.type === "EXPENSE_CREATED");
+  assert.equal(expenseNote.expense.groupName, "Flat");
+  assert.deepEqual(expenseNote.expense.paidBy, { displayName: "Payer", isYou: false });
+  assert.deepEqual(expenseNote.expense.you, { kind: "BORROWED", amountMinor: 6025 });
+  assert.equal(expenseNote.actor.character, "CLOVER");
+
+  const ownerFeed = await call(handleActivityRequest, env, "owner", "GET", "/v2/activity");
+  const paymentNote = ownerFeed.body.events.find((event: any) => event.type === "PAYMENT_RECORDED");
+  assert.equal(paymentNote.payment.groupName, "Flat");
+  assert.equal(paymentNote.actor.character, null);
+
+  const members = (await call(handleGroupsRequest, env, "friend", "GET", `/v2/groups/${groupId}`)).body.group.members;
+  assert.equal(members.find((m: any) => m.userId === users.owner).character, "CLOVER");
 }));

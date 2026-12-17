@@ -1,6 +1,7 @@
 package com.dps.setry.push
 
 import android.content.Context
+import com.dps.setry.core.push.api.PushNotificationSwitch
 import com.dps.setry.core.push.api.PushTokenProvider
 import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.balance.api.PushDeviceRepository
@@ -10,6 +11,8 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -43,13 +46,24 @@ class PushRegistrationCoordinator(
     private val accounts: AccountRepository,
     private val devices: PushDeviceRepository,
     private val tokens: PushTokenProvider,
-) {
+) : PushNotificationSwitch {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
     private val preferences by lazy { context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE) }
 
     @Volatile
     private var signedInAccount: String? = null
+
+    private val enabled by lazy { MutableStateFlow(preferences.getBoolean(KEY_ENABLED, true)) }
+
+    override fun observeEnabled(): Flow<Boolean> = enabled
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        if (this.enabled.value == enabled) return
+        this.enabled.value = enabled
+        preferences.edit().putBoolean(KEY_ENABLED, enabled).apply()
+        if (enabled) register(tokens.token()) else unregister()
+    }
 
     fun start() {
         scope.launch {
@@ -80,7 +94,7 @@ class PushRegistrationCoordinator(
 
     private suspend fun register(token: String?) = mutex.withLock {
         val account = signedInAccount ?: return@withLock
-        if (token == null) return@withLock
+        if (token == null || !enabled.value) return@withLock
         if (devices.register(deviceId(), token) is BalanceResult.Success) {
             preferences.edit().putString(KEY_REGISTERED_ACCOUNT, account).apply()
         }
@@ -100,5 +114,6 @@ class PushRegistrationCoordinator(
         const val PREFERENCES = "setry_push"
         const val KEY_DEVICE_ID = "device_id"
         const val KEY_REGISTERED_ACCOUNT = "registered_account"
+        const val KEY_ENABLED = "notifications_enabled"
     }
 }

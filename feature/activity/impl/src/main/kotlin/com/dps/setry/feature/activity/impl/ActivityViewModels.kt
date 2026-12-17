@@ -8,11 +8,15 @@ import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.data.expense.api.ExpenseRepository
 import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.domain.activity.api.ActivityActor
 import com.dps.setry.domain.activity.api.ActivityEvent
 import com.dps.setry.domain.activity.api.ActivityEventId
 import com.dps.setry.domain.activity.api.ActivityFailure
 import com.dps.setry.domain.activity.api.ActivityFeed
+import com.dps.setry.domain.activity.api.ActivityFilter
+import com.dps.setry.domain.activity.api.ActivityQuickFilter
 import com.dps.setry.domain.activity.api.ActivityResult
+import com.dps.setry.domain.activity.api.ActivityRules
 import com.dps.setry.domain.activity.api.ActivityTarget
 import com.dps.setry.domain.expense.api.SavedExpense
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +27,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
 
 internal enum class ActivityAccess { RESOLVING, SIGNED_OUT, ACTIVATION_REQUIRED, READY, UNAVAILABLE }
 
@@ -35,7 +41,17 @@ internal data class ActivityUiState(
     val offline: Boolean = false,
     val busyPaymentEvents: Set<ActivityEventId> = emptySet(),
     val paymentActionFailed: Boolean = false,
-)
+    val quick: ActivityQuickFilter = ActivityQuickFilter.ALL,
+    val filter: ActivityFilter = ActivityFilter(),
+    /** The notes that pass the chip and the filter. */
+    val visible: List<ActivityEvent> = emptyList(),
+    /** The people in the loaded notes, for the filter's Who row. */
+    val people: List<ActivityActor> = emptyList(),
+    /** The signed-in user, so their own notes read "You". */
+    val viewer: UserId? = null,
+) {
+    val filtered: Boolean get() = quick != ActivityQuickFilter.ALL || !filter.isEmpty
+}
 
 /** Confirms (true) or rejects (false) a recorded payment; returns whether the server accepted it. */
 internal typealias PaymentResponder = suspend (owner: UserId, paymentId: String, confirm: Boolean) -> Boolean
@@ -43,8 +59,12 @@ internal typealias PaymentResponder = suspend (owner: UserId, paymentId: String,
 internal class ActivityViewModel(
     accounts: AccountRepository,
     private val repository: ActivityRepository,
+    private val rules: ActivityRules,
     private val respondToPayment: PaymentResponder = { _, _, _ -> false },
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
+    private val quick = MutableStateFlow(ActivityQuickFilter.ALL)
+    private val filter = MutableStateFlow(ActivityFilter())
     private val busyPayments = MutableStateFlow<Set<ActivityEventId>>(emptySet())
     private val paymentFailed = MutableStateFlow(false)
     private val owner = MutableStateFlow<UserId?>(null)
@@ -66,6 +86,16 @@ internal class ActivityViewModel(
         current.copy(busyPaymentEvents = busy)
     }.combine(paymentFailed) { current, failed ->
         current.copy(paymentActionFailed = failed)
+    }.combine(combine(quick, filter, ::Pair)) { current, (chip, chosen) ->
+        val zoneId = zone()
+        current.copy(
+            quick = chip,
+            filter = chosen,
+            visible = rules.filter(current.feed.events, chip, chosen, LocalDate.now(zoneId), zoneId),
+            // You are not someone to filter by.
+            people = rules.people(current.feed.events).filterNot { it.userId == owner.value },
+            viewer = owner.value,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
 
     init {
@@ -100,6 +130,25 @@ internal class ActivityViewModel(
             if (accepted) repository.refresh(active) else paymentFailed.value = true
             busyPayments.value = busyPayments.value - event.id
         }
+    }
+
+    fun selectQuick(value: ActivityQuickFilter) {
+        quick.value = value
+    }
+
+    fun applyFilter(value: ActivityFilter) {
+        filter.value = value
+    }
+
+    /** How many loaded notes [candidate] would show with the current chip. */
+    fun countFor(candidate: ActivityFilter): Int {
+        val zoneId = zone()
+        return rules.filter(state.value.feed.events, quick.value, candidate, LocalDate.now(zoneId), zoneId).size
+    }
+
+    fun clearFilters() {
+        quick.value = ActivityQuickFilter.ALL
+        filter.value = ActivityFilter()
     }
 
     fun refresh() {

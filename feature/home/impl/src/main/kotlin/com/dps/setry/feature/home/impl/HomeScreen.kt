@@ -266,7 +266,7 @@ private fun HomeHeader(
     bottomPadding: Dp = SetryTheme.spacing.space24,
 ) {
     val spacing = SetryTheme.spacing
-    val character = state.characterKey?.let(SetryCharacter::forKey) ?: DefaultCharacter
+    val character = state.characterKey?.let { SetryCharacter.forPerson(state.pickedCharacter, it) } ?: DefaultCharacter
     val profileLabel = stringResource(R.string.home_open_profile)
     Row(
         modifier = Modifier

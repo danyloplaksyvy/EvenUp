@@ -44,7 +44,7 @@ export async function listFriends(context: SocialContext, url: URL): Promise<Ser
       FROM friendships f WHERE f.user_high_id = ${account.userId}::uuid
     ), visible AS (
       SELECT af.friend_user_id, af.created_at, fu.last_used_at,
-             p.username, p.display_name, p.avatar_object_key
+             p.username, p.display_name, p.avatar_object_key, p.character_key
       FROM actor_friends af
       JOIN users u ON u.id = af.friend_user_id AND u.status = 'ACTIVE'
       JOIN profiles p ON p.user_id = u.id
@@ -53,7 +53,7 @@ export async function listFriends(context: SocialContext, url: URL): Promise<Ser
        AND fu.friend_user_id = af.friend_user_id
     )
     SELECT friend_user_id::text AS user_id, username, display_name, lower(display_name) AS sort_name,
-           avatar_object_key, created_at, last_used_at
+           avatar_object_key, character_key, created_at, last_used_at
     FROM visible
     WHERE (${cursor?.used ?? null}::int IS NULL OR
       ((last_used_at IS NOT NULL)::int < ${cursor?.used ?? null}::int) OR
@@ -106,7 +106,7 @@ export async function listFriendRequests(context: SocialContext, url: URL): Prom
   const rows = direction === "incoming"
     ? await sql`
         SELECT r.id::text AS request_id, r.created_at, r.expires_at,
-               p.user_id::text, p.username, p.display_name, p.avatar_object_key
+               p.user_id::text, p.username, p.display_name, p.avatar_object_key, p.character_key
         FROM friend_requests r
         JOIN users u ON u.id = r.requester_id AND u.status = 'ACTIVE'
         JOIN profiles p ON p.user_id = u.id
@@ -118,7 +118,7 @@ export async function listFriendRequests(context: SocialContext, url: URL): Prom
       `
     : await sql`
         SELECT r.id::text AS request_id, r.created_at, r.expires_at,
-               p.user_id::text, p.username, p.display_name, p.avatar_object_key
+               p.user_id::text, p.username, p.display_name, p.avatar_object_key, p.character_key
         FROM friend_requests r
         JOIN users u ON u.id = r.recipient_id AND u.status = 'ACTIVE'
         JOIN profiles p ON p.user_id = u.id
@@ -165,7 +165,7 @@ export async function searchExactUsername(context: SocialContext, username: stri
     "minute",
   );
   const [row] = await sql`
-    SELECT u.id::text AS user_id, p.username, p.display_name, p.avatar_object_key
+    SELECT u.id::text AS user_id, p.username, p.display_name, p.avatar_object_key, p.character_key
     FROM profiles p
     JOIN users u ON u.id = p.user_id AND u.status = 'ACTIVE'
     WHERE p.username_normalized = ${username}
@@ -508,7 +508,7 @@ export async function listBlockedUsers(context: SocialContext, url: URL): Promis
   const cursor = pageCursor(url.searchParams.get("cursor"));
   const rows = await sql`
     SELECT b.blocked_id::text AS user_id, b.created_at,
-           p.username, p.display_name, p.avatar_object_key
+           p.username, p.display_name, p.avatar_object_key, p.character_key
     FROM blocked_users b
     JOIN users u ON u.id = b.blocked_id AND u.status = 'ACTIVE'
     JOIN profiles p ON p.user_id = u.id
@@ -585,7 +585,7 @@ export async function resolveInvite(
   const tokenHash = await sha256Bytes(decodeInviteToken(rawToken));
   const [invite] = await sql`
     SELECT i.id::text, i.inviter_id::text, i.state, i.expires_at,
-           p.user_id::text, p.username, p.display_name, p.avatar_object_key
+           p.user_id::text, p.username, p.display_name, p.avatar_object_key, p.character_key
     FROM friend_invites i
     JOIN users u ON u.id = i.inviter_id AND u.status = 'ACTIVE'
     JOIN profiles p ON p.user_id = u.id

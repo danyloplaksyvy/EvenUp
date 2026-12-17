@@ -1,7 +1,7 @@
 import { SignJWT, importPKCS8 } from "jose";
 import postgres, { type Sql, type TransactionSql } from "postgres";
 import { requireRecentAuthentication, AuthenticationError } from "./auth";
-import { bootstrapSchema, deletionSchema, profilePatchSchema } from "./schemas";
+import { bootstrapSchema, characterSchema, deletionSchema, profilePatchSchema } from "./schemas";
 import type { R2BucketLike, VerifiedIdentity, WorkerEnv } from "./types";
 
 const USERNAME_PATTERN = /^[a-z][a-z0-9_]{1,22}[a-z0-9]$/;
@@ -51,6 +51,10 @@ export async function handleAccountRequest(
     }
     if (url.pathname === "/v2/profile" && request.method === "PATCH") {
       return await patchProfile(request, sql, account.userId, account.status, requestId);
+    }
+    if (url.pathname === "/v2/profile/character" && request.method === "PUT") {
+      await enforceRateLimit(sql, identity.principal, "profile-character", 30);
+      return await putCharacter(request, sql, account.userId, account.status, requestId);
     }
     if (url.pathname === "/v2/profile/avatar" && request.method === "GET") {
       return await getAvatar(sql, env.PROFILE_AVATARS, account.userId, account.status, requestId);
@@ -306,6 +310,31 @@ async function patchProfile(
     return profilePayload(updated);
   });
   return json(result, 200, requestId);
+}
+
+/**
+ * Sets the picked character. Last write wins and needs no profile version: the character is
+ * not part of the name and username edit, and the outcome is the same if repeated.
+ */
+async function putCharacter(
+  request: Request,
+  sql: Sql,
+  userId: string,
+  status: string,
+  requestId: string,
+): Promise<Response> {
+  requireActive(status);
+  const parsed = characterSchema.safeParse(await safeJson(request));
+  if (!parsed.success) return problem(400, "INVALID_INPUT", requestId);
+  const [updated] = await sql`
+    UPDATE profiles
+    SET character_key = ${parsed.data.character}, updated_at = now()
+    WHERE user_id = ${userId}::uuid
+    RETURNING *
+  `;
+  return updated
+    ? json(profilePayload(updated), 200, requestId)
+    : problem(409, "ACCOUNT_ACTIVATION_REQUIRED", requestId);
 }
 
 async function usernameAvailability(
@@ -833,6 +862,7 @@ function profilePayload(row: any): Record<string, unknown> {
     username: String(row.username),
     displayName: String(row.display_name),
     version: Number(row.version),
+    character: row.character_key ? String(row.character_key) : null,
     avatar: {
       state: String(row.avatar_import_state ?? "NONE"),
       available: Boolean(row.avatar_object_key),

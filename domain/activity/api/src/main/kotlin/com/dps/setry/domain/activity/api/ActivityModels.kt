@@ -24,6 +24,8 @@ data class ActivityActor(
     val userId: UserId,
     val displayName: String,
     val avatarAvailable: Boolean,
+    /** The character the person picked (a design-system character name), or null if none. */
+    val characterKey: String? = null,
 )
 
 sealed interface ActivityTarget {
@@ -56,6 +58,17 @@ data class ActivityPayment(
     val canMarkNotReceived: Boolean get() = canConfirm && !youPaid
 }
 
+/** How an expense note concerns the viewer. */
+enum class ActivityExpenseRole { LENT, BORROWED, NOT_INVOLVED }
+
+data class ActivityExpenseInvolvement(
+    val paidByYou: Boolean,
+    val payerName: String?,
+    val role: ActivityExpenseRole,
+    /** What others owe you from it when [role] is LENT, your share when BORROWED. */
+    val amountMinor: Long,
+)
+
 data class ActivityEvent(
     val id: ActivityEventId,
     val type: ActivityEventType,
@@ -67,7 +80,9 @@ data class ActivityEvent(
     val expenseCurrency: String? = null,
     val expenseDate: String? = null,
     val payment: ActivityPayment? = null,
+    /** The group a note is about: the group you were added to, or the expense's or payment's. */
     val groupName: String? = null,
+    val expenseInvolvement: ActivityExpenseInvolvement? = null,
 )
 
 data class ActivityFeed(

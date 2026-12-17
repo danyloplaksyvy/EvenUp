@@ -21,6 +21,8 @@ interface ProfileRepository {
     suspend fun updateProfile(displayName: String, username: String, expectedVersion: ProfileVersion): Profile
     suspend fun importGooglePhoto(): Profile
     suspend fun removePhoto(): Profile
+    /** Saves the picked character (for example "CLOVER"), or null to go back to the derived one. */
+    suspend fun updateCharacter(characterKey: String?): Profile
     suspend fun isUsernameAvailable(username: String): Boolean
     suspend fun loadAvatar(): ByteArray?
 }

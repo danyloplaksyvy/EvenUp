@@ -32,6 +32,8 @@ internal data class HomeUiState(
     val firstName: String? = null,
     /** Stable key that picks the avatar character; null uses the default character. */
     val characterKey: String? = null,
+    /** The character the user picked on Profile, if any; otherwise one comes from [characterKey]. */
+    val pickedCharacter: String? = null,
     val activityUnreadCount: Int = 0,
     /** Null until balances are known; Home then shows the first-open state, never a guess. */
     val balances: HomeBalances? = null,
@@ -56,6 +58,7 @@ internal fun homeUiState(
     return HomeUiState(
         firstName = account.profile?.displayName?.firstName(),
         characterKey = account.id.value,
+        pickedCharacter = account.profile?.characterKey,
         activityUnreadCount = activityUnreadCount.coerceAtLeast(0),
         // Numbers appear only with at least one Setry friend and a total in the user's currency.
         balances = if (overview != null && overall != null && overview.friends.isNotEmpty()) {

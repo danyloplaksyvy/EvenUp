@@ -41,6 +41,8 @@ data class Profile(
     val version: ProfileVersion,
     val avatar: ProfileAvatar,
     val updatedAt: String,
+    /** The character the person picked, as its key (for example "CLOVER"), or null for the derived one. */
+    val characterKey: String? = null,
 )
 
 data class Account(

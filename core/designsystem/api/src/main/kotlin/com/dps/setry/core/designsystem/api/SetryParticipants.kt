@@ -2,12 +2,17 @@ package com.dps.setry.core.designsystem.api
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -18,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -119,4 +125,41 @@ private fun String.initials(): String {
         .map { it.first().uppercaseChar() }
         .joinToString("")
         .ifBlank { "?" }
+}
+
+/** A person to pick: their character with a ring when selected, and their name below (Figma `Filter activity`). */
+@Composable
+fun SetryPersonPick(
+    name: String,
+    character: SetryCharacter,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = SetryTheme.colors
+    Column(
+        modifier = modifier
+            .width(72.dp)
+            .clip(SetryTheme.shapes.small)
+            .selectable(selected = selected, role = Role.Checkbox, onClick = onClick)
+            .padding(vertical = SetryTheme.spacing.space4),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space4),
+    ) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .border(BorderStroke(3.dp, if (selected) c.actionPrimary else Color.Transparent), CircleShape)
+                .padding(4.dp),
+        ) {
+            SetryCharacterAvatar(character, size = 48.dp)
+        }
+        Text(
+            text = name,
+            style = if (selected) SetryTheme.typography.captionStrong else SetryTheme.typography.captionRegular,
+            color = if (selected) c.actionPrimary else c.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }

@@ -21,6 +21,13 @@ export const profilePatchSchema = z.object({
   message: "Consecutive underscores are not allowed",
 });
 
+/** A picked character, or null to go back to the one derived from the account. */
+export const CHARACTER_KEYS = ["BOO", "PUFF", "ROSIE", "NOVA", "TRI", "LOVEY", "CLOVER", "GUM"] as const;
+
+export const characterSchema = z.object({
+  character: z.enum(CHARACTER_KEYS).nullable(),
+}).strict();
+
 export const deletionSchema = z.object({
   confirmation: z.literal("DELETE"),
 });

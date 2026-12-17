@@ -169,7 +169,7 @@ export async function latestRates(sql: Sql | any): Promise<{ rates: Map<string, 
 async function activeFriends(sql: Sql | any, userId: string): Promise<any[]> {
   return sql`
     SELECT friend.id::text AS user_id, profile.display_name, profile.username,
-           profile.avatar_object_key IS NOT NULL AS avatar_available,
+           profile.avatar_object_key IS NOT NULL AS avatar_available, profile.character_key,
            (
              SELECT e.title FROM account_expenses e
              JOIN expense_participants mine ON mine.expense_id = e.id AND mine.linked_user_id = ${userId}::uuid
@@ -239,6 +239,7 @@ async function listBalances(context: Context, currency: string): Promise<Service
       displayName: String(friend.display_name),
       username: String(friend.username),
       avatarAvailable: Boolean(friend.avatar_available),
+      character: friend.character_key ? String(friend.character_key) : null,
       lastExpenseTitle: friend.last_expense_title ? String(friend.last_expense_title) : null,
       balances: renderAmounts(amounts),
       total: total ? { currency, amountMinor: toSafeNumber(total.amountMinor), approximate: total.approximate } : null,
@@ -261,7 +262,7 @@ async function requireFriend(sql: Sql | any, userId: string, friendId: string): 
   if (userId === friendId) throw new V2HttpError(404, "RELATIONSHIP_NOT_FOUND");
   await ensureNotBlocked(sql, userId, friendId);
   const [friend] = await sql`
-    SELECT u.id::text AS user_id, p.display_name, p.username, p.avatar_object_key IS NOT NULL AS avatar_available
+    SELECT u.id::text AS user_id, p.display_name, p.username, p.avatar_object_key IS NOT NULL AS avatar_available, p.character_key
     FROM friendships f
     JOIN users u ON u.id = ${friendId}::uuid AND u.status = 'ACTIVE'
     JOIN profiles p ON p.user_id = u.id
@@ -324,6 +325,7 @@ async function friendLedger(context: Context, friendId: string, currency: string
         displayName: String(friend.display_name),
         username: String(friend.username),
         avatarAvailable: Boolean(friend.avatar_available),
+        character: friend.character_key ? String(friend.character_key) : null,
       },
       displayCurrency: currency,
       rateDate,
@@ -587,7 +589,7 @@ async function matchContacts(context: Context, request: Request): Promise<Servic
   // Compared in memory only; the submitted hashes are never stored or logged.
   const digests = await Promise.all([...new Set(hashes as string[])].map((hash) => discoveryDigest(key, hash)));
   const rows = await sql`
-    SELECT u.id::text AS user_id, p.display_name, p.username, p.avatar_object_key IS NOT NULL AS avatar_available,
+    SELECT u.id::text AS user_id, p.display_name, p.username, p.avatar_object_key IS NOT NULL AS avatar_available, p.character_key,
            EXISTS (
              SELECT 1 FROM friendships f
              WHERE f.user_low_id = LEAST(${account.userId}::uuid, u.id)
@@ -613,6 +615,7 @@ async function matchContacts(context: Context, request: Request): Promise<Servic
         displayName: String(row.display_name),
         username: String(row.username),
         avatarAvailable: Boolean(row.avatar_available),
+        character: row.character_key ? String(row.character_key) : null,
         isFriend: Boolean(row.is_friend),
       })),
     },

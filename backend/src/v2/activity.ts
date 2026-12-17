@@ -14,6 +14,7 @@ import {
   V2HttpError,
 } from "./platform";
 import type { VerifiedIdentity, WorkerEnv } from "./types";
+import { expenseInvolvement } from "./groups";
 
 const PAYMENT_TYPES = new Set([
   "PAYMENT_RECORDED",
@@ -111,7 +112,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
     ? await sql`
         SELECT ae.id::text, ae.event_type, ae.aggregate_id::text, ae.occurred_at, ae.projected_at,
                ae.actor_user_id::text, actor.display_name AS actor_display_name,
-               actor.avatar_object_key AS actor_avatar_object_key, actor_user.status AS actor_status,
+               actor.avatar_object_key AS actor_avatar_object_key, actor.character_key AS actor_character_key, actor_user.status AS actor_status,
                expense.title AS expense_title, expense.total_minor, expense.currency,
                expense.transaction_date, expense.state AS expense_state,
                request.status AS request_status, request.expires_at AS request_expires_at,
@@ -150,7 +151,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
     : await sql`
         SELECT ae.id::text, ae.event_type, ae.aggregate_id::text, ae.occurred_at, ae.projected_at,
                ae.actor_user_id::text, actor.display_name AS actor_display_name,
-               actor.avatar_object_key AS actor_avatar_object_key, actor_user.status AS actor_status,
+               actor.avatar_object_key AS actor_avatar_object_key, actor.character_key AS actor_character_key, actor_user.status AS actor_status,
                expense.title AS expense_title, expense.total_minor, expense.currency,
                expense.transaction_date, expense.state AS expense_state,
                request.status AS request_status, request.expires_at AS request_expires_at,
@@ -187,6 +188,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
       `;
 
   const page = rows.slice(0, limit);
+  const details = await noteDetails(sql, userId, page);
   const [counts] = await sql`
     SELECT COUNT(*) FILTER (
       WHERE state.seen_projected_at IS NULL
@@ -202,7 +204,7 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
     ORDER BY projected_at DESC, id DESC LIMIT 1
   `;
   return {
-    events: page.map((row: any) => renderEvent(row)),
+    events: page.map((row: any) => renderEvent(row, details)),
     nextCursor: rows.length > limit && page.length
       ? encodeActivityCursor(page[page.length - 1])
       : null,
@@ -211,7 +213,66 @@ async function readFeed(sql: Sql, userId: string, url: URL): Promise<Record<stri
   };
 }
 
-function renderEvent(row: any): Record<string, unknown> {
+interface NoteDetails {
+  expenses: Map<string, Record<string, unknown>>;
+  paymentGroups: Map<string, string>;
+}
+
+/**
+ * Who paid, the viewer's part and the group, for the expense notes on a page, plus the group of
+ * each payment note. One query each, so the feed queries stay as they are.
+ */
+async function noteDetails(sql: Sql, userId: string, page: any[]): Promise<NoteDetails> {
+  const expenseIds = page
+    .filter((row) => row.event_type === "EXPENSE_CREATED" && row.expense_title)
+    .map((row) => String(row.aggregate_id));
+  const paymentIds = page
+    .filter((row) => PAYMENT_TYPES.has(String(row.event_type)) && row.payment_amount_minor)
+    .map((row) => String(row.aggregate_id));
+  const [expenseRows, paymentRows] = await Promise.all([
+    expenseIds.length ? sql`
+      SELECT e.id::text, grp.name AS group_name,
+             payer.linked_user_id::text AS payer_id, payer.display_name_snapshot AS payer_name,
+             COALESCE(json_agg(json_build_object('userId', share.linked_user_id, 'shareMinor', share.share_minor::text))
+               FILTER (WHERE share.id IS NOT NULL), '[]') AS shares
+      FROM account_expenses e
+      LEFT JOIN groups grp ON grp.id = e.group_id
+      LEFT JOIN LATERAL (
+        SELECT linked_user_id, display_name_snapshot FROM expense_participants
+        WHERE expense_id = e.id AND paid_minor > 0
+        ORDER BY paid_minor DESC, creation_order LIMIT 1
+      ) payer ON true
+      LEFT JOIN expense_participants share ON share.expense_id = e.id AND share.share_minor > 0
+      WHERE e.id = ANY(${expenseIds}::uuid[])
+      GROUP BY e.id, grp.name, payer.linked_user_id, payer.display_name_snapshot
+    ` : [],
+    paymentIds.length ? sql`
+      SELECT p.id::text, grp.name AS group_name
+      FROM payments p JOIN groups grp ON grp.id = p.group_id
+      WHERE p.id = ANY(${paymentIds}::uuid[])
+    ` : [],
+  ]);
+  const expenses = new Map<string, Record<string, unknown>>();
+  for (const row of expenseRows as any[]) {
+    const shares = (Array.isArray(row.shares) ? row.shares : JSON.parse(String(row.shares)))
+      .map((share: any) => ({ userId: share.userId ? String(share.userId) : null, shareMinor: BigInt(share.shareMinor) }));
+    const payerId = row.payer_id ? String(row.payer_id) : null;
+    const involvement = expenseInvolvement(userId, payerId, shares);
+    expenses.set(String(row.id), {
+      groupName: row.group_name ? String(row.group_name) : null,
+      paidBy: {
+        displayName: row.payer_name ? String(row.payer_name) : null,
+        isYou: payerId === userId,
+      },
+      you: { kind: involvement.kind, amountMinor: Number(involvement.amountMinor) },
+    });
+  }
+  const paymentGroups = new Map<string, string>();
+  for (const row of paymentRows as any[]) paymentGroups.set(String(row.id), String(row.group_name));
+  return { expenses, paymentGroups };
+}
+
+function renderEvent(row: any, details?: NoteDetails): Record<string, unknown> {
   const actorAvailable = row.actor_user_id && row.actor_status === "ACTIVE" && !row.actor_blocked;
   let target: Record<string, unknown> = { kind: "UNAVAILABLE" };
   if (row.event_type === "EXPENSE_CREATED" && row.expense_state === "ACTIVE") {
@@ -238,6 +299,7 @@ function renderEvent(row: any): Record<string, unknown> {
       userId: String(row.actor_user_id),
       displayName: String(row.actor_display_name),
       avatarAvailable: Boolean(row.actor_avatar_object_key),
+      character: row.actor_character_key ? String(row.actor_character_key) : null,
     } : null,
     target,
     occurredAt: new Date(row.occurred_at).toISOString(),
@@ -249,6 +311,7 @@ function renderEvent(row: any): Record<string, unknown> {
         status: String(row.payment_status),
         direction: row.payment_from_user_id === row.audience_user_id ? "YOU_PAID" : "THEY_PAID",
         recordedByYou: row.payment_recorded_by_user_id === row.audience_user_id,
+        groupName: details?.paymentGroups.get(String(row.aggregate_id)) ?? null,
       },
     } : {}),
     ...(row.event_type === "GROUP_MEMBER_ADDED" && row.group_name ? {
@@ -260,6 +323,7 @@ function renderEvent(row: any): Record<string, unknown> {
         amountMinor: Number(row.total_minor),
         currency: String(row.currency),
         date: dateOnly(row.transaction_date),
+        ...(details?.expenses.get(String(row.aggregate_id)) ?? {}),
       },
     } : {}),
   };

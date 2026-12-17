@@ -10,11 +10,10 @@ import com.dps.setry.data.account.api.AccountRepository
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.data.balance.api.BalanceRepository
 import com.dps.setry.data.expense.api.ExpenseRepository
-import com.dps.setry.data.social.api.PublicSocialAvatarRepository
+import com.dps.setry.domain.activity.api.ActivityRules
 import com.dps.setry.domain.activity.api.ActivityTarget
 import com.dps.setry.domain.balance.api.BalanceResult
 import com.dps.setry.domain.balance.api.PaymentAction
-import com.dps.setry.domain.social.api.SocialResult
 import com.dps.setry.feature.account.api.AccountActivationReason
 import com.dps.setry.feature.account.api.AccountSetupDestination
 import com.dps.setry.feature.account.api.AuthenticationReason
@@ -40,17 +39,17 @@ object ActivityNavigationModule {
         accounts: AccountRepository,
         activity: ActivityRepository,
         expenses: ExpenseRepository,
-        avatars: PublicSocialAvatarRepository,
+        rules: ActivityRules,
         balances: BalanceRepository,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
             entry<ActivityDestination> {
                 val model: ActivityViewModel = viewModel(
                     factory = activityViewModelFactory {
-                        ActivityViewModel(accounts, activity) { owner, paymentId, confirm ->
+                        ActivityViewModel(accounts, activity, rules, { owner, paymentId, confirm ->
                             val action = if (confirm) PaymentAction.Confirm else PaymentAction.NotReceived
                             balances.changePayment(owner, paymentId, action) is BalanceResult.Success
-                        }
+                        })
                     },
                 )
                 val state by model.state.collectAsStateWithLifecycle()
@@ -76,9 +75,10 @@ object ActivityNavigationModule {
                         navigator.navigate(AccountSetupDestination(AccountActivationReason.Friends))
                     },
                     onPaymentAction = model::respond,
-                    loadActorAvatar = { userId ->
-                        (avatars.loadAvatar(userId) as? SocialResult.Success)?.value
-                    },
+                    onQuick = model::selectQuick,
+                    onClearFilters = model::clearFilters,
+                    onApplyFilter = model::applyFilter,
+                    countFor = model::countFor,
                 )
             }
             entry<ActivityExpenseDestination> { destination ->

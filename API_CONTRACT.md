@@ -63,6 +63,7 @@ GET    /v2/account
 POST   /v2/account/bootstrap
 GET    /v2/profile
 PATCH  /v2/profile
+PUT    /v2/profile/character
 GET    /v2/usernames/:username/availability
 GET    /v2/profile/avatar
 POST   /v2/profile/avatar/google-import
@@ -77,6 +78,12 @@ Google-photo synchronization as enabled for every newly activated account regard
 legacy field and the setup UI discloses its Friends visibility. Bootstrap, Google-photo import, and deletion require an
 `Idempotency-Key`; profile updates require `If-Match`. Deletion additionally requires recent
 Google authentication and the literal confirmation `DELETE`.
+
+`PUT /v2/profile/character` takes `{ "character": "BOO" | "PUFF" | "ROSIE" | "NOVA" | "TRI" |
+"LOVEY" | "CLOVER" | "GUM" | null }` and returns the profile; `null` goes back to the character
+the app derives from the account. It needs no `If-Match` (last write wins). The profile and every
+person the server returns (friends, requests, invites, blocked users, balances, group members,
+contact matches and Activity actors) carry nullable `character` (Redesign v2 Phase 5).
 
 `GET /v2/account` returns `ACTIVATION_REQUIRED`, `READY`, or `DELETION_PENDING`. Stable errors
 include `ACCOUNT_ACTIVATION_REQUIRED`, `ACCOUNT_DELETION_PENDING`, `USERNAME_UNAVAILABLE`,
@@ -179,6 +186,11 @@ The feed response contains `items`, nullable `nextCursor`, exact `unreadCount`, 
 `FRIENDSHIP_CREATED`. Events contain safe actor/reference metadata only. Social actors are filtered
 through current block/deletion policy; stale targets are non-actionable or resolve to an active
 friend when valid.
+
+An `EXPENSE_CREATED` note's `expense` has `title`, `amountMinor`, `currency`, `date`
+(`YYYY-MM-DD`), nullable `groupName`, `paidBy: { displayName, isYou }` and `you: { kind:
+"LENT" | "BORROWED" | "NOT_INVOLVED", amountMinor }` (what others owe you from it, or your share
+when someone else paid). A payment note's `payment` has nullable `groupName`.
 
 Seen requests contain the returned `cursor` and require `Idempotency-Key`. The account watermark
 advances monotonically to that cursor and never marks later events. Authenticated expense detail is
