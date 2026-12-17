@@ -108,6 +108,10 @@ class DefaultSetryNavigator(
         syntheticStack: List<NavKey>,
     ) {
         require(syntheticStack.isNotEmpty()) { "A deep-link stack must contain its root." }
+        // A tapped notification or link is where the user wants to go: the full-screen expense flow
+        // (for example its Saved screen) would otherwise stay drawn on top of it.
+        expenseActive = false
+        expenseStack.clear()
         stacks.getValue(destination).apply {
             clear()
             addAll(syntheticStack)

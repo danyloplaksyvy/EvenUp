@@ -199,6 +199,7 @@
     <string name="friends_status_user_unblocked">User unblocked.</string>
     <string name="friends_status_invite_created">Invitation ready.</string>
     <string name="contacts_title">Find friends from contacts</string>
+    <string name="contacts_action_body">See which of your contacts are on Setry</string>
     <string name="contacts_explanation">Setry checks the email addresses in your contacts against people on Setry who chose to be findable. Addresses are scrambled on your phone before anything is sent, and Setry keeps none of them. Names and phone numbers never leave your phone.</string>
     <string name="contacts_findable">Let people who have my email find me</string>
     <string name="contacts_check">Check my contacts</string>

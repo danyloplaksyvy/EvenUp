@@ -93,6 +93,20 @@ class DefaultSetryNavigatorTest {
     }
 
     @Test
+    fun `deep link closes an open expense flow so its target is visible`() {
+        val navigator = navigator()
+        navigator.startExpenseFlow(ExpenseRoot)
+        navigator.navigate(ExpenseDetail)
+
+        navigator.openDeepLink(TopLevelDestination.FRIENDS, listOf(FriendsRoot, FriendProfile))
+
+        assertEquals(FriendProfile, navigator.currentDestination)
+        assertEquals(TopLevelDestination.FRIENDS, navigator.selectedTopLevel)
+        assertTrue(navigator.navigateBack())
+        assertEquals(FriendsRoot, navigator.currentDestination)
+    }
+
+    @Test
     fun `saveable persistent and expense stacks restore after recreation`() {
         val navigator = navigator()
         val activity = mutableStateListOf<NavKey>(ActivityRoot, ActivityDetail)

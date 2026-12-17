@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -220,6 +221,15 @@ internal fun FriendsScreen(
                             onClick = onLoadMore,
                             modifier = Modifier.fillMaxWidth(),
                             enabled = !state.isLoadingMore && !state.isOffline,
+                        )
+                    }
+                    // Contacts matching (and the "findable" switch) must stay reachable after the first friend.
+                    if (onFindContacts != null && state.query.isBlank()) item {
+                        FriendsActionRow(
+                            icon = { Icon(Icons.Filled.Contacts, contentDescription = null) },
+                            title = stringResource(R.string.contacts_title),
+                            supporting = stringResource(R.string.contacts_action_body),
+                            onClick = onFindContacts,
                         )
                     }
                 }

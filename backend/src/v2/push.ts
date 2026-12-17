@@ -191,16 +191,43 @@ export function fcmSender(env: WorkerEnv): PushSender | null {
         });
         if (response.ok) return "SENT";
         const failure = await response.json().catch(() => ({})) as {
-          error?: { status?: string; details?: Array<{ errorCode?: string }> };
+          error?: { status?: string; message?: string; details?: Array<{ errorCode?: string }> };
         };
         const codes = [failure.error?.status, ...(failure.error?.details ?? []).map((detail) => detail.errorCode)];
         if (response.status === 404 || codes.includes("UNREGISTERED")) return "UNREGISTERED";
+        logSendFailure("send", response.status, codes, failure.error?.message);
         return "FAILED";
-      } catch {
+      } catch (error) {
+        logSendFailure(error instanceof FcmTokenError ? "oauth" : "send", error instanceof FcmTokenError ? error.httpStatus : 0, [
+          error instanceof FcmTokenError ? error.code : error instanceof Error ? error.name : "UNKNOWN",
+        ]);
         return "FAILED";
       }
     },
   };
+}
+
+// Logs only error codes: never the device token, the message or the account.
+function logSendFailure(
+  stage: "oauth" | "send",
+  httpStatus: number,
+  codes: Array<string | undefined>,
+  reason?: string,
+): void {
+  console.error(JSON.stringify({
+    event: "push_send_failed",
+    stage,
+    httpStatus,
+    codes: codes.filter((code): code is string => typeof code === "string").slice(0, 4),
+    // Google's own explanation (for example a missing IAM permission); it names no user or token.
+    reason: typeof reason === "string" ? reason.slice(0, 200) : undefined,
+  }));
+}
+
+class FcmTokenError extends Error {
+  constructor(readonly code: string, readonly httpStatus: number) {
+    super(code);
+  }
 }
 
 async function messagingAccessToken(env: WorkerEnv, fetcher: typeof fetch): Promise<string> {
@@ -221,9 +248,12 @@ async function messagingAccessToken(env: WorkerEnv, fetcher: typeof fetch): Prom
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
     signal: AbortSignal.timeout(FCM_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error("FCM_TOKEN_UNAVAILABLE");
+  if (!response.ok) {
+    const failure = await response.json().catch(() => ({})) as { error?: string };
+    throw new FcmTokenError(typeof failure.error === "string" ? failure.error : "FCM_TOKEN_UNAVAILABLE", response.status);
+  }
   const token = await response.json() as { access_token?: string; expires_in?: number };
-  if (!token.access_token) throw new Error("FCM_TOKEN_UNAVAILABLE");
+  if (!token.access_token) throw new FcmTokenError("FCM_TOKEN_UNAVAILABLE", response.status);
   messagingToken = { value: token.access_token, expiresAt: now + (token.expires_in ?? 3600) };
   return token.access_token;
 }

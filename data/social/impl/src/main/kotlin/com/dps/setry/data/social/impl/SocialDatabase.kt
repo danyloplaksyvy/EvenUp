@@ -114,8 +114,8 @@ internal interface SocialDao {
 
     @Query(
         """SELECT * FROM social_friends WHERE ownerUserId = :ownerUserId
-           AND (displayName LIKE '%' || :escapedQuery || '%' ESCAPE '\\'
-                OR username LIKE '%' || :escapedQuery || '%' ESCAPE '\\')
+           AND (displayName LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+                OR username LIKE '%' || :escapedQuery || '%' ESCAPE '\')
            ORDER BY (lastUsedAtEpochMillis IS NOT NULL) DESC, lastUsedAtEpochMillis DESC,
                     displayName COLLATE NOCASE ASC, friendUserId ASC""",
     )
