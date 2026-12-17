@@ -3,7 +3,8 @@
 Source: Figma SPLIT PAY, pages `ux v2` (flows, `docs/design/figma/ux-v2-structure.xml`),
 `ui v2` (29 screens, `ui-v2-structure.xml`), and `design system` (`tokens.md`).
 
-Status: **in delivery**. Phases 0–6 are done and merged (PRs #16–#19); Phase 7 (PRO) is next.
+Status: **in delivery**. Phases 0–6 are done and merged (PRs #16–#19); Phase 6.1 (Welcome flow fidelity) is in
+delivery, then Phase 7 (PRO).
 Each phase is its own set of small tasks and needs approval before it starts.
 
 ## What v2 changes
@@ -28,8 +29,8 @@ Each phase is its own set of small tasks and needs approval before it starts.
   fills amount, name, items, and split through the existing AI flow and clarification.
 - **Guest link + passcode:** kept. After saving, "Share with someone not on Split Pay" creates
   the link and four-letter passcode; the guest web page is restyled to v2.
-- **Sign-in:** v2 screens with Google first. Email + 6-digit code is a separate later task
-  (new backend auth path).
+- **Sign-in:** v2 screens with Google first. Email + 6-digit code came into scope on
+  2026-12-17 (Phase 6.1).
 - **Scope:** Groups, balances across expenses with Settle up (recorded payments, no money
   moves), notifications, contacts import, and PRO all come into scope.
 
@@ -336,8 +337,55 @@ Steps (one commit each, checked on both devices):
 - 6f Home first open (08).
 - 6g Friends' characters on Home, Friends, Balances and Groups.
 
-Later task (not in Phase 6): email + 6-digit code sign-in and the wrong-code state (06, 06b),
-which needs a new backend sign-in path.
+Email + 6-digit code sign-in and the wrong-code state (06, 06b) moved to Phase 6.1.
+
+### Phase 6.1 — Welcome flow matches Figma, Split Pay name, email-code sign-in
+
+Figma: ui v2 › 01–08. Status: approved 2026-12-17, in delivery on branch
+`feature/welcome-fidelity`. Found by walking the Welcome flow on a Samsung Galaxy A17 next to the
+Figma PNGs.
+
+Decided 2026-12-17 (these replace the Phase 6 decisions they contradict):
+
+- The app is called **Split Pay** everywhere people see it: app name, screens, share text, the
+  guest web page and the docs. The Android package, applicationId (`com.dps.setry`), modules,
+  `Setry*` code names, Firebase projects and the `setry.app` domain stay as they are.
+- The splash and every logo use the Figma "SPLIT PAY" wordmark, at Figma size (88% of the width,
+  34 dp under the status bar).
+- The "EU" launcher icon is replaced by the Split Pay icon from Figma. Android's own launch
+  screen is brand green (window splash attributes on Android 12+, window background on 10–11),
+  with no new dependency.
+- The branded splash stays until the first screen is in place: Home is never seen before
+  onboarding, and Home does not greet a signed-in person as "Hi there" while the account loads.
+- Onboarding Skip goes to Log in or sign up, as in Figma. "Not now" stays on Log in or sign up
+  and goes to Home signed out, so sign-in stays optional.
+- Log in or sign up follows Figma 05: art filling the top, white card, light status bar icons,
+  the email field with Send code, "or", and Continue with Google as the grey secondary button,
+  then "Not now".
+- Email-code sign-in comes into scope. The Worker creates a 6-digit code, stores only its hash
+  with a 10-minute expiry and at most 5 tries, limits sends per email and per IP, and sends it
+  with **Resend** over its HTTP API (no SDK). A correct code returns a Firebase custom token,
+  signed in the Worker with a service-account key kept as a Worker secret (WebCrypto, no new
+  dependency); the app signs in to Firebase with it, so every v2 route keeps using Firebase ID
+  tokens. New people then see Pick your character, as with Google.
+- Pick your character follows Figma 07 spacing and art size.
+
+Steps (one commit each, checked on the Samsung):
+
+- 6.1a Docs: these decisions; AGENTS.md scope update. No code.
+- 6.1b Startup: splash wordmark size, splash kept until the first screen is in place, green
+  launch screen.
+- 6.1c Split Pay launcher icon from Figma.
+- 6.1d Onboarding (02–04): white card, Figma spacing, art cropped from the top, Skip to Log in.
+- 6.1e Log in or sign up (05) restyle with Google and Not now (email field arrives in 6.1h).
+- 6.1f Pick your character (07) spacing and art size.
+- 6.1g Rename to Split Pay in app text, share text, guest web page and docs.
+- 6.1h Backend: email-code start and verify routes, Resend sender, custom token, tests.
+- 6.1i Android: email field on 05, Check your email (06) and wrong code (06b), sign-in with the
+  custom token.
+
+Needs from the owner before 6.1h can be deployed: a Resend account with a verified sending
+domain, and the Worker secrets for the Resend API key and the Firebase service-account key.
 
 ### Phase 7 — PRO
 

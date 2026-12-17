@@ -70,7 +70,7 @@ of this deferred list.
 - A separate searchable expense history browser beyond the Redesign v2 Activity filter
 - Reminders by email, SMS or other channels, and automatic or scheduled reminders
 - Editing finalized expense after save
-- Email-link or email-code sign-in (until its separate Redesign v2 task is approved)
+- Email-link sign-in (email + 6-digit code sign-in came into scope in Redesign v2 Phase 6.1)
 - User-uploaded profile avatars
 - Provider linking or non-Google recovery
 - Server-backed history beyond the accepted Activity projection and immutable detail read

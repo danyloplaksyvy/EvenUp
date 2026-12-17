@@ -168,6 +168,7 @@ brings these into scope, phase by phase:
 - Showing a friend's balance as one total converted to the user's default currency
 - PRO screen and gating (billing is a separate decision)
 - Activity chips and filter sheet
+- Email + 6-digit code sign-in, with codes sent by the Worker through Resend (Phase 6.1)
 
 The AI text/voice input and the passcode-gated guest share link stay, as described in the plan.
 Work only on the phase that has been approved, and only on the approved step within it.
@@ -180,7 +181,7 @@ Do not implement out-of-scope features:
 - Reminders by email, SMS or any channel other than push notifications, and automatic or
   scheduled reminders
 - Editing finalized expenses after save
-- Email-code sign-in until its separate task is approved
+- Email-link sign-in (email + 6-digit code sign-in is in scope from Phase 6.1)
 
 Expense participants may be linked only to the authenticated user or an active mutual friend,
 or, in a group expense, to another active member of that group (members need not be friends with
