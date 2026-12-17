@@ -40,7 +40,13 @@ echo "Cleared app data of $PKG"
 if [[ -n "$SAVED" ]]; then
   "${ADB[@]}" shell run-as "$PKG" mkdir -p shared_prefs
   printf '%s\n' "$SAVED" | "${ADB[@]}" exec-in run-as "$PKG" sh -c "cat > 'shared_prefs/$TOKEN_FILE'"
-  RESTORED="$("${ADB[@]}" exec-out run-as "$PKG" cat "shared_prefs/$TOKEN_FILE")"
+  # The write can finish a moment after exec-in returns, so check a few times.
+  RESTORED=""
+  for _ in 1 2 3 4 5; do
+    RESTORED="$("${ADB[@]}" exec-out run-as "$PKG" cat "shared_prefs/$TOKEN_FILE" 2>/dev/null || true)"
+    [[ "$RESTORED" == "$SAVED"* ]] && break
+    sleep 0.5
+  done
   [[ "$RESTORED" == "$SAVED"* ]] || fail "could not restore the App Check debug token; register the new one from logcat"
   TOKEN="$(sed -n 's/.*DEBUG_SECRET">\([^<]*\)<.*/\1/p' <<<"$SAVED")"
   echo "Kept App Check debug token ${TOKEN:0:8}…"
