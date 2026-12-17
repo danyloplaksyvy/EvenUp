@@ -2,6 +2,56 @@
 <resources>
     <string name="groups_title">Groups</string>
     <string name="groups_empty_title">No groups yet</string>
-    <string name="groups_empty_body">A trip, a flat, a dinner. Add an expense and split it with friends.</string>
-    <string name="groups_add_expense">Add a single expense</string>
+    <string name="groups_empty_body">A trip, a flat, a dinner. Make a group and split its expenses with friends.</string>
+    <string name="groups_create">Create a group</string>
+    <string name="groups_new">New group</string>
+    <string name="groups_search">Search groups</string>
+    <string name="groups_search_placeholder">Search groups</string>
+    <string name="groups_search_clear">Clear search</string>
+    <string name="groups_loading">Loading your groups</string>
+    <string name="groups_retry">Try again</string>
+    <string name="groups_overall_get_back">Overall you get back</string>
+    <string name="groups_overall_you_owe">Overall you owe</string>
+    <string name="groups_overall_mixed">Across your groups</string>
+    <string name="groups_you_get_back">you get back</string>
+    <string name="groups_you_owe">you owe</string>
+    <string name="groups_settled">Settled</string>
+    <string name="groups_mixed">Mixed currencies</string>
+    <string name="groups_approximate">about %1$s</string>
+    <string name="groups_row_detail">%1$s · updated %2$s</string>
+    <string name="groups_today">today</string>
+    <string name="groups_yesterday">yesterday</string>
+    <plurals name="groups_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+
+    <string name="groups_close">Close</string>
+    <string name="groups_new_title">New group</string>
+    <string name="groups_name_label">Group name</string>
+    <string name="groups_name_placeholder">Trip to Paris</string>
+    <string name="groups_name_blank">Give the group a name.</string>
+    <string name="groups_name_too_long">Use 60 characters or fewer.</string>
+    <string name="groups_kind_label">What is it for?</string>
+    <string name="groups_kind_trip">Trip</string>
+    <string name="groups_kind_flat">Flat</string>
+    <string name="groups_kind_dinner">Dinner</string>
+    <string name="groups_kind_gift">Gift</string>
+    <string name="groups_kind_other">Other</string>
+    <plurals name="groups_who_is_in">
+        <item quantity="one">Who\'s in? %d friend</item>
+        <item quantity="other">Who\'s in? %d friends</item>
+    </plurals>
+    <string name="groups_share_invite">Share invite link</string>
+    <string name="groups_no_friends">Add friends first, then put them in a group. You can also make the group now and add people later.</string>
+    <string name="groups_who_is_in_note">Only your Setry friends can be added. Anyone in the group can add their own friends later.</string>
+    <string name="groups_create_button">Create group</string>
+
+    <string name="groups_error_offline">You\'re offline. Check your connection and try again.</string>
+    <string name="groups_error_member">Someone can\'t be added. They may no longer be your friend.</string>
+    <string name="groups_error_full">A group can have up to 50 people.</string>
+    <string name="groups_error_not_settled">Settle up first. You can leave once nothing is owed either way.</string>
+    <string name="groups_error_not_found">This group isn\'t available anymore.</string>
+    <string name="groups_error_sign_in">Sign in to use groups.</string>
+    <string name="groups_error_generic">Something went wrong. Try again.</string>
 </resources>
