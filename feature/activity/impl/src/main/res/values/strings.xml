@@ -12,6 +12,7 @@
     <string name="activity_load_more">Load more</string>
     <string name="activity_expense_created">Expense saved: %1$s</string>
     <string name="activity_expense_added">%1$s added %2$s</string>
+    <string name="activity_expense_added_you">You added %1$s</string>
     <string name="activity_loading">Loading activity…</string>
     <string name="activity_chip_all">All</string>
     <string name="activity_chip_you_paid">You paid</string>

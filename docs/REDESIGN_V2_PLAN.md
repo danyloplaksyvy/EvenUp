@@ -253,7 +253,10 @@ Steps (one commit each, checked on both devices and with backend tests):
 ### Phase 5 — Activity and Profile
 
 Figma: ui v2 › 24 Activity, 25 Activity filter, 27 Profile (from the avatar on Home). Status:
-approved 2026-12-17; branch `feature/activity-profile`.
+approved 2026-12-17; done 2026-12-17 on branch `feature/activity-profile` (migration 0009 applied
+and the Worker deployed; checked on both devices). Still to do: show friends' picked characters
+on Home, Friends, Balances and Groups too (today only Activity, Profile and your own Home
+avatar use them).
 
 Decided 2026-12-17 for Phase 5:
 

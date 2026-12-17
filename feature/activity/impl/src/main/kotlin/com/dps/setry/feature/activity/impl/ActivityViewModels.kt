@@ -47,6 +47,8 @@ internal data class ActivityUiState(
     val visible: List<ActivityEvent> = emptyList(),
     /** The people in the loaded notes, for the filter's Who row. */
     val people: List<ActivityActor> = emptyList(),
+    /** The signed-in user, so their own notes read "You". */
+    val viewer: UserId? = null,
 ) {
     val filtered: Boolean get() = quick != ActivityQuickFilter.ALL || !filter.isEmpty
 }
@@ -92,6 +94,7 @@ internal class ActivityViewModel(
             visible = rules.filter(current.feed.events, chip, chosen, LocalDate.now(zoneId), zoneId),
             // You are not someone to filter by.
             people = rules.people(current.feed.events).filterNot { it.userId == owner.value },
+            viewer = owner.value,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
 

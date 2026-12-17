@@ -250,6 +250,9 @@ class AuthenticationViewModel(
         }
     }
 
+    /** A profile saved elsewhere on this screen (the picked character). */
+    fun profileSaved(profile: Profile) = replaceProfile(profile)
+
     private fun replaceProfile(profile: Profile) {
         val accountState = state.value.accountSession
         if (accountState is AccountSessionState.Ready) {

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.dps.setry.core.push.api.PushNotificationSwitch
 import com.dps.setry.data.account.api.ProfileRepository
 import com.dps.setry.data.expenseinput.api.AiExpensePreferencesRepository
+import com.dps.setry.domain.account.api.Profile
 import com.dps.setry.domain.balance.api.resolveDisplayCurrency
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,13 +54,13 @@ internal class ProfileSettingsViewModel(
     }
 
     /** Saves the picked character; the profile on screen follows the account session. */
-    fun pickCharacter(key: String, onSaved: () -> Unit) {
+    fun pickCharacter(key: String, onSaved: (Profile) -> Unit) {
         if (state.value.savingCharacter) return
         mutableState.update { it.copy(savingCharacter = true, characterFailed = false) }
         viewModelScope.launch {
-            val saved = runCatching { profiles.updateCharacter(key) }.isSuccess
-            mutableState.update { it.copy(savingCharacter = false, characterFailed = !saved) }
-            if (saved) onSaved()
+            val saved = runCatching { profiles.updateCharacter(key) }.getOrNull()
+            mutableState.update { it.copy(savingCharacter = false, characterFailed = saved == null) }
+            if (saved != null) onSaved(saved)
         }
     }
 

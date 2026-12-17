@@ -243,6 +243,7 @@ private fun ActivityTimeline(
                                 events.forEach { event ->
                                     ActivityNote(
                                         event = event,
+                                        byYou = event.actor?.userId != null && event.actor?.userId == state.viewer,
                                         onEvent = onEvent,
                                         paymentBusy = event.id in state.busyPaymentEvents,
                                         onPaymentAction = onPaymentAction,
@@ -293,6 +294,7 @@ private fun ActivityGate(message: String, action: String?, onAction: (() -> Unit
 @Composable
 private fun ActivityNote(
     event: ActivityEvent,
+    byYou: Boolean,
     onEvent: (ActivityEvent) -> Unit,
     paymentBusy: Boolean,
     onPaymentAction: (ActivityEvent, Boolean) -> Unit,
@@ -313,7 +315,7 @@ private fun ActivityNote(
     }
     Column {
         SetryActivityRow(
-            text = eventCopy(event),
+            text = eventCopy(event, byYou),
             character = SetryCharacter.forPerson(actor?.characterKey, actor?.userId?.value ?: event.id.value),
             detail = detail,
             amount = amount,
@@ -348,8 +350,10 @@ private fun ActivityNote(
 }
 
 @Composable
-private fun eventCopy(event: ActivityEvent): String = when (event.type) {
-    ActivityEventType.EXPENSE_CREATED -> event.actor?.let {
+private fun eventCopy(event: ActivityEvent, byYou: Boolean): String = when (event.type) {
+    ActivityEventType.EXPENSE_CREATED -> if (byYou) {
+        stringResource(R.string.activity_expense_added_you, event.expenseTitle.orEmpty())
+    } else event.actor?.let {
         stringResource(R.string.activity_expense_added, it.displayName, event.expenseTitle.orEmpty())
     } ?: stringResource(R.string.activity_expense_created, event.expenseTitle.orEmpty())
     ActivityEventType.FRIEND_REQUEST_RECEIVED -> stringResource(

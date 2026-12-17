@@ -197,7 +197,12 @@ object AccountNavigationModule {
                     termsUrl = legal.termsUrl,
                     privacyUrl = legal.privacyUrl,
                     settings = settings,
-                    onPickCharacter = settingsModel::pickCharacter,
+                    onPickCharacter = { key, onSaved ->
+                        settingsModel.pickCharacter(key) { profile ->
+                            model.profileSaved(profile)
+                            onSaved()
+                        }
+                    },
                     onNotifications = settingsModel::setNotificationsEnabled,
                     onCurrency = settingsModel::setCurrency,
                     onBack = navigator::navigateBack,
