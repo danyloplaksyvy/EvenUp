@@ -1,5 +1,6 @@
 package com.dps.setry.feature.groups.impl
 
+import com.dps.setry.core.designsystem.api.forUser
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,7 +45,8 @@ internal fun List<CurrencyAmount>.joined(): String =
     joinToString(" · ") { formatMoney(abs(it.amountMinor), it.currency) }
 
 /** The member's character, stable by account (same as on Friends). */
-internal fun characterFor(userId: String): SetryCharacter = SetryCharacter.forKey(userId)
+@Composable
+internal fun characterFor(userId: String): SetryCharacter = SetryCharacter.forUser(userId)
 
 internal val GroupKind.category: SetryCategory
     get() = when (this) {

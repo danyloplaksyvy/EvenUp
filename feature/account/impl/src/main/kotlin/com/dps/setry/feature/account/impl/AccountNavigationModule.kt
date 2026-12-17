@@ -32,6 +32,8 @@ import com.dps.setry.domain.account.api.SignOutUseCase
 import com.dps.setry.feature.account.api.AccountDestination
 import com.dps.setry.feature.account.api.AccountActivationReason
 import com.dps.setry.feature.account.api.AccountSetupDestination
+import com.dps.setry.feature.account.api.OnboardingDestination
+import com.dps.setry.feature.account.api.SignUpDestination
 import com.dps.setry.feature.account.api.AuthenticationReason
 import com.dps.setry.feature.account.api.DeleteAccountDestination
 import com.dps.setry.feature.account.api.EditAccountProfileDestination
@@ -47,6 +49,7 @@ import com.dps.setry.feature.friends.api.FriendRequestsDestination
 import com.dps.setry.feature.friends.api.FriendsDestination
 import com.dps.setry.core.push.api.PushNotificationSwitch
 import com.dps.setry.data.expenseinput.api.AiExpensePreferencesRepository
+import com.dps.setry.domain.account.api.FirstRunRules
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -78,6 +81,7 @@ object AccountNavigationModule {
         pendingActions: PendingAuthActionRepository,
         resumePendingAction: ResumePendingAuthActionUseCase,
         observeFriendRequests: ObserveFriendRequestsUseCase,
+        firstRunRules: FirstRunRules,
         pushSwitch: PushNotificationSwitch,
         expensePreferences: AiExpensePreferencesRepository,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
@@ -96,6 +100,7 @@ object AccountNavigationModule {
                 signOut = signOut,
                 legal = legal,
                 configuration = configuration,
+                firstRunRules = firstRunRules,
             )
             entry<ContextualGoogleSignInDestination> { destination ->
                 val model: AuthenticationViewModel = viewModel(
@@ -152,6 +157,35 @@ object AccountNavigationModule {
                         }
                     },
                     onCancel = cancelAuthentication,
+                )
+            }
+            entry<OnboardingDestination> {
+                OnboardingScreen(
+                    onSkip = { navigator.navigateBack() },
+                    onGetStarted = {
+                        navigator.navigateBack()
+                        navigator.navigate(SignUpDestination)
+                    },
+                )
+            }
+            entry<SignUpDestination> {
+                val model: AuthenticationViewModel = viewModel(factory = accountViewModelFactory())
+                val state by model.state.collectAsStateWithLifecycle()
+                val activity = LocalContext.current as Activity
+                SignUpScreen(
+                    state = state,
+                    termsUrl = legal.termsUrl,
+                    privacyUrl = legal.privacyUrl,
+                    onGoogle = {
+                        model.authenticate(activity) { accountState ->
+                            navigator.navigateBack()
+                            // New to Setry: set up the profile. Anyone else lands on Home.
+                            if (accountState == AccountSessionState.ActivationRequired) {
+                                navigator.navigate(AccountSetupDestination())
+                            }
+                        }
+                    },
+                    onNotNow = { navigator.navigateBack() },
                 )
             }
             entry<AccountDestination> {
@@ -211,16 +245,12 @@ object AccountNavigationModule {
             entry<AccountSetupDestination> {
                 val model: AuthenticationViewModel = viewModel(factory = accountViewModelFactory())
                 val state by model.state.collectAsStateWithLifecycle()
-                AccountSetupScreen(
+                PickCharacterScreen(
                     state = state,
-                    legal = legal,
-                    onDisplayNameChange = model::setDisplayName,
-                    onUsernameChange = model::setUsername,
-                    onCheckUsername = model::checkUsername,
-                    onImportPhotoChange = model::setImportGooglePhoto,
-                    onAcceptedTermsChange = model::setAcceptedTerms,
-                    onContinue = { model.activate { navigator.navigateBack() } },
-                    onBack = navigator::navigateBack,
+                    termsUrl = legal.termsUrl,
+                    privacyUrl = legal.privacyUrl,
+                    onNameChange = model::setDisplayName,
+                    onStart = { character -> model.startSplitting(character) { navigator.navigateBack() } },
                 )
             }
             entry<EditAccountProfileDestination> {

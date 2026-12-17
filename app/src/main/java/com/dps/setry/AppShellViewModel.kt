@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dps.setry.core.model.UserId
 import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.data.account.api.FirstRunRepository
 import com.dps.setry.data.activity.api.ActivityRepository
 import com.dps.setry.domain.account.api.AccountSessionState
+import com.dps.setry.domain.account.api.FirstRunRules
+import com.dps.setry.domain.account.api.StartScreen
 import com.dps.setry.domain.social.api.ObserveFriendRequestsUseCase
 import com.dps.setry.domain.social.api.RefreshFriendsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,6 +16,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -36,7 +44,22 @@ class AppShellViewModel @Inject constructor(
     observeRequests: ObserveFriendRequestsUseCase,
     private val refreshFriends: RefreshFriendsUseCase,
     private val activity: ActivityRepository,
+    private val firstRun: FirstRunRepository,
+    private val firstRunRules: FirstRunRules,
 ) : ViewModel() {
+    /**
+     * Where the app opens, or null while the splash shows. Opening onboarding counts as having
+     * seen it, so it is shown once even if it is left with Back.
+     */
+    val start: StateFlow<StartScreen?> = flow {
+        val seen = firstRun.isSeen()
+        val decided = withTimeoutOrNull(START_TIMEOUT_MILLIS) {
+            accounts.observeSession().mapNotNull { firstRunRules.startScreen(seen, it) }.first()
+        } ?: StartScreen.HOME
+        if (decided == StartScreen.ONBOARDING) firstRun.markSeen()
+        emit(decided)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     private val foregroundRefreshRunning = AtomicBoolean(false)
 
     private val owner = accounts.observeSession()
@@ -85,3 +108,6 @@ class AppShellViewModel @Inject constructor(
     }
 
 }
+
+/** A slow account check must not keep the splash up; Home works signed out or offline. */
+private const val START_TIMEOUT_MILLIS = 4_000L

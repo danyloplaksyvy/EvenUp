@@ -1,5 +1,6 @@
 package com.dps.setry.feature.friends.impl
 
+import com.dps.setry.core.designsystem.api.forUser
 import java.util.Date
 import java.text.DateFormat
 import androidx.compose.foundation.background
@@ -101,7 +102,8 @@ internal fun formatMoney(minor: Long, currency: String, locale: Locale = Locale.
 }
 
 /** The friend's character, stable by account, with the matching tint behind it. */
-internal fun characterFor(userId: String): SetryCharacter = SetryCharacter.forKey(userId)
+@Composable
+internal fun characterFor(userId: String): SetryCharacter = SetryCharacter.forUser(userId)
 
 @Composable
 internal fun FriendsListHeader(onInvite: () -> Unit) {

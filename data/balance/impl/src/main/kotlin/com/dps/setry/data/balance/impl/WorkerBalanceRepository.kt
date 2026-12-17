@@ -1,5 +1,6 @@
 package com.dps.setry.data.balance.impl
 
+import com.dps.setry.core.model.PickedCharacterDirectory
 import com.dps.setry.core.model.UserId
 import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
 import com.dps.setry.core.network.api.WorkerApiResult
@@ -42,6 +43,7 @@ class WorkerBalanceRepository(
     private val enabled: Boolean,
     private val idempotencyKey: () -> String = { "android-${UUID.randomUUID()}" },
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = false },
+    private val characters: PickedCharacterDirectory = PickedCharacterDirectory.None,
 ) : BalanceRepository, ContactDiscoveryRepository, PushDeviceRepository {
     private val overviews = MutableStateFlow<Map<String, BalancesOverview>>(emptyMap())
 
@@ -49,14 +51,18 @@ class WorkerBalanceRepository(
 
     override suspend fun refresh(owner: UserId, displayCurrency: String): BalanceResult<BalancesOverview> =
         get("/v2/balances?currency=${displayCurrency.code()}") { body ->
-            json.decodeFromString<OverviewDto>(body).toDomain()
+            json.decodeFromString<OverviewDto>(body)
+                .also { dto -> dto.friends.forEach { characters.record(it.userId, it.character) } }
+                .toDomain()
         }.also { result ->
             if (result is BalanceResult.Success) overviews.update { it + (owner.value to result.value) }
         }
 
     override suspend fun ledger(owner: UserId, friend: UserId, displayCurrency: String): BalanceResult<FriendLedger> =
         get("/v2/balances/${friend.value}?currency=${displayCurrency.code()}") { body ->
-            json.decodeFromString<LedgerDto>(body).toDomain()
+            json.decodeFromString<LedgerDto>(body)
+                .also { dto -> characters.record(dto.friend.userId, dto.friend.character) }
+                .toDomain()
         }
 
     override suspend fun recordPayment(owner: UserId, command: RecordPaymentCommand): BalanceResult<LedgerEntry.Payment> =
@@ -117,6 +123,7 @@ class WorkerBalanceRepository(
         if (hashes.isEmpty()) return BalanceResult.Success(emptyList())
         return send("POST", "/v2/contacts/matches", json.encodeToString(MatchRequestDto(hashes))) { body ->
             json.decodeFromString<MatchResponseDto>(body).matches.map { match ->
+                characters.record(match.userId, match.character)
                 ContactMatch(
                     person = BalanceFriend(UserId(match.userId), match.displayName, match.username, match.avatarAvailable),
                     isFriend = match.isFriend,
@@ -184,6 +191,7 @@ internal data class FriendDto(
     val displayName: String,
     val username: String,
     val avatarAvailable: Boolean = false,
+    val character: String? = null,
     val lastExpenseTitle: String? = null,
     val balances: List<AmountDto> = emptyList(),
     val total: TotalDto? = null,
@@ -201,7 +209,13 @@ internal data class OverviewDto(
 )
 
 @Serializable
-internal data class LedgerFriendDto(val userId: String, val displayName: String, val username: String, val avatarAvailable: Boolean = false)
+internal data class LedgerFriendDto(
+    val userId: String,
+    val displayName: String,
+    val username: String,
+    val avatarAvailable: Boolean = false,
+    val character: String? = null,
+)
 
 @Serializable
 internal data class EntryDto(
@@ -264,6 +278,7 @@ internal data class MatchDto(
     val username: String,
     val avatarAvailable: Boolean = false,
     val isFriend: Boolean = false,
+    val character: String? = null,
 )
 
 @Serializable

@@ -338,6 +338,8 @@ fun SetryEmptyState(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     actionIcon: SetryIcon? = null,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
 ) {
     val spacing = SetryTheme.spacing
     Column(
@@ -376,5 +378,9 @@ fun SetryEmptyState(
             modifier = Modifier.fillMaxWidth(),
             leadingIcon = actionIcon,
         )
+        if (secondaryLabel != null && onSecondary != null) {
+            Spacer(Modifier.height(spacing.space8))
+            SetryTextButton(text = secondaryLabel, onClick = onSecondary)
+        }
     }
 }

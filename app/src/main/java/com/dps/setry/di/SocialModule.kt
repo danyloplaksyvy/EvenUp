@@ -65,6 +65,7 @@ import com.dps.setry.domain.social.impl.DefaultLoadNextFriendRequestsUseCase
 import com.dps.setry.domain.social.impl.DefaultLoadNextBlockedUsersUseCase
 import com.dps.setry.domain.social.impl.DefaultSendFriendRequestUseCase
 import com.dps.setry.domain.social.impl.DefaultUnblockUserUseCase
+import com.dps.setry.core.model.PickedCharacterDirectory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -103,10 +104,12 @@ object SocialModule {
     fun provideWorkerSocialRepository(
         client: AuthenticatedWorkerApiClient,
         store: RoomSocialStore,
+        characters: PickedCharacterDirectory,
     ): WorkerSocialRepository = WorkerSocialRepository(
         client = client,
         store = store,
         enabled = BuildConfig.FRIENDS_ENABLED,
+        characters = characters,
     )
 
     @Provides fun provideFriendsRepository(value: WorkerSocialRepository): FriendsRepository = value

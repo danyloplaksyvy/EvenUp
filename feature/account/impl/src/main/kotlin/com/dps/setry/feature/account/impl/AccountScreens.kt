@@ -859,7 +859,7 @@ private fun AccountFeatureRow(
 }
 
 @Composable
-private fun GoogleSignInButton(
+internal fun GoogleSignInButton(
     onClick: () -> Unit,
     enabled: Boolean,
 ) {
@@ -925,7 +925,7 @@ private fun AuthenticationProgress(state: AuthenticationUiState) {
 }
 
 @Composable
-private fun AuthenticationError(error: AuthenticationUiError?) {
+internal fun AuthenticationError(error: AuthenticationUiError?) {
     if (error == null) return
     val baseMessage = stringResource(
         when (error.category) {

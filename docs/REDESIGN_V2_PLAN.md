@@ -288,10 +288,57 @@ Steps (one commit each, checked on both devices and with backend tests):
 
 ### Phase 6 — First run and sign-in
 
-- Splash, three onboarding scenes with Skip, log in or sign up with Google, pick your
-  character, first-open Home.
-- Later task: email + 6-digit code sign-in and the wrong-code state (new backend auth path;
-  today only Google via Firebase).
+Figma: ui v2 › 01 Splash, 02–04 Onboarding, 05 Log in or sign up, 07 Pick your character,
+08 Home first open. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/first-run`
+(no backend change). Checked on the emulator from a fresh install: splash, onboarding, Log in or
+sign up, Google sign-in back to Home, first run shown once, Home first open, friends' picked
+characters. Pick your character needs a Google account new to Setry and is still to be tried by hand.
+
+Today the app opens straight on Home. Sign-in starts from a feature that needs it (Friends,
+Activity, Profile) and then a setup screen asks for a display name, a username, an optional
+Google photo and a terms checkbox. Phase 6 puts a first run in front of Home and replaces that
+setup screen with Pick your character.
+
+Decided 2026-12-17 for Phase 6:
+
+- Sign-in stays optional. Onboarding Skip and a "Not now" on Log in or sign up both go to Home
+  signed out, so anonymous expenses and passcode guest links keep working as today.
+- The first run is shown once per install, to people who are signed out on first open. People
+  already signed in when they update go straight to Home. The "seen" flag is kept on the device.
+- Splash: Android draws its own launch screen (the app icon) and we add no new dependency for
+  it. The Figma splash art is shown only while the app works out where to start, with no extra
+  wait. It uses the Setry wordmark, not the "SPLIT PAY" placeholder in Figma.
+- Log in or sign up shows Google only. The email field and "Send code" (screens 05, 06, 06b)
+  stay out until the email-code task is approved separately, as AGENTS.md says.
+- Terms: Figma replaces the checkbox with "By continuing you agree to the Terms of Service and
+  Privacy Policy" under the buttons, both linked. Continuing with Google records the same
+  acceptance (terms and privacy versions) on the server as the checkbox does today.
+- Pick your character asks only for a character and your name (prefilled from Google). The
+  username the server needs is suggested from the name, with a number added if it is taken, and
+  can be changed later in Edit profile. The character is saved with the Phase 5 API.
+- The Google photo is no longer offered at sign-up: v2 shows characters everywhere. Importing
+  the photo stays available in Edit profile.
+- Home first open follows Figma 08: "Start your first group" with Create a group, and Add a
+  single expense.
+- Friends' picked characters (left over from Phase 5) are shown on Home, Friends, Balances and
+  Groups. The Worker already sends them; this is Android only.
+- No backend change and no new production dependency are expected.
+
+Steps (one commit each, checked on both devices):
+
+- 6a Docs: these decisions. No code.
+- 6b Domain and data: the first-run rules (who sees onboarding, where the app starts) and the
+  username suggestion from a name, with unit tests; the "first run seen" flag on the device.
+- 6c Splash and the three onboarding scenes (01–04): pager, dots, Next, Skip.
+- 6d Log in or sign up (05): Continue with Google, Not now, the terms line and links.
+- 6e Pick your character (07): character grid with the large waving character, your name,
+  Start splitting; activates the account and saves the character, then opens Home. Replaces
+  the old setup screen wherever sign-in leads to it.
+- 6f Home first open (08).
+- 6g Friends' characters on Home, Friends, Balances and Groups.
+
+Later task (not in Phase 6): email + 6-digit code sign-in and the wrong-code state (06, 06b),
+which needs a new backend sign-in path.
 
 ### Phase 7 — PRO
 

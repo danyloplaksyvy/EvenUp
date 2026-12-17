@@ -17,6 +17,7 @@ import com.dps.setry.feature.friends.api.FriendProfileDestination
 import java.util.Locale
 import com.dps.setry.feature.account.api.AccountDestination
 import com.dps.setry.feature.expenseflow.api.NewExpenseDestination
+import com.dps.setry.feature.groups.api.NewGroupDestination
 import com.dps.setry.feature.home.api.HomeDestination
 import dagger.Module
 import dagger.Provides
@@ -60,6 +61,11 @@ object HomeNavigationModule {
                     onProfile = { navigator.navigate(AccountDestination) },
                     onActivity = { navigator.selectTopLevel(TopLevelDestination.ACTIVITY) },
                     onAddExpense = { navigator.startExpenseFlow(NewExpenseDestination.fresh()) },
+                    onCreateGroup = {
+                        // Signed out, the Groups tab asks to sign in first; signed in, it opens New group.
+                        navigator.selectTopLevel(TopLevelDestination.GROUPS)
+                        if (state.characterKey != null) navigator.navigate(NewGroupDestination)
+                    },
                     onFriend = { userId -> navigator.navigate(FriendProfileDestination(userId)) },
                     onSeeAllFriends = { navigator.selectTopLevel(TopLevelDestination.FRIENDS) },
                 )

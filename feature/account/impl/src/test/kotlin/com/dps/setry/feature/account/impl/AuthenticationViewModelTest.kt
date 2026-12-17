@@ -112,6 +112,10 @@ class AuthenticationViewModelTest {
             override val privacyVersion = "test"
         },
         configuration = AuthConfiguration(true, "client", true, true),
+        firstRunRules = object : com.dps.setry.domain.account.api.FirstRunRules {
+            override fun startScreen(firstRunSeen: Boolean, session: AccountSessionState) = null
+            override fun usernameSuggestions(name: String, numbers: List<Int>) = emptyList<com.dps.setry.domain.account.api.Username>()
+        },
     )
 
     private companion object {

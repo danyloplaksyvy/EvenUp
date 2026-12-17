@@ -1,5 +1,6 @@
 package com.dps.setry.data.group.impl
 
+import com.dps.setry.core.model.PickedCharacterDirectory
 import com.dps.setry.core.datastore.api.StringDataStore
 import com.dps.setry.core.model.UserId
 import com.dps.setry.core.network.api.AuthenticatedWorkerApiClient
@@ -42,8 +43,12 @@ class WorkerGroupRepository(
     private val enabled: Boolean,
     private val idempotencyKey: () -> String = { "android-${UUID.randomUUID()}" },
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = false },
+    private val characters: PickedCharacterDirectory = PickedCharacterDirectory.None,
 ) : GroupRepository {
     private val overviews = MutableStateFlow<Map<String, GroupsOverview>>(emptyMap())
+
+    private fun recordCharacters(detail: DetailDto) =
+        detail.group.members.forEach { characters.record(it.userId, it.character) }
 
     override fun observeGroups(owner: UserId): Flow<GroupsOverview?> = overviews.map { it[owner.value] }
 
@@ -56,7 +61,7 @@ class WorkerGroupRepository(
 
     override suspend fun detail(owner: UserId, groupId: GroupId, displayCurrency: String): GroupResult<GroupDetail> =
         get("/v2/groups/${groupId.path()}?currency=${displayCurrency.code()}") { body ->
-            json.decodeFromString<DetailDto>(body).toDomain()
+            json.decodeFromString<DetailDto>(body).also(::recordCharacters).toDomain()
         }
 
     override suspend fun create(owner: UserId, command: CreateGroupCommand, displayCurrency: String): GroupResult<GroupDetail> =
@@ -70,7 +75,7 @@ class WorkerGroupRepository(
                     memberUserIds = command.memberUserIds.map { it.value },
                 ),
             ),
-        ) { body -> json.decodeFromString<DetailDto>(body).toDomain() }
+        ) { body -> json.decodeFromString<DetailDto>(body).also(::recordCharacters).toDomain() }
 
     override suspend fun addMembers(
         owner: UserId,
@@ -81,7 +86,7 @@ class WorkerGroupRepository(
         "POST",
         "/v2/groups/${groupId.path()}/members?currency=${displayCurrency.code()}",
         json.encodeToString(AddMembersDto(userIds.map { it.value })),
-    ) { body -> json.decodeFromString<DetailDto>(body).toDomain() }
+    ) { body -> json.decodeFromString<DetailDto>(body).also(::recordCharacters).toDomain() }
 
     override suspend fun leave(owner: UserId, groupId: GroupId): GroupResult<Unit> =
         send("POST", "/v2/groups/${groupId.path()}/leave", null) { }.also { result ->
@@ -195,6 +200,7 @@ internal data class MemberDto(
     val avatarAvailable: Boolean = false,
     val isYou: Boolean = false,
     val isFriend: Boolean = false,
+    val character: String? = null,
 )
 
 @Serializable
