@@ -11,7 +11,7 @@ object DatabaseFactory {
             context.applicationContext,
             SetryDatabase::class.java,
             "setry_account_cache.db",
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
         return RoomAccountCache(database.accountCacheDao())
     }
 
@@ -54,6 +54,12 @@ object DatabaseFactory {
             database.execSQL(
                 "ALTER TABLE account_profiles ADD COLUMN avatarSource TEXT NOT NULL DEFAULT 'NONE'",
             )
+        }
+    }
+
+    private val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE account_profiles ADD COLUMN characterKey TEXT")
         }
     }
 }

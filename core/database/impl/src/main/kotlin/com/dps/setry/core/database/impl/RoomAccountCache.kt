@@ -57,6 +57,7 @@ private fun ProfileEntity.toRecord(): CachedProfileRecord = CachedProfileRecord(
     avatarSource = avatarSource,
     version = version,
     updatedAt = updatedAt,
+    characterKey = characterKey,
 )
 
 private fun CachedProfileRecord.toEntity(): ProfileEntity = ProfileEntity(
@@ -70,4 +71,5 @@ private fun CachedProfileRecord.toEntity(): ProfileEntity = ProfileEntity(
     avatarSource = avatarSource,
     version = version,
     updatedAt = updatedAt,
+    characterKey = characterKey,
 )

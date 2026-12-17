@@ -122,6 +122,7 @@ class AuthenticationViewModelTest {
             override suspend fun updateProfile(displayName: String, username: String, expectedVersion: ProfileVersion): Profile = error("unused")
             override suspend fun importGooglePhoto(): Profile = error("unused")
             override suspend fun removePhoto(): Profile = error("unused")
+            override suspend fun updateCharacter(characterKey: String?): Profile = error("unused")
             override suspend fun isUsernameAvailable(username: String) = true
             override suspend fun loadAvatar(): ByteArray? = null
         }

@@ -45,6 +45,8 @@ import com.dps.setry.domain.social.api.ObserveFriendRequestsUseCase
 import com.dps.setry.feature.friends.api.BlockedUsersDestination
 import com.dps.setry.feature.friends.api.FriendRequestsDestination
 import com.dps.setry.feature.friends.api.FriendsDestination
+import com.dps.setry.core.push.api.PushNotificationSwitch
+import com.dps.setry.data.expenseinput.api.AiExpensePreferencesRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -76,6 +78,8 @@ object AccountNavigationModule {
         pendingActions: PendingAuthActionRepository,
         resumePendingAction: ResumePendingAuthActionUseCase,
         observeFriendRequests: ObserveFriendRequestsUseCase,
+        pushSwitch: PushNotificationSwitch,
+        expensePreferences: AiExpensePreferencesRepository,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
         with(scope) {
             fun accountViewModelFactory() = AuthenticationViewModel.factory(
@@ -161,6 +165,10 @@ object AccountNavigationModule {
                     is AccountSessionState.Offline -> UserId(account.account.id.value)
                     else -> null
                 }
+                val settingsModel: ProfileSettingsViewModel = viewModel(
+                    factory = ProfileSettingsViewModel.factory(profileRepository, pushSwitch, expensePreferences),
+                )
+                val settings by settingsModel.state.collectAsStateWithLifecycle()
                 val incomingCount by remember(socialOwner) {
                     socialOwner?.let(observeFriendRequests::observeIncomingCount) ?: flowOf(0)
                 }.collectAsStateWithLifecycle(initialValue = 0)
@@ -188,6 +196,10 @@ object AccountNavigationModule {
                     onBlockedUsers = { navigator.navigate(BlockedUsersDestination) },
                     termsUrl = legal.termsUrl,
                     privacyUrl = legal.privacyUrl,
+                    settings = settings,
+                    onPickCharacter = settingsModel::pickCharacter,
+                    onNotifications = settingsModel::setNotificationsEnabled,
+                    onCurrency = settingsModel::setCurrency,
                     onBack = navigator::navigateBack,
                 )
             }

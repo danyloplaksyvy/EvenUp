@@ -17,6 +17,7 @@ internal data class ProfileEntity(
     val avatarSource: String,
     val version: Long,
     val updatedAt: String,
+    val characterKey: String? = null,
 )
 
 @Entity(tableName = "account_cache_session")
@@ -31,7 +32,7 @@ internal data class AccountCacheSessionEntity(
         ProfileEntity::class,
         AccountCacheSessionEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 internal abstract class SetryDatabase : RoomDatabase() {

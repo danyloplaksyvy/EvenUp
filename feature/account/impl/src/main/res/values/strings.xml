@@ -1,5 +1,18 @@
 <resources>
     <string name="account_title">Profile</string>
+    <string name="profile_change_character">Change character</string>
+    <string name="profile_character_title">Pick your character</string>
+    <string name="profile_character_body">Friends see it next to your name.</string>
+    <string name="profile_character_failed">Couldn’t save your character. Try again.</string>
+    <string name="profile_notifications">Notifications</string>
+    <string name="profile_currency">Currency</string>
+    <string name="profile_currency_body">Friends’ totals are shown in this currency.</string>
+    <string name="profile_currency_selected">Selected</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_appearance_light">Light</string>
+    <string name="profile_privacy_security">Privacy and security</string>
+    <string name="profile_log_out">Log out</string>
+    <string name="profile_close">Close</string>
     <string name="account_sign_in_top_bar">Sign in</string>
     <string name="account_setry_wordmark">Setry</string>
 

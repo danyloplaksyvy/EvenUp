@@ -136,6 +136,10 @@ internal fun AccountScreen(
     onBlockedUsers: () -> Unit = {},
     termsUrl: String = "",
     privacyUrl: String = "",
+    settings: ProfileSettingsUiState = ProfileSettingsUiState(),
+    onPickCharacter: (String, () -> Unit) -> Unit = { _, _ -> },
+    onNotifications: (Boolean) -> Unit = {},
+    onCurrency: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
     var showSignOutConfirmation by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -148,7 +152,34 @@ internal fun AccountScreen(
         onNavigationClick = onBack,
         navigationContentDescription = stringResource(R.string.account_navigate_back),
     ) { innerPadding ->
-        CenteredScrollableContent(innerPadding) {
+        val readyProfile = profile.takeIf {
+            identity != null && (state.accountSession is AccountSessionState.Ready || state.accountSession is AccountSessionState.Offline)
+        }
+        if (readyProfile != null) {
+            Column(Modifier.padding(innerPadding)) {
+                AuthenticationError(state.error)
+                ProfileContent(
+                    profile = readyProfile,
+                    email = identity?.email,
+                    settings = settings,
+                    offline = state.accountSession is AccountSessionState.Offline,
+                    busy = state.isBusy,
+                    onPickCharacter = onPickCharacter,
+                    onNotifications = onNotifications,
+                    onCurrency = onCurrency,
+                    onEditProfile = onEditProfile,
+                    onBlockedUsers = onBlockedUsers,
+                    onPrivacyPolicy = {
+                        if (privacyUrl.isNotBlank()) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl)))
+                    },
+                    onTerms = {
+                        if (termsUrl.isNotBlank()) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(termsUrl)))
+                    },
+                    onDeleteAccount = onDeleteAccount,
+                    onLogOut = { showSignOutConfirmation = true },
+                )
+            }
+        } else CenteredScrollableContent(innerPadding) {
             Text(
                 text = if (identity != null) {
                     stringResource(R.string.account_signed_in_with_google)
