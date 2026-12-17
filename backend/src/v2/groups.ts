@@ -1,6 +1,7 @@
 import type { Sql } from "postgres";
 import { convertedTotal, isCurrencyCode } from "./money";
 import {
+  dateOnly,
   database,
   insertOutbox,
   jsonResult,
@@ -388,7 +389,7 @@ async function groupDetail(context: Context, groupId: string, currency: string):
         return {
           id: String(row.id),
           title: String(row.title),
-          date: row.transaction_date ? String(row.transaction_date) : null,
+          date: dateOnly(row.transaction_date),
           occurredAt: new Date(row.created_at).toISOString(),
           currency: String(row.currency),
           totalMinor: Number(row.total_minor),

@@ -1,5 +1,6 @@
 import type { Sql } from "postgres";
 import {
+  dateOnly,
   database,
   decodeCursor,
   encodeCursor,
@@ -258,7 +259,7 @@ function renderEvent(row: any): Record<string, unknown> {
         title: String(row.expense_title),
         amountMinor: Number(row.total_minor),
         currency: String(row.currency),
-        date: row.transaction_date ? String(row.transaction_date) : null,
+        date: dateOnly(row.transaction_date),
       },
     } : {}),
   };

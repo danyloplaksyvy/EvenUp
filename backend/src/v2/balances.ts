@@ -2,6 +2,7 @@ import type { Sql } from "postgres";
 import { ensureNotBlocked, lockPair } from "../friends/policies";
 import { convertedTotal, crossRateScaled, isCurrencyCode, RATE_SCALE } from "./money";
 import {
+  dateOnly,
   configuredLimit,
   database,
   enforceRateLimit,
@@ -307,7 +308,7 @@ async function friendLedger(context: Context, friendId: string, currency: string
       kind: "EXPENSE",
       id: String(row.id),
       title: String(row.title),
-      date: row.transaction_date ? String(row.transaction_date) : null,
+      date: dateOnly(row.transaction_date),
       occurredAt: new Date(row.created_at).toISOString(),
       currency: String(row.currency),
       amountMinor: Number(row.amount_minor),
