@@ -15,7 +15,7 @@ class DefaultFirstRunRulesTest {
         assertEquals(StartScreen.ONBOARDING, rules.startScreen(false, AccountSessionState.SignedOut))
         assertEquals(StartScreen.HOME, rules.startScreen(true, AccountSessionState.SignedOut))
         assertNull(rules.startScreen(false, AccountSessionState.Resolving))
-        assertEquals(StartScreen.HOME, rules.startScreen(true, AccountSessionState.Resolving))
+        assertNull(rules.startScreen(true, AccountSessionState.Resolving))
         assertEquals(StartScreen.HOME, rules.startScreen(false, AccountSessionState.ActivationRequired))
         assertEquals(StartScreen.HOME, rules.startScreen(false, AccountSessionState.GoogleOnly))
         assertEquals(

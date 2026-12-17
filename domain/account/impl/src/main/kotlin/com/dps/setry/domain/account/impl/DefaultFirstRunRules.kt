@@ -10,8 +10,9 @@ import java.util.Locale
 class DefaultFirstRunRules : FirstRunRules {
 
     override fun startScreen(firstRunSeen: Boolean, session: AccountSessionState): StartScreen? = when {
-        firstRunSeen -> StartScreen.HOME
+        // Wait for the account even when the first run was seen, so Home opens with the right name.
         session == AccountSessionState.Resolving -> null
+        firstRunSeen -> StartScreen.HOME
         session == AccountSessionState.SignedOut -> StartScreen.ONBOARDING
         // Signed in in any way (or the account could not be read): they already know the app.
         else -> StartScreen.HOME

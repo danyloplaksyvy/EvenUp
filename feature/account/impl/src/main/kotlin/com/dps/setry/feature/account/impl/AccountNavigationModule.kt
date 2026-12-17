@@ -1,6 +1,9 @@
 package com.dps.setry.feature.account.impl
 
 import android.app.Activity
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -10,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.ui.NavDisplay
 import com.dps.setry.core.auth.api.AuthConfiguration
 import com.dps.setry.core.auth.api.AuthStateObserver
 import com.dps.setry.core.auth.api.AuthenticationProvider
@@ -159,7 +163,10 @@ object AccountNavigationModule {
                     onCancel = cancelAuthentication,
                 )
             }
-            entry<OnboardingDestination> {
+            // Onboarding opens over Home at first start: no fade, so Home never shows through.
+            entry<OnboardingDestination>(
+                metadata = NavDisplay.transitionSpec { EnterTransition.None togetherWith ExitTransition.None },
+            ) {
                 OnboardingScreen(
                     onSkip = { navigator.navigateBack() },
                     onGetStarted = {

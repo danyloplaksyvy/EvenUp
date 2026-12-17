@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 
-/** Splash (Figma 01): the Setry wordmark over the cast and the pizza, on brand green. */
+/** Splash (Figma 01): the Split Pay wordmark over the cast and the pizza, on brand green. */
 @Composable
 fun SetrySplash(modifier: Modifier = Modifier) {
     Box(
@@ -26,12 +26,13 @@ fun SetrySplash(modifier: Modifier = Modifier) {
     ) {
         Image(
             painter = painterResource(SetryLogo.StackedWhite.res),
-            contentDescription = "Setry",
+            contentDescription = "Split Pay",
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = SetryTheme.spacing.space48)
-                .fillMaxWidth(0.6f),
+                .padding(top = SetryTheme.spacing.space32)
+                // Figma 01: the logo is 379 of the 430 points wide.
+                .fillMaxWidth(LOGO_WIDTH),
         )
         SetrySceneImage(
             scene = SetryScene.Splash,
@@ -42,3 +43,5 @@ fun SetrySplash(modifier: Modifier = Modifier) {
         )
     }
 }
+
+private const val LOGO_WIDTH = 379f / 430f

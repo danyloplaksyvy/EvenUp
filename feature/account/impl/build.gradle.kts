@@ -11,6 +11,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.androidx.navigation3.ui)
     implementation(project(":core:auth:api"))
     implementation(project(":core:designsystem:api"))
     implementation(project(":core:navigation:api"))
