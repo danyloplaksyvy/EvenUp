@@ -8,7 +8,7 @@
 2. Ship the `Friends · Add · Activity` shell and feature-owned guarded expense-flow close.
 3. Add durable Activity projection, cursor/seen APIs, authenticated expense reads, and backfill.
 4. Add account-scoped Android Activity caching, timeline UI, badges, routing, and saved detail.
-5. Synchronize the verified Google photo server-side into the private Setry R2 avatar copy.
+5. Synchronize the verified Google photo server-side into the private Split Pay R2 avatar copy.
 
 ## Required implementation boundaries
 

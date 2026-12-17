@@ -1,4 +1,4 @@
-# Setry Architecture
+# Split Pay Architecture
 
 ## Required architecture
 
@@ -256,7 +256,7 @@ receipt repositories receive the authenticated v2 adapter.
 `:feature:account` owns contextual Google sign-in plus optional Friends-ready profile setup.
 AI and receipt routes continue to authorize the verified Firebase subject without requiring
 profile activation. Friends and future social routes use `RequireRegisteredAccountUseCase`,
-which resolves Firebase `sub` to a PostgreSQL-owned internal Setry UUID.
+which resolves Firebase `sub` to a PostgreSQL-owned internal Split Pay UUID.
 
 Before activation, display name, email, and HTTPS photo URL remain ephemeral Firebase session
 presentation. Activation sends only a user-confirmed display name, normalized username,

@@ -38,7 +38,7 @@ private fun buildInviteMessage(
     bareShareLink: String,
     guestCode: String,
 ): String {
-    val lines = mutableListOf("Setry expense breakdown")
+    val lines = mutableListOf("Split Pay expense breakdown")
     if (bareShareLink.isNotBlank()) {
         lines += bareShareLink
     }

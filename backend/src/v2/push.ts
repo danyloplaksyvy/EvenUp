@@ -122,7 +122,7 @@ async function renderPush(
     const owed = (await balanceRows(sql, actorUserId, audienceUserId)).filter((row) => row.amountMinor > 0n);
     if (owed.length === 0) return null;
     const amounts = owed.map((row) => formatMinor(row.amountMinor, row.currency)).join(" and ");
-    return { title: `Reminder from ${name}`, body: `You owe ${name} ${amounts}. Settle up in Setry.`, data };
+    return { title: `Reminder from ${name}`, body: `You owe ${name} ${amounts}. Settle up in Split Pay.`, data };
   }
 
   const [payment] = await sql`
@@ -137,7 +137,7 @@ async function renderPush(
     if (payment.status !== "RECORDED") return null;
     return payment.from_user_id === actorUserId
       ? { title: `${name} paid you ${money}`, body: "Confirm you got it, or mark it not received.", data: paymentData }
-      : { title: `${name} recorded your payment`, body: `You paid ${name} ${money}. Confirm it in Setry.`, data: paymentData };
+      : { title: `${name} recorded your payment`, body: `You paid ${name} ${money}. Confirm it in Split Pay.`, data: paymentData };
   }
   if (eventType === "PAYMENT_NOT_RECEIVED") {
     return { title: `${name} didn't receive ${money}`, body: "The payment was taken off your balance.", data: paymentData };

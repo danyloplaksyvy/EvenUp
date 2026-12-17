@@ -11,7 +11,7 @@ Implement Friends only after the authenticated account foundation is available. 
 - Discovery is exact username only; email search and contacts are out of scope for this task.
   Redesign v2 Phase 3 adds opt-in contacts matching (`docs/REDESIGN_V2_PLAN.md`).
 - Only self and active mutual friends may be linked to an expense account.
-- A non-friend Setry user must be represented as an unlinked guest.
+- A non-friend Split Pay user must be represented as an unlinked guest.
 - Manual participants and saved local names remain supported.
 - Never infer identity from matching names.
 - Removing or blocking a friend must not rewrite historical expenses.
@@ -151,7 +151,7 @@ Store account-scoped:
 
 Requirements:
 
-- scope every row by current internal Setry user ID;
+- scope every row by current internal Split Pay user ID;
 - prevent cross-account data leakage;
 - preserve cached read access offline;
 - do not queue social mutations offline;
@@ -342,10 +342,10 @@ Never attach:
   unknown failures to typed authenticated-unavailable states.
 - Make `/v2/account` resolution single-flight and pass explicit credential refresh through the
   authenticated network client.
-- Wait for Setry account resolution after Google succeeds before navigating to Friends or profile
+- Wait for Split Pay account resolution after Google succeeds before navigating to Friends or profile
   setup.
 - Resolve on foreground and Friends entry; refresh social data only for Ready or cached Offline.
-- Replace the Material bottom bar with the reusable flush Setry navigation components and an
+- Replace the Material bottom bar with the reusable flush Split Pay navigation components and an
   account-scoped cached incoming-request badge.
 - Apply compact list treatment to Friends, Requests, Friend Profile, Invite Share, Invitation,
   and Blocked Users.

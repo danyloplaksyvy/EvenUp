@@ -124,7 +124,7 @@ Phase 2 steps (one commit each, checked on the emulator):
   "Type the items"; their layouts are unchanged. Describe it and its details screen continue
   to Split. A total-only AI draft becomes one priced line on Split; an everyone-equal split
   saves it back as total-only so its descriptive items are kept.
-- 2e (done 2026-12-15) Saved screen with "Share with someone not on Setry" (link + passcode);
+- 2e (done 2026-12-15) Saved screen with "Share with someone not on Split Pay" (link + passcode);
   remove the replaced screens. Figma has no saved screen; it follows "22 All square" (cheering
   mascot) and keeps the link, the guest code next to it, the QR code, and share text with
   both. "Done" closes the flow. Choose people, assign items, fees allocation and the final
@@ -144,14 +144,14 @@ Figma: ui v2 › 09 Home (numbers), 19 Friends, 20 Friend you owe, 21 Settle up,
 Decided 2026-12-15 for Phase 3:
 
 - Balances count only signed-in (v2) expenses between linked friends: the payer and the other
-  person must both be Setry accounts. Guests and anonymous v1 shares have no balance.
+  person must both be Split Pay accounts. Guests and anonymous v1 shares have no balance.
 - A recorded payment counts right away (Figma "All square"). The friend gets a note and can
   confirm it or say "Not received", which undoes it. The person who recorded it can Undo.
 - One total per friend: balances are kept per currency underneath and shown as one amount in
   your default currency, converted at the latest daily rate and marked as approximate when
   more than one currency is involved. A payment is recorded in one currency and stored with
   the rate it was converted at, so history never changes when rates move.
-- "Find from contacts" matches contacts with Setry accounts (privacy design below).
+- "Find from contacts" matches contacts with Split Pay accounts (privacy design below).
 - "Send a reminder" is in scope, but only as a push notification: the button appears once push
   notifications exist (last step of this phase) and is rate-limited per friend.
 - The instruction files (AGENTS.md, backend/AGENTS.md, MVP_SCOPE.md, API_CONTRACT.md,
@@ -292,7 +292,7 @@ Figma: ui v2 › 01 Splash, 02–04 Onboarding, 05 Log in or sign up, 07 Pick yo
 08 Home first open. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/first-run`
 (no backend change). Checked on the emulator from a fresh install: splash, onboarding, Log in or
 sign up, Google sign-in back to Home, first run shown once, Home first open, friends' picked
-characters. Pick your character needs a Google account new to Setry and is still to be tried by hand.
+characters. Pick your character needs a Google account new to Split Pay and is still to be tried by hand.
 
 Today the app opens straight on Home. Sign-in starts from a feature that needs it (Friends,
 Activity, Profile) and then a setup screen asks for a display name, a username, an optional
@@ -372,14 +372,14 @@ Decided 2026-12-17 (these replace the Phase 6 decisions they contradict):
 
 Steps (one commit each, checked on the Samsung):
 
-- 6.1a Docs: these decisions; AGENTS.md scope update. No code.
-- 6.1b Startup: splash wordmark size, splash kept until the first screen is in place, green
+- 6.1a (done 2026-12-17) Docs: these decisions; AGENTS.md scope update. No code.
+- 6.1b (done 2026-12-17) Startup: splash wordmark size, splash kept until the first screen is in place, green
   launch screen.
-- 6.1c Split Pay launcher icon from Figma.
-- 6.1d Onboarding (02–04): white card, Figma spacing, art cropped from the top, Skip to Log in.
-- 6.1e Log in or sign up (05) restyle with Google and Not now (email field arrives in 6.1h).
-- 6.1f Pick your character (07) spacing and art size.
-- 6.1g Rename to Split Pay in app text, share text, guest web page and docs.
+- 6.1c (done 2026-12-17) Split Pay launcher icon from Figma.
+- 6.1d (done 2026-12-17) Onboarding (02–04): white card, Figma spacing, art cropped from the top, Skip to Log in.
+- 6.1e (done 2026-12-17) Log in or sign up (05) restyle with Google and Not now (email field arrives in 6.1h).
+- 6.1f (done 2026-12-17) Pick your character (07) spacing and art size.
+- 6.1g (done 2026-12-17) Rename to Split Pay in app text, share text, guest web page and docs.
 - 6.1h Backend: email-code start and verify routes, Resend sender, custom token, tests.
 - 6.1i Android: email field on 05, Check your email (06) and wrong code (06b), sign-in with the
   custom token.

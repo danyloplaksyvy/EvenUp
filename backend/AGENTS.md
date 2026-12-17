@@ -33,7 +33,7 @@ The Worker must:
 - validate and copy verified Google profile images to private R2 without persisting provider URLs
 - compute balances between friends from signed-in expenses and recorded payments, per currency
 - record, undo, confirm, and mark payments "Not received", with idempotency and activity notes
-  for both people (no money moves through Setry)
+  for both people (no money moves through Split Pay)
 - fetch daily exchange rates on the cron and convert balance totals for display only
 - match opted-in users with hashed contact details sent by the app, without storing them
 - send push notifications (payment notes and reminders) through Firebase Cloud Messaging from

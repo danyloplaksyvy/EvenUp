@@ -1,8 +1,8 @@
 <resources>
     <string name="activity_title">Activity</string>
-    <string name="activity_signed_out">Sign in to see your Setry activity.</string>
+    <string name="activity_signed_out">Sign in to see your Split Pay activity.</string>
     <string name="activity_sign_in">Sign in</string>
-    <string name="activity_activation_required">Set up your Setry profile to see activity.</string>
+    <string name="activity_activation_required">Set up your Split Pay profile to see activity.</string>
     <string name="activity_set_up">Set up profile</string>
     <string name="activity_unavailable">Activity is temporarily unavailable.</string>
     <string name="activity_retry">Retry</string>

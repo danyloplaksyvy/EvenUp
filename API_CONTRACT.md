@@ -1,4 +1,4 @@
-# Setry API Contract
+# Split Pay API Contract
 
 ## Base URL
 
@@ -55,7 +55,7 @@ Account activation is optional and does not gate AI/receipt calls. All account r
 Google-backed Firebase authentication and App Check. PostgreSQL maps Firebase `sub` to an
 internal UUID; requests never accept a UID, email, or Google photo URL from Android. Google photo
 synchronization uses the verified server-side `picture` claim, validates and copies changed
-content into private R2, and exposes only the Setry avatar endpoint. Removing a photo persists an
+content into private R2, and exposes only the Split Pay avatar endpoint. Removing a photo persists an
 automatic-sync opt-out; `POST /v2/profile/avatar/google-import` explicitly opts back in.
 
 ```http
@@ -91,7 +91,7 @@ include `ACCOUNT_ACTIVATION_REQUIRED`, `ACCOUNT_DELETION_PENDING`, `USERNAME_UNA
 
 ## Friends API
 
-Friends routes require an active Setry account, Firebase authentication, App Check, and the
+Friends routes require an active Split Pay account, Firebase authentication, App Check, and the
 `ACCOUNT_FOUNDATION_ENABLED` and `FRIENDS_ENABLED` flags. Collection routes use opaque keyset
 cursors and return `{ "items": [], "nextCursor": null }`. Request pages additionally return the
 exact `pendingIncomingCount`.
@@ -139,7 +139,7 @@ Stable social errors include `FRIENDS_DISABLED`, `INVALID_CURSOR`, `RATE_LIMITED
 
 ## POST /v2/expenses
 
-This route requires an active Setry account and `V2_EXPENSES_ENABLED`. It accepts the existing
+This route requires an active Split Pay account and `V2_EXPENSES_ENABLED`. It accepts the existing
 finalized immutable expense snapshot plus identity fields on every participant:
 
 ```json
@@ -172,7 +172,7 @@ to D1. Guest share reads check active PostgreSQL v2 expenses first, then anonymo
 
 ## Activity and authenticated expense reads
 
-These routes require an active Setry account plus `ACTIVITY_ENABLED` (and
+These routes require an active Split Pay account plus `ACTIVITY_ENABLED` (and
 `V2_EXPENSES_ENABLED` for expense detail):
 
 ```http
@@ -202,7 +202,7 @@ credentials.
 
 All routes need a signed-in active account and `ACCOUNT_FOUNDATION_ENABLED`, `FRIENDS_ENABLED`,
 and `V2_EXPENSES_ENABLED`. Mutations need an `Idempotency-Key`. Money is integer minor units;
-no money moves through Setry. Sign: positive `amountMinor` means the friend owes you.
+no money moves through Split Pay. Sign: positive `amountMinor` means the friend owes you.
 
 `GET /v2/balances?currency=EUR` — the user's default currency for converted totals (default USD).
 
@@ -752,11 +752,11 @@ Page sections:
 - Per-person fee allocations with allocation method labels
 - Per-person discount credits
 - Paid amount, total share, and net settlement result
-- Powered by Setry
+- Powered by Split Pay
 
 Guest gate sections:
 
-- Setry brand
+- Split Pay brand
 - Short prompt to enter the four-letter code from the share message
 - Four-letter passcode input
 - Submit button

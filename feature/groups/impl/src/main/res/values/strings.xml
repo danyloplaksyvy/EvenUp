@@ -44,7 +44,7 @@
     </plurals>
     <string name="groups_share_invite">Share invite link</string>
     <string name="groups_no_friends">Add friends first, then put them in a group. You can also make the group now and add people later.</string>
-    <string name="groups_who_is_in_note">Only your Setry friends can be added. Anyone in the group can add their own friends later.</string>
+    <string name="groups_who_is_in_note">Only your Split Pay friends can be added. Anyone in the group can add their own friends later.</string>
     <string name="groups_create_button">Create group</string>
 
     <string name="groups_error_offline">You\'re offline. Check your connection and try again.</string>
@@ -106,7 +106,7 @@
     <string name="group_settle_bank">Bank transfer</string>
     <string name="group_settle_bank_detail">From your own banking app</string>
     <string name="group_settle_record">Record %1$s payment</string>
-    <string name="group_settle_note">Setry doesn\'t move money. This only records a payment made outside the app.</string>
+    <string name="group_settle_note">Split Pay doesn\'t move money. This only records a payment made outside the app.</string>
     <string name="group_settle_error_positive">Enter an amount.</string>
     <string name="group_settle_error_too_much">That\'s more than is owed in this group.</string>
     <string name="group_settle_error_failed">Could not record the payment. Try again.</string>

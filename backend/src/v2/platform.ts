@@ -309,12 +309,12 @@ function objectValue(value: unknown): Record<string, unknown> {
 
 function userMessage(code: string): string {
   switch (code) {
-    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Setry profile to continue.";
+    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Split Pay profile to continue.";
     case "ACCOUNT_DELETION_PENDING": return "This account is pending deletion.";
     case "ACCOUNT_NOT_ACTIVE": return "This account is not active.";
     case "FRIENDS_DISABLED": return "Friends are temporarily unavailable.";
     case "V2_EXPENSES_DISABLED": return "Authenticated expense saving is temporarily unavailable.";
-    case "DATABASE_UNAVAILABLE": return "Setry services are temporarily unavailable.";
+    case "DATABASE_UNAVAILABLE": return "Split Pay services are temporarily unavailable.";
     case "RATE_LIMITED": return "Too many attempts. Try again later.";
     case "INVALID_CURSOR": return "That page cursor is invalid.";
     case "INVALID_INPUT": return "Check the request and try again.";

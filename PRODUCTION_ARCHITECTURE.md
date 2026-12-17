@@ -1,4 +1,4 @@
-# Setry Production Architecture
+# Split Pay Production Architecture
 
 **Status:** Accepted architecture baseline for the post-MVP production phase  
 **Last updated:** 2026-07-22  
@@ -31,7 +31,7 @@ This is an architecture and contract artifact. Exact screen behavior, pricing, f
 | Product database | Managed PostgreSQL in an EU region |
 | Worker/database connection | Cloudflare Hyperdrive |
 | Identity provider | Firebase Authentication |
-| Authorization | Setry Worker policies backed by PostgreSQL |
+| Authorization | Split Pay Worker policies backed by PostgreSQL |
 | Subscription lifecycle | RevenueCat backed by Google Play Billing |
 | Server entitlement enforcement | PostgreSQL entitlement mirror maintained from RevenueCat events and reconciliation |
 | Files | Cloudflare R2 for avatars and future receipt assets only |
@@ -78,11 +78,11 @@ The Worker is the only public product-data boundary. Android does not connect di
 | Data | Authoritative source | Local/derived copy |
 | --- | --- | --- |
 | Sign-in identity and provider links | Firebase Authentication | Verified token claims per request |
-| Setry user ID, profile, username, settings | PostgreSQL | Room cache |
+| Split Pay user ID, profile, username, settings | PostgreSQL | Room cache |
 | Friends, blocks, and invitations | PostgreSQL | Room cache |
 | Expenses, participants, allocations, and settlements | PostgreSQL | Room cache and immutable share snapshot |
 | Subscription purchase lifecycle | RevenueCat | Raw event log in PostgreSQL |
-| Effective Setry entitlement and AI allowance | PostgreSQL | Short-lived Android display cache |
+| Effective Split Pay entitlement and AI allowance | PostgreSQL | Short-lived Android display cache |
 | Avatar and future binary objects | R2 | CDN/device cache |
 | Existing anonymous public shares | D1 during migration | Optional PostgreSQL legacy import |
 | In-progress expense drafts and preferences | Android DataStore/Room | Not server-authoritative until saved |
@@ -126,10 +126,10 @@ Use one database transaction for every mutation that changes multiple records. N
 1. Android signs in with Firebase Authentication and obtains an ID token.
 2. Android sends `Authorization: Bearer <id-token>` to the Worker.
 3. The Worker verifies signature, algorithm, key ID, issuer, audience, subject, issue/expiry time, and required claims.
-4. The Worker maps `firebase_uid` to a stable internal Setry UUID.
+4. The Worker maps `firebase_uid` to a stable internal Split Pay UUID.
 5. Authorization policies evaluate that internal user ID and current database state.
 
-Public keys may be cached according to their HTTP cache headers. An unverified JWT payload must never be used for identity. Firebase custom claims must not replace Setry's database authorization model.
+Public keys may be cached according to their HTTP cache headers. An unverified JWT payload must never be used for identity. Firebase custom claims must not replace Split Pay's database authorization model.
 
 Account deletion and other high-risk operations require a recently authenticated token. The implementation must also have a revocation-aware verification path for these operations.
 
@@ -487,7 +487,7 @@ Failed messages use bounded exponential backoff and a dead-letter queue. DLQ age
 
 ## 11. Subscription and AI enforcement
 
-RevenueCat's App User ID is the stable internal Setry user UUID, never an email or display name. After account bootstrap, Android identifies the RevenueCat SDK with that value.
+RevenueCat's App User ID is the stable internal Split Pay user UUID, never an email or display name. After account bootstrap, Android identifies the RevenueCat SDK with that value.
 
 The webhook route must:
 

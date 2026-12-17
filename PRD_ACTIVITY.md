@@ -1,11 +1,11 @@
-# Setry Activity PRD
+# Split Pay Activity PRD
 
 **Status:** Accepted post-MVP delivery  
 **Scope:** Authenticated, read-only activity and immutable expense detail
 
 ## 1. Product outcome
 
-Activity gives an active Setry account one offline-readable place to understand recent expense and
+Activity gives an active Split Pay account one offline-readable place to understand recent expense and
 social changes. It is part of the persistent `Friends · Add · Activity` shell. It is not a general
 history browser, notification system, balance ledger, or editing surface.
 

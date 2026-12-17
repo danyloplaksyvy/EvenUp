@@ -75,12 +75,12 @@
     <string name="split_people_in_expense">In this expense</string>
     <string name="split_people_friends">Friends</string>
     <string name="split_people_recent">Recent names</string>
-    <string name="split_people_on_setry">On Setry</string>
+    <string name="split_people_on_setry">On Split Pay</string>
     <string name="split_people_guest">Guest</string>
     <string name="split_people_remove">Remove %1$s</string>
     <string name="split_people_add_friend_request">Send friend request</string>
     <string name="split_guest_title">Save as guests?</string>
-    <string name="split_guest_body">%1$s can no longer be linked on Setry. Save them as guests to finish.</string>
+    <string name="split_guest_body">%1$s can no longer be linked on Split Pay. Save them as guests to finish.</string>
     <string name="split_guest_confirm">Save as guests</string>
     <string name="split_guest_cancel">Cancel</string>
     <!-- Amount (v2 Add expense, first step) -->
@@ -118,8 +118,8 @@
     <string name="choose_people_username_friend">@%1$s · Friend</string>
     <string name="choose_people_username_registered_guest">@%1$s · Registered guest</string>
     <string name="choose_people_add">Add</string>
-    <string name="choose_people_searching_setry">Searching Setry…</string>
-    <string name="choose_people_setry_account">Setry account</string>
+    <string name="choose_people_searching_setry">Searching Split Pay…</string>
+    <string name="choose_people_setry_account">Split Pay account</string>
     <string name="choose_people_add_friend">Add friend</string>
     <string name="choose_people_add_guest">Add guest</string>
     <string name="choose_people_registered_guest_explanation">Registered guests cannot see this expense unless you become friends before saving.</string>
@@ -131,8 +131,8 @@
     </plurals>
     <string name="review_guest_conversion_title">Keep people as guests?</string>
     <plurals name="review_guest_conversion_message">
-        <item quantity="one">%1$s is no longer an active friend. Setry can keep the same person, name, and allocations as a registered guest, but they cannot see this expense.</item>
-        <item quantity="other">%1$s are no longer active friends. Setry can keep the same people, names, and allocations as registered guests, but they cannot see this expense.</item>
+        <item quantity="one">%1$s is no longer an active friend. Split Pay can keep the same person, name, and allocations as a registered guest, but they cannot see this expense.</item>
+        <item quantity="other">%1$s are no longer active friends. Split Pay can keep the same people, names, and allocations as registered guests, but they cannot see this expense.</item>
     </plurals>
     <string name="review_guest_conversion_confirm">Convert and retry</string>
     <string name="review_guest_conversion_dismiss">Review people</string>

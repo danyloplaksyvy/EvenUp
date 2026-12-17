@@ -5,7 +5,7 @@ import com.dps.setry.domain.expenseinput.api.AiExpensePhase
 data class NewExpenseUiState(
     val isLoading: Boolean = true,
     val title: String = "Add expense",
-    val helperText: String = "Describe the expense and Setry will organize the details.",
+    val helperText: String = "Describe the expense and Split Pay will organize the details.",
     val description: String = "",
     val answer: String = "",
     val phase: AiExpensePhase = AiExpensePhase.Idle,
