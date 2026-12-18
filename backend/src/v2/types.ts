@@ -52,6 +52,14 @@ export interface WorkerEnv {
   PRO_GATING_ENABLED?: string;
   /** Free Describe it sessions a month per person (default 5). */
   FREE_DESCRIBES_PER_MONTH?: string;
+  /** Phase 7e secret: RevenueCat sends `Authorization: Bearer <this>` with every webhook. */
+  REVENUECAT_WEBHOOK_SECRET?: string;
+  /** The RevenueCat entitlement that means PRO (default "pro"). */
+  REVENUECAT_ENTITLEMENT_ID?: string;
+  /** The one-time Play product that gives 30 days of PRO (default "pro_trip_pass"). */
+  REVENUECAT_TRIP_PASS_PRODUCT_ID?: string;
+  /** "true" also applies sandbox (test) purchases, such as Play license testers'. */
+  REVENUECAT_ALLOW_SANDBOX?: string;
 }
 
 export interface R2ObjectLike {

@@ -324,6 +324,8 @@ function userMessage(code: string): string {
     case "EMAIL_SIGN_IN_UNAVAILABLE": return "Email sign-in is temporarily unavailable.";
     case "ACCOUNT_DISABLED": return "This account is disabled.";
     case "METHOD_NOT_ALLOWED": return "That method is not allowed here.";
+    case "UNAUTHORIZED": return "This request is not authorized.";
+    case "FEATURE_DISABLED": return "This feature is temporarily unavailable.";
     case "INVALID_CURSOR": return "That page cursor is invalid.";
     case "INVALID_INPUT": return "Check the request and try again.";
     case "IDEMPOTENCY_KEY_REQUIRED": return "A valid Idempotency-Key is required.";

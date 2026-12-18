@@ -32,9 +32,8 @@ case "$ACTION" in
 INSERT INTO entitlements (user_id, entitlement_key, status, source, product_id, expires_at, updated_at)
 SELECT p.user_id, 'pro', 'ACTIVE', 'MANUAL', NULL, NULL, now()
 FROM profiles p WHERE p.username_normalized = :'username'
-ON CONFLICT (user_id, entitlement_key) DO UPDATE
-  SET status = 'ACTIVE', source = 'MANUAL', product_id = NULL, expires_at = NULL, updated_at = now()
-  WHERE entitlements.source = 'MANUAL';
+ON CONFLICT (user_id, entitlement_key, source) DO UPDATE
+  SET status = 'ACTIVE', product_id = NULL, expires_at = NULL, updated_at = now();
 SQL
     ;;
   off)

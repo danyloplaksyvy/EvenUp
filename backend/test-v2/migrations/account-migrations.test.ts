@@ -26,6 +26,7 @@ test("PostgreSQL migrations support empty and previous schemas and are idempoten
     "0009_profile_character.sql",
     "0010_email_sign_in_codes.sql",
     "0011_entitlements_and_ai_usage.sql",
+    "0012_revenuecat_entitlements.sql",
   ].map((name) => readFile(new URL(`../../postgres-migrations/${name}`, import.meta.url), "utf8")));
 
   try {

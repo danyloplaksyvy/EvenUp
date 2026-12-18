@@ -407,6 +407,28 @@ Tables (migration `0011`): `entitlements` (one `pro` row per person) and `ai_usa
 purchases arrive (Phase 7e), `scripts/set-pro.sh <username> on|off|status` grants PRO by hand
 on the dev database.
 
+### POST /v2/webhooks/revenuecat (Phase 7e)
+
+Server to server, from RevenueCat only: no App Check and no Firebase session. The request must
+carry `Authorization: Bearer <REVENUECAT_WEBHOOK_SECRET>` (a Worker secret; set the same value as
+the webhook's Authorization header in RevenueCat). Without the secret the route answers 503
+`FEATURE_DISABLED`; a wrong header gets 401 `UNAUTHORIZED`.
+
+- The app logs in to RevenueCat with the Split Pay account id, so `app_user_id` is `users.id`.
+  Anonymous RevenueCat ids, unknown accounts, `TEST` events and other entitlements change nothing.
+- Purchases, renewals, cancellations, billing issues and the like set the account's REVENUECAT
+  PRO row to ACTIVE until `expiration_at_ms`; `EXPIRATION` ends it; `TRANSFER` moves it.
+- The trip pass (`REVENUECAT_TRIP_PASS_PRODUCT_ID`, default `pro_trip_pass`) is a one-time Play
+  product: 30 days from purchase, added on top of a pass still running; a refund ends it.
+- Each event id is applied once (RevenueCat retries until it gets a 200); an event older than the
+  one behind the row is ignored. Sandbox events count only where `REVENUECAT_ALLOW_SANDBOX` is
+  `"true"`.
+- Manual grants (`scripts/set-pro.sh`) are a separate row and are never touched by webhooks.
+  Someone has PRO while any row is active.
+
+Response: `200 { "applied": true }` or `200 { "applied": false, "reason": "TEST" | "SANDBOX" |
+"NO_ACCOUNT" | "OTHER_ENTITLEMENT" | "IGNORED_TYPE" | "DUPLICATE" }`.
+
 ## GET /health
 
 Purpose:

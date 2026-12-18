@@ -36,6 +36,12 @@ EMAIL_SIGN_IN_ENABLED = "false"
 # and free accounts get FREE_DESCRIBES_PER_MONTH Describe it sessions a month.
 PRO_GATING_ENABLED = "false"
 FREE_DESCRIBES_PER_MONTH = "5"
+# Phase 7e: RevenueCat webhooks at /v2/webhooks/revenuecat. The route stays off until the
+# REVENUECAT_WEBHOOK_SECRET secret is set. Sandbox purchases (Play license testers) count only
+# where this is "true".
+REVENUECAT_ENTITLEMENT_ID = "pro"
+REVENUECAT_TRIP_PASS_PRODUCT_ID = "pro_trip_pass"
+REVENUECAT_ALLOW_SANDBOX = "true"
 
 [triggers]
 crons = ["17 * * * *", "*/5 * * * *"]

@@ -220,10 +220,14 @@ export async function handleGuardedAiRequest(
 export function postgresEntitlementStore(sql: Sql | any): EntitlementStore {
   return {
     async proStatus(userId, now) {
+      // A manual grant and a store purchase are separate rows: the one that lasts longest wins.
       const [row] = await sql`
         SELECT status, source, product_id, expires_at
         FROM entitlements
         WHERE user_id = ${userId}::uuid AND entitlement_key = 'pro'
+        ORDER BY (status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > ${now})) DESC,
+                 expires_at DESC NULLS FIRST
+        LIMIT 1
       `;
       if (!row) return { active: false, source: null, productId: null, expiresAt: null };
       const expiresAt = row.expires_at ? new Date(row.expires_at) : null;

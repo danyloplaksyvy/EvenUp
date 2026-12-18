@@ -6,6 +6,7 @@ import { handleActivityRequest, isActivityPath } from "./activity";
 import { handleBalancesRequest, isBalancesPath } from "./balances";
 import { handleGroupsRequest, isGroupsPath } from "./groups";
 import { handleEmailCodeRequest, isEmailCodePath } from "./email-code";
+import { handleRevenueCatWebhook, isRevenueCatWebhookPath } from "./revenuecat";
 import {
   handleEntitlementsRequest,
   handleGuardedAiRequest,
@@ -35,6 +36,7 @@ type GuardedAiHandler = typeof handleGuardedAiRequest;
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
   verifyFirebaseIdentity: IdentityVerifier;
+  handleRevenueCatWebhook?: typeof handleRevenueCatWebhook;
   handleAccountRequest?: AccountHandler;
   handleFriendsRequest?: FriendsHandler;
   handleExpenseRequest?: ExpenseHandler;
@@ -79,6 +81,12 @@ export async function handleV2Request(
   const isGroupsRoute = isGroupsPath(url.pathname);
   const isEmailCodeRoute = isEmailCodePath(url.pathname);
   const isEntitlementsRoute = isEntitlementsPath(url.pathname);
+  if (isRevenueCatWebhookPath(url.pathname)) {
+    // Server to server: RevenueCat has no App Check token or Firebase session; the shared
+    // webhook secret is checked instead.
+    const response = await (dependencies.handleRevenueCatWebhook ?? handleRevenueCatWebhook)(request, env, requestId);
+    return withResponseHeader(response, "X-Request-Id", requestId);
+  }
   if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute &&
       !isGroupsRoute && !isEmailCodeRoute && !isEntitlementsRoute) {
     return problem(404, "NOT_FOUND", requestId);
