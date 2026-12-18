@@ -111,8 +111,10 @@ export function proChangeFor(event: RevenueCatEvent, config: RevenueCatConfig): 
     return { kind: "TRANSFER", from, to: to.toLowerCase(), eventAt: event.eventAt };
   }
 
-  // Events for other entitlements (none today) leave PRO alone.
-  if (event.entitlementIds && !event.entitlementIds.includes(config.entitlementId)) {
+  // Events for other entitlements (none today) leave PRO alone. The trip pass counts by its
+  // product id, whether or not it is attached to the entitlement in RevenueCat.
+  const tripPass = event.productId === config.tripPassProductId;
+  if (!tripPass && event.entitlementIds && !event.entitlementIds.includes(config.entitlementId)) {
     return { kind: "NONE", reason: "OTHER_ENTITLEMENT" };
   }
   const userId = event.appUserId;
@@ -123,7 +125,6 @@ export function proChangeFor(event: RevenueCatEvent, config: RevenueCatConfig): 
 
   // The trip pass is a one-time Play product, so Play gives it no end: it lasts 30 days from
   // purchase, and a second pass bought while one is running adds 30 more.
-  const tripPass = event.productId === config.tripPassProductId;
   if (tripPass && event.type === "CANCELLATION") {
     // A refunded trip pass ends now.
     return { kind: "EXPIRE", userId: userId.toLowerCase(), eventAt: event.eventAt };

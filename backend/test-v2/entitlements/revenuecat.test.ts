@@ -96,6 +96,11 @@ test("the trip pass lasts 30 days from purchase and a refund ends it", () => {
     assert.equal(pass.extend, true);
   }
   assert.equal(proChangeFor(event({ type: "CANCELLATION", product_id: "pro_trip_pass", expiration_at_ms: null }), config).kind, "EXPIRE");
+  assert.equal(
+    proChangeFor(event({ type: "NON_RENEWING_PURCHASE", product_id: "pro_trip_pass", entitlement_ids: [] }), config).kind,
+    "GRANT",
+    "the pass counts even when RevenueCat doesn't attach it to the entitlement",
+  );
 });
 
 test("events that are not about a Split Pay account's PRO change nothing", () => {

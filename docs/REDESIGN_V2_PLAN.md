@@ -425,13 +425,27 @@ Steps (one commit each, checked on the Samsung):
   7e. Opened from the PRO card on Profile (Figma 27); the other entries come with 7d.
 - 7d (done 2026-12-18) Gating in the app, with the PRO pill on Scan receipt and uses left on Describe it: free users tapping Scan receipt see the PRO screen; Describe it shows
   uses left and opens PRO at zero. "Type the items" stays free.
-- 7e Purchases: RevenueCat SDK, Play Console products, webhook route and signature check,
-  restore purchases, the trial. Needs the owner's RevenueCat and Play Console setup.
+- 7e (code done 2026-12-18) Purchases: `RevenueCatProStore` in `:core:billing:impl` (RevenueCat
+  11.10.1, logged in with the account id), the Worker's `/v2/webhooks/revenuecat` with its Bearer
+  secret, restore purchases, the trial from Play's free phase. Selling starts once the owner's
+  setup below is done; builds without a RevenueCat key keep "PRO isn't on sale yet".
 - 7f Dark theme: dark tokens from Figma for every screen; Appearance offers Dark to PRO users.
   Large on its own; may become its own phase.
 
-Needs from the owner before 7e: a RevenueCat project linked to the Play Console app, the
-three products in Play Console, and the webhook secret as a Worker secret.
+Owner setup for 7e (none of it is in the repository):
+
+1. Play Console: subscriptions `pro_yearly` (7-day free trial) and `pro_monthly`, and the
+   one-time product `pro_trip_pass` (consumable).
+2. RevenueCat: a project with the Play app and its service-account credentials; entitlement
+   `pro` with the two subscriptions attached; a current offering with Annual and Monthly packages
+   and a custom package for `pro_trip_pass`.
+3. RevenueCat webhook to `https://<worker>/v2/webhooks/revenuecat` with the Authorization header
+   `Bearer <secret>`, and the same secret on the Worker: `npx wrangler secret put
+   REVENUECAT_WEBHOOK_SECRET`.
+4. The public Android SDK key in `~/.gradle/gradle.properties` as
+   `SETRY_DEV_REVENUECAT_API_KEY` (and the staging and prod ones later).
+5. Apply migrations 0011 and 0012, deploy the Worker, then turn on `PRO_GATING_ENABLED`.
+   Purchases are tested with Play license testers on an internal-testing build.
 
 ## Figma references
 

@@ -74,6 +74,9 @@ extensions.configure<ApplicationExtension>("android") {
             manifestPlaceholders["inviteHost"] = devInviteHost
             buildConfigField("String", "WORKER_BASE_URL", "\"$devWorkerBaseUrl\"")
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_DEV_AUTH_WEB_CLIENT_ID")}\"")
+            // Phase 7e: RevenueCat's public Android SDK key (goog_...), from gradle properties, never committed.
+            // Empty means PRO can't be bought in this build.
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${environmentValue("SETRY_DEV_REVENUECAT_API_KEY")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("dev").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
             // Email + 6-digit code sign-in (Phase 6.1): hidden until the Worker can send from a verified domain.
@@ -129,6 +132,9 @@ extensions.configure<ApplicationExtension>("android") {
             manifestPlaceholders["inviteHost"] = "setry.app"
             buildConfigField("String", "WORKER_BASE_URL", "\"https://staging-api.setry.app\"")
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_STAGING_AUTH_WEB_CLIENT_ID")}\"")
+            // Phase 7e: RevenueCat's public Android SDK key (goog_...), from gradle properties, never committed.
+            // Empty means PRO can't be bought in this build.
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${environmentValue("SETRY_STAGING_REVENUECAT_API_KEY")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("staging").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
             buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
@@ -146,6 +152,9 @@ extensions.configure<ApplicationExtension>("android") {
             manifestPlaceholders["inviteHost"] = "setry.app"
             buildConfigField("String", "WORKER_BASE_URL", "\"https://api.setry.app\"")
             buildConfigField("String", "AUTH_WEB_CLIENT_ID", "\"${environmentValue("SETRY_PROD_AUTH_WEB_CLIENT_ID")}\"")
+            // Phase 7e: RevenueCat's public Android SDK key (goog_...), from gradle properties, never committed.
+            // Empty means PRO can't be bought in this build.
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${environmentValue("SETRY_PROD_REVENUECAT_API_KEY")}\"")
             buildConfigField("boolean", "AUTH_CONFIGURED", hasGoogleServicesConfigFor("prod").toString())
             buildConfigField("boolean", "APP_CHECK_DEBUG", "false")
             buildConfigField("boolean", "ACCOUNT_FOUNDATION_ENABLED", "false")
