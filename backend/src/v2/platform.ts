@@ -346,6 +346,8 @@ function userMessage(code: string): string {
     case "PAYMENT_ACTION_NOT_ALLOWED": return "You can't change that payment.";
     case "CONTACT_DISCOVERY_UNAVAILABLE": return "Finding friends from contacts is unavailable right now.";
     case "VERIFIED_EMAIL_REQUIRED": return "A verified email is needed to be found by friends.";
+    case "PRO_REQUIRED": return "Receipt scan is part of Split Pay PRO.";
+    case "FREE_LIMIT_REACHED": return "You've used this month's free Describe it uses. Get PRO for unlimited.";
     default: return "The request could not be completed.";
   }
 }

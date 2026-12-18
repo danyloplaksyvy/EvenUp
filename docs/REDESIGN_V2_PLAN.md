@@ -416,7 +416,7 @@ Decided 2026-12-18:
 
 Steps (one commit each, checked on the Samsung):
 
-- 7a Backend: `entitlements` table, `ai_usage` monthly counters, `GET /v2/entitlements`,
+- 7a (done 2026-12-18, `PRO_GATING_ENABLED` off) Backend: `entitlements` table, `ai_usage` monthly counters, `GET /v2/entitlements`,
   PRO check on `/v2/receipts/parse`, free allowance on `/v2/ai/jobs` with an atomic
   increment, clear 402-style errors; a dev-only script to grant or remove PRO by hand. Tests.
 - 7b Android domain and data: entitlement model and repository (`GET /v2/entitlements`),

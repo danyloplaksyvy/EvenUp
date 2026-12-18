@@ -366,6 +366,47 @@ HMACs (secret `EMAIL_CODE_KEY`) with the expiry and failed tries. Secrets: `EMAI
 `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY`, whose service account also needs the Firebase
 Authentication Admin role. Variable: `EMAIL_CODE_FROM`, a sender on a domain verified in Resend.
 
+## PRO and the free Describe it allowance (Redesign v2 Phase 7)
+
+Receipt scan (`POST /v2/receipts/parse`) needs PRO. Describe it (`POST /v2/ai/jobs`) is free
+for `FREE_DESCRIBES_PER_MONTH` sessions (default 5) each UTC calendar month, then needs PRO.
+Both checks are on only while `PRO_GATING_ENABLED` is `"true"`; with it off these routes work
+as before for every signed-in person. While on, they need an active account like other v2
+routes (`409 ACCOUNT_ACTIVATION_REQUIRED` otherwise).
+
+- Without PRO, a scan gets `402 PRO_REQUIRED` with `"details": {"feature": "SCAN"}`.
+- Describe it counts each new `sessionId` as one use. Clarification calls in the same session
+  cost nothing more, up to 11 calls a session (`429 RATE_LIMITED` after). A missing or invalid
+  `sessionId` gets `400 INVALID_INPUT`.
+- With no uses left: `402 FREE_LIMIT_REACHED` with
+  `"details": {"feature": "DESCRIBE", "freePerMonth": 5, "resetsAt": "2027-01-01T00:00:00.000Z"}`.
+- A call whose AI work fails (any non-2xx answer) gives its use back.
+
+`GET /v2/entitlements` answers:
+
+```json
+{
+  "gatingEnabled": true,
+  "pro": { "active": false, "source": null, "productId": null, "expiresAt": null },
+  "scan": { "allowed": false },
+  "describe": {
+    "freePerMonth": 5,
+    "usedThisMonth": 2,
+    "remaining": 3,
+    "resetsAt": "2027-01-01T00:00:00.000Z"
+  }
+}
+```
+
+`remaining` is `null` when there is no limit (PRO, or gating off). `source` is `MANUAL` or
+`REVENUECAT`. PRO is active while its status is `ACTIVE` and `expiresAt` is null or later than
+now. The app uses this only to decide what to show; the Worker checks again on every call.
+
+Tables (migration `0011`): `entitlements` (one `pro` row per person) and `ai_usage_sessions`
+(one row per Describe it session per month, keyed by a SHA-256 of the `sessionId`). Until
+purchases arrive (Phase 7e), `scripts/set-pro.sh <username> on|off|status` grants PRO by hand
+on the dev database.
+
 ## GET /health
 
 Purpose:

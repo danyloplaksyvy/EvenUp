@@ -48,6 +48,10 @@ export interface WorkerEnv {
   EMAIL_CODES_PER_IP_PER_DAY?: string;
   /** Test hook for Resend, OAuth and Identity Toolkit calls. */
   EMAIL_CODE_FETCH?: typeof fetch;
+  /** Phase 7: "true" makes receipt scan PRO-only and limits free Describe it uses. */
+  PRO_GATING_ENABLED?: string;
+  /** Free Describe it sessions a month per person (default 5). */
+  FREE_DESCRIBES_PER_MONTH?: string;
 }
 
 export interface R2ObjectLike {

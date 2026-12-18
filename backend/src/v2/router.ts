@@ -6,6 +6,12 @@ import { handleActivityRequest, isActivityPath } from "./activity";
 import { handleBalancesRequest, isBalancesPath } from "./balances";
 import { handleGroupsRequest, isGroupsPath } from "./groups";
 import { handleEmailCodeRequest, isEmailCodePath } from "./email-code";
+import {
+  handleEntitlementsRequest,
+  handleGuardedAiRequest,
+  isEntitlementsPath,
+  proGatingEnabled,
+} from "./entitlements";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -23,6 +29,8 @@ type ActivityHandler = typeof handleActivityRequest;
 type BalancesHandler = typeof handleBalancesRequest;
 type GroupsHandler = typeof handleGroupsRequest;
 type EmailCodeHandler = typeof handleEmailCodeRequest;
+type EntitlementsHandler = typeof handleEntitlementsRequest;
+type GuardedAiHandler = typeof handleGuardedAiRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
@@ -34,6 +42,8 @@ export interface V2RouterDependencies {
   handleBalancesRequest?: BalancesHandler;
   handleGroupsRequest?: GroupsHandler;
   handleEmailCodeRequest?: EmailCodeHandler;
+  handleEntitlementsRequest?: EntitlementsHandler;
+  handleGuardedAiRequest?: GuardedAiHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -68,8 +78,9 @@ export async function handleV2Request(
   const isBalancesRoute = isBalancesPath(url.pathname);
   const isGroupsRoute = isGroupsPath(url.pathname);
   const isEmailCodeRoute = isEmailCodePath(url.pathname);
+  const isEntitlementsRoute = isEntitlementsPath(url.pathname);
   if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute &&
-      !isGroupsRoute && !isEmailCodeRoute) {
+      !isGroupsRoute && !isEmailCodeRoute && !isEntitlementsRoute) {
     return problem(404, "NOT_FOUND", requestId);
   }
 
@@ -89,8 +100,16 @@ export async function handleV2Request(
     }
     identity = await dependencies.verifyFirebaseIdentity(request, env);
     let response: Response;
-    if (legacyPath) {
+    if (legacyPath && proGatingEnabled(env)) {
+      // Phase 7a: receipt scan needs PRO; Describe it is free up to the monthly allowance.
+      response = await (dependencies.handleGuardedAiRequest ?? handleGuardedAiRequest)(
+        request, legacyPath, env, identity, requestId,
+        (allowed) => legacyHandler(rewritePath(allowed, legacyPath, requestId), env),
+      );
+    } else if (legacyPath) {
       response = await legacyHandler(rewritePath(request, legacyPath, requestId), env);
+    } else if (isEntitlementsRoute) {
+      response = await (dependencies.handleEntitlementsRequest ?? handleEntitlementsRequest)(request, env, identity, requestId);
     } else if (isGroupsRoute) {
       response = await (dependencies.handleGroupsRequest ?? handleGroupsRequest)(request, env, identity, requestId);
     } else if (isBalancesRoute) {

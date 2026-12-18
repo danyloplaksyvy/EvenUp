@@ -32,6 +32,10 @@ PRIVACY_VERSION = "2026-07-23"
 # Email + 6-digit code sign-in (Phase 6.1). Turn on after setting the EMAIL_CODE_KEY and
 # RESEND_API_KEY secrets and EMAIL_CODE_FROM to a sender on a domain verified in Resend.
 EMAIL_SIGN_IN_ENABLED = "false"
+# PRO (Phase 7). Keep off until the app has the PRO screen (7c, 7d); on, receipt scan needs PRO
+# and free accounts get FREE_DESCRIBES_PER_MONTH Describe it sessions a month.
+PRO_GATING_ENABLED = "false"
+FREE_DESCRIBES_PER_MONTH = "5"
 
 [triggers]
 crons = ["17 * * * *", "*/5 * * * *"]
