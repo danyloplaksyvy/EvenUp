@@ -1,10 +1,11 @@
-# Redesign v2 plan (draft for approval)
+# Redesign v2 plan
 
 Source: Figma SPLIT PAY, pages `ux v2` (flows, `docs/design/figma/ux-v2-structure.xml`),
 `ui v2` (29 screens, `ui-v2-structure.xml`), and `design system` (`tokens.md`).
 
-Status: **draft**. Nothing below is implemented. Each phase is its own set of small tasks and
-needs approval before it starts.
+Status: **in delivery**. Phases 0–6 are done and merged (PRs #16–#19); Phase 6.1 (Welcome flow fidelity) is in
+delivery, then Phase 7 (PRO, planned 2026-12-18).
+Each phase is its own set of small tasks and needs approval before it starts.
 
 ## What v2 changes
 
@@ -28,8 +29,8 @@ needs approval before it starts.
   fills amount, name, items, and split through the existing AI flow and clarification.
 - **Guest link + passcode:** kept. After saving, "Share with someone not on Split Pay" creates
   the link and four-letter passcode; the guest web page is restyled to v2.
-- **Sign-in:** v2 screens with Google first. Email + 6-digit code is a separate later task
-  (new backend auth path).
+- **Sign-in:** v2 screens with Google first. Email + 6-digit code came into scope on
+  2026-12-17 (Phase 6.1).
 - **Scope:** Groups, balances across expenses with Settle up (recorded payments, no money
   moves), notifications, contacts import, and PRO all come into scope.
 
@@ -43,7 +44,7 @@ notifications only (Phase 3).
 Each phase ships on its own branch, keeps the app working, and keeps calculation rules
 (integer minor units, deterministic rounding, stable participant order) with domain tests.
 
-### Phase 0 — Design system foundation (no product change)
+### Phase 0 — Design system foundation (no product change) (done 2026-12-15)
 
 - Tokens in `:core:designsystem` from `tokens.md`: colors, Rubik/Lato typography, spacing,
   radius, elevation.
@@ -64,7 +65,7 @@ Each phase ships on its own branch, keeps the app working, and keeps calculation
   number). The Groups tab shows an empty state with "Add a single expense"; "Create a group"
   waits for Phase 4.
 
-### Phase 2 — Add expense v2
+### Phase 2 — Add expense v2 (done 2026-12-15)
 
 - Amount screen: keypad, group preselected, name, date, "Scan receipt" entry.
 - Split screen: Paid by + Change; Equal / Amount / % / Items in one segmented control; running
@@ -123,7 +124,7 @@ Phase 2 steps (one commit each, checked on the emulator):
   "Type the items"; their layouts are unchanged. Describe it and its details screen continue
   to Split. A total-only AI draft becomes one priced line on Split; an everyone-equal split
   saves it back as total-only so its descriptive items are kept.
-- 2e (done 2026-12-15) Saved screen with "Share with someone not on Setry" (link + passcode);
+- 2e (done 2026-12-15) Saved screen with "Share with someone not on Split Pay" (link + passcode);
   remove the replaced screens. Figma has no saved screen; it follows "22 All square" (cheering
   mascot) and keeps the link, the guest code next to it, the QR code, and share text with
   both. "Done" closes the flow. Choose people, assign items, fees allocation and the final
@@ -143,14 +144,14 @@ Figma: ui v2 › 09 Home (numbers), 19 Friends, 20 Friend you owe, 21 Settle up,
 Decided 2026-12-15 for Phase 3:
 
 - Balances count only signed-in (v2) expenses between linked friends: the payer and the other
-  person must both be Setry accounts. Guests and anonymous v1 shares have no balance.
+  person must both be Split Pay accounts. Guests and anonymous v1 shares have no balance.
 - A recorded payment counts right away (Figma "All square"). The friend gets a note and can
   confirm it or say "Not received", which undoes it. The person who recorded it can Undo.
 - One total per friend: balances are kept per currency underneath and shown as one amount in
   your default currency, converted at the latest daily rate and marked as approximate when
   more than one currency is involved. A payment is recorded in one currency and stored with
   the rate it was converted at, so history never changes when rates move.
-- "Find from contacts" matches contacts with Setry accounts (privacy design below).
+- "Find from contacts" matches contacts with Split Pay accounts (privacy design below).
 - "Send a reminder" is in scope, but only as a push notification: the button appears once push
   notifications exist (last step of this phase) and is rate-limited per friend.
 - The instruction files (AGENTS.md, backend/AGENTS.md, MVP_SCOPE.md, API_CONTRACT.md,
@@ -213,7 +214,7 @@ Needs your decision before its step:
 - 3g (decided 2026-12-16): Firebase Messaging dependency and Cloudflare Queues approved. FCM
   uses the existing Firebase service-account secrets.
 
-### Phase 4 — Groups (backend + domain + UI)
+### Phase 4 — Groups (backend + domain + UI) (done 2026-12-17)
 
 Figma: ui v2 › 15 Groups, 16 New group, 17 Group expenses, 18 Group balances, and the group chip
 on 10 Amount; ux v2 › 17 Back in the group. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/groups` (migration 0008 applied
@@ -250,13 +251,12 @@ Steps (one commit each, checked on both devices and with backend tests):
 - 4g (done) Add expense in a group: the group chip on Amount (last group preselected), members as the
   people, and back in the group after Save.
 
-### Phase 5 — Activity and Profile
+### Phase 5 — Activity and Profile (done 2026-12-17)
 
 Figma: ui v2 › 24 Activity, 25 Activity filter, 27 Profile (from the avatar on Home). Status:
 approved 2026-12-17; done 2026-12-17 on branch `feature/activity-profile` (migration 0009 applied
-and the Worker deployed; checked on both devices). Still to do: show friends' picked characters
-on Home, Friends, Balances and Groups too (today only Activity, Profile and your own Home
-avatar use them).
+and the Worker deployed; checked on both devices). Friends' picked characters on Home, Friends,
+Balances and Groups followed in Phase 6 (6g).
 
 Decided 2026-12-17 for Phase 5:
 
@@ -286,13 +286,13 @@ Steps (one commit each, checked on both devices and with backend tests):
 - 5f Profile: character, name and email, Change character, Notifications, Currency,
   Appearance, Privacy and security (blocked users, privacy, terms, delete account), Log out.
 
-### Phase 6 — First run and sign-in
+### Phase 6 — First run and sign-in (done 2026-12-17)
 
 Figma: ui v2 › 01 Splash, 02–04 Onboarding, 05 Log in or sign up, 07 Pick your character,
 08 Home first open. Status: approved 2026-12-17; done 2026-12-17 on branch `feature/first-run`
 (no backend change). Checked on the emulator from a fresh install: splash, onboarding, Log in or
 sign up, Google sign-in back to Home, first run shown once, Home first open, friends' picked
-characters. Pick your character needs a Google account new to Setry and is still to be tried by hand.
+characters. Pick your character needs a Google account new to Split Pay and is still to be tried by hand.
 
 Today the app opens straight on Home. Sign-in starts from a feature that needs it (Friends,
 Activity, Profile) and then a setup screen asks for a display name, a username, an optional
@@ -337,12 +337,117 @@ Steps (one commit each, checked on both devices):
 - 6f Home first open (08).
 - 6g Friends' characters on Home, Friends, Balances and Groups.
 
-Later task (not in Phase 6): email + 6-digit code sign-in and the wrong-code state (06, 06b),
-which needs a new backend sign-in path.
+Email + 6-digit code sign-in and the wrong-code state (06, 06b) moved to Phase 6.1.
+
+### Phase 6.1 — Welcome flow matches Figma, Split Pay name, email-code sign-in
+
+Figma: ui v2 › 01–08. Status: approved 2026-12-17, in delivery on branch
+`feature/welcome-fidelity`. Found by walking the Welcome flow on a Samsung Galaxy A17 next to the
+Figma PNGs.
+
+Decided 2026-12-17 (these replace the Phase 6 decisions they contradict):
+
+- The app is called **Split Pay** everywhere people see it: app name, screens, share text, the
+  guest web page and the docs. The Android package, applicationId (`com.dps.setry`), modules,
+  `Setry*` code names, Firebase projects and the `setry.app` domain stay as they are.
+- The splash and every logo use the Figma "SPLIT PAY" wordmark, at Figma size (88% of the width,
+  34 dp under the status bar).
+- The "EU" launcher icon is replaced by the Split Pay icon from Figma. Android's own launch
+  screen is brand green (window splash attributes on Android 12+, window background on 10–11),
+  with no new dependency.
+- The branded splash stays until the first screen is in place: Home is never seen before
+  onboarding, and Home does not greet a signed-in person as "Hi there" while the account loads.
+- Onboarding Skip goes to Log in or sign up, as in Figma. "Not now" stays on Log in or sign up
+  and goes to Home signed out, so sign-in stays optional.
+- Log in or sign up follows Figma 05: art filling the top, white card, light status bar icons,
+  the email field with Send code, "or", and Continue with Google as the grey secondary button,
+  then "Not now".
+- Email-code sign-in comes into scope. The Worker creates a 6-digit code, stores only its hash
+  with a 10-minute expiry and at most 5 tries, limits sends per email and per IP, and sends it
+  with **Resend** over its HTTP API (no SDK). A correct code returns a Firebase custom token,
+  signed in the Worker with a service-account key kept as a Worker secret (WebCrypto, no new
+  dependency); the app signs in to Firebase with it, so every v2 route keeps using Firebase ID
+  tokens. New people then see Pick your character, as with Google.
+- Pick your character follows Figma 07 spacing and art size.
+
+Steps (one commit each, checked on the Samsung):
+
+- 6.1a (done 2026-12-17) Docs: these decisions; AGENTS.md scope update. No code.
+- 6.1b (done 2026-12-17) Startup: splash wordmark size, splash kept until the first screen is in place, green
+  launch screen.
+- 6.1c (done 2026-12-17) Split Pay launcher icon from Figma.
+- 6.1d (done 2026-12-17) Onboarding (02–04): white card, Figma spacing, art cropped from the top, Skip to Log in.
+- 6.1e (done 2026-12-17) Log in or sign up (05) restyle with Google and Not now (email field arrives in 6.1h).
+- 6.1f (done 2026-12-17) Pick your character (07) spacing and art size.
+- 6.1g (done 2026-12-17) Rename to Split Pay in app text, share text, guest web page and docs.
+- 6.1h (built 2026-12-17; off until there is a sending domain) Backend: email-code start and verify routes, Resend sender, custom token, tests.
+- 6.1i (built 2026-12-17; hidden by EMAIL_SIGN_IN_ENABLED until 6.1h is on) Android: email field on 05, Check your email (06) and wrong code (06b), sign-in with the
+  custom token.
+
+Needs from the owner before 6.1h can be deployed (see `API_CONTRACT.md`, Email-code sign-in):
+
+- A Resend account with a verified sending domain, and `EMAIL_CODE_FROM` set to a sender on it.
+- Worker secrets `RESEND_API_KEY` and `EMAIL_CODE_KEY` (a long random string).
+- The Firebase Authentication Admin role for the service account already used for push.
+- Migration `0010_email_sign_in_codes.sql` applied, then `EMAIL_SIGN_IN_ENABLED = "true"`.
 
 ### Phase 7 — PRO
 
-- PRO screen and gating of receipt scan. Billing is a separate decision.
+Decided 2026-12-18:
+
+- **Model:** freemium. Everything core stays free and unlimited: expenses, friends, groups,
+  Settle up, reminders, guest links, typing the items. No caps on daily use.
+- **PRO unlocks:** receipt scan, unlimited Describe it, and the dark theme. Free users get
+  5 Describe it uses a month (UTC calendar month); scan is PRO only. Both cost OpenAI money,
+  so the Worker decides, never the app.
+- **PRO screen (Figma 26):** benefits are "Scan receipts and split by item", "Unlimited
+  friends and groups", "Dark theme", and "Unlimited scans and Describe it" in place of
+  Figma's "No ads" (the app shows no ads). Friends and groups are already unlimited for
+  everyone; the line stays as Figma has it.
+- **Plans:** Monthly about $3.99 and Yearly about $29.99 with a 7-day free trial, plus a Trip
+  pass about $4.99 for 30 days for the buyer, not renewing. No Weekly plan. Prices come
+  from Google Play at runtime, never from app code.
+- **Billing:** RevenueCat on top of Google Play Billing, as in `PRODUCTION_ARCHITECTURE.md`.
+  RevenueCat's SDK is a new production dependency, approved with this plan. The Worker keeps
+  an entitlement mirror in Postgres from RevenueCat webhooks and answers who is PRO.
+- **Old app versions:** the anonymous v1 AI routes (`/v1/receipts/parse`,
+  `/v1/expenses/interpret`) are only reached by app versions before Redesign v2. They stay as
+  they are in 7a; turning them off is a separate decision before PRO goes on sale.
+
+Steps (one commit each, checked on the Samsung):
+
+- 7a (done 2026-12-18, `PRO_GATING_ENABLED` off) Backend: `entitlements` table, `ai_usage` monthly counters, `GET /v2/entitlements`,
+  PRO check on `/v2/receipts/parse`, free allowance on `/v2/ai/jobs` with an atomic
+  increment, clear 402-style errors; a dev-only script to grant or remove PRO by hand. Tests.
+- 7b (done 2026-12-18) Android domain and data (`:domain:entitlement`, `:data:entitlement`): entitlement model and repository (`GET /v2/entitlements`),
+  cached for display only; tests.
+- 7c (done 2026-12-18) PRO screen (Figma 26, `:feature:subscription`, purchases behind `:core:billing`) with the plan cards; "Get PRO" says PRO isn't on sale yet until
+  7e. Opened from the PRO card on Profile (Figma 27); the other entries come with 7d.
+- 7d (done 2026-12-18) Gating in the app, with the PRO pill on Scan receipt and uses left on Describe it: free users tapping Scan receipt see the PRO screen; Describe it shows
+  uses left and opens PRO at zero. "Type the items" stays free.
+- 7e (code done 2026-12-18) Purchases: `RevenueCatProStore` in `:core:billing:impl` (RevenueCat
+  11.10.1, logged in with the account id), the Worker's `/v2/webhooks/revenuecat` with its Bearer
+  secret, restore purchases, the trial from Play's free phase. Selling starts once the owner's
+  setup below is done; builds without a RevenueCat key keep "PRO isn't on sale yet".
+- 7f (done 2026-12-18) Dark theme: `SetryDarkColorScheme` in the design system (Figma has light
+  values only, so the dark values keep each token's role; `textOnAccent` for text on the PRO
+  yellow), applied app-wide with matching system bar icons. Profile > Appearance offers Light
+  and Dark; Dark opens the PRO screen without PRO, and the app turns light again if PRO ends.
+
+Owner setup for 7e (none of it is in the repository):
+
+1. Play Console: subscriptions `pro_yearly` (7-day free trial) and `pro_monthly`, and the
+   one-time product `pro_trip_pass` (consumable).
+2. RevenueCat: a project with the Play app and its service-account credentials; entitlement
+   `pro` with the two subscriptions attached; a current offering with Annual and Monthly packages
+   and a custom package for `pro_trip_pass`.
+3. RevenueCat webhook to `https://<worker>/v2/webhooks/revenuecat` with the Authorization header
+   `Bearer <secret>`, and the same secret on the Worker: `npx wrangler secret put
+   REVENUECAT_WEBHOOK_SECRET`.
+4. The public Android SDK key in `~/.gradle/gradle.properties` as
+   `SETRY_DEV_REVENUECAT_API_KEY` (and the staging and prod ones later).
+5. Apply migrations 0011 and 0012, deploy the Worker, then turn on `PRO_GATING_ENABLED`.
+   Purchases are tested with Play license testers on an internal-testing build.
 
 ## Figma references
 

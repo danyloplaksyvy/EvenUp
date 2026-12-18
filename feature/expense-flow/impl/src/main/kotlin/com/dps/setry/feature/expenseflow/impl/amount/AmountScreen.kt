@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -45,6 +46,8 @@ import com.dps.setry.core.designsystem.api.SetryListRow
 import com.dps.setry.core.designsystem.api.SetryNavBar
 import com.dps.setry.core.designsystem.api.SetryNavBarType
 import com.dps.setry.core.designsystem.api.SetryRadio
+import com.dps.setry.core.designsystem.api.SetryStatus
+import com.dps.setry.core.designsystem.api.SetryStatusPill
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.feature.expenseflow.impl.R
 import java.time.LocalDate
@@ -60,6 +63,11 @@ fun AmountScreen(
     modifier: Modifier = Modifier,
     locale: Locale = Locale.getDefault(),
     groupChip: @Composable () -> Unit = {},
+    /** Phase 7: free accounts see a PRO pill on Scan receipt (Figma 13). */
+    scanNeedsPro: Boolean = false,
+    describeNeedsPro: Boolean = false,
+    /** Free Describe it uses left this month, or null when there is no limit. */
+    describeUsesLeft: Int? = null,
 ) {
     val c = SetryTheme.colors
     val spacing = SetryTheme.spacing
@@ -156,11 +164,30 @@ fun AmountScreen(
                     text = stringResource(R.string.amount_scan_receipt),
                     onClick = { onEvent(AmountUiEvent.ScanReceiptClick) },
                     leadingIcon = SetryIcon.Scan,
+                    badge = if (scanNeedsPro) {
+                        { SetryStatusPill(stringResource(R.string.amount_pro_pill), SetryStatus.Pro) }
+                    } else {
+                        null
+                    },
                 )
                 SetryActionChip(
                     text = stringResource(R.string.amount_describe),
                     onClick = { onEvent(AmountUiEvent.DescribeClick) },
                     leadingIcon = SetryIcon.Zap,
+                    badge = when {
+                        describeNeedsPro -> {
+                            { SetryStatusPill(stringResource(R.string.amount_pro_pill), SetryStatus.Pro) }
+                        }
+                        describeUsesLeft != null -> {
+                            {
+                                SetryStatusPill(
+                                    pluralStringResource(R.plurals.amount_describe_left, describeUsesLeft, describeUsesLeft),
+                                    SetryStatus.Settled,
+                                )
+                            }
+                        }
+                        else -> null
+                    },
                 )
                 SetryActionChip(
                     text = dateLabel(uiState.date, uiState.today, locale),

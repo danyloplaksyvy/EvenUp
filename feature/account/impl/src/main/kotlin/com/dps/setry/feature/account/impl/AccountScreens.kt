@@ -1,7 +1,6 @@
 package com.dps.setry.feature.account.impl
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +23,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.dps.setry.core.designsystem.api.SetryIconSize
+import com.dps.setry.core.designsystem.api.SetryButtonSize
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.Button
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -140,6 +143,8 @@ internal fun AccountScreen(
     onPickCharacter: (String, () -> Unit) -> Unit = { _, _ -> },
     onNotifications: (Boolean) -> Unit = {},
     onCurrency: (String) -> Unit = {},
+    onPro: () -> Unit = {},
+    onDarkTheme: (Boolean) -> Unit = {},
     onBack: () -> Unit,
 ) {
     var showSignOutConfirmation by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -167,7 +172,9 @@ internal fun AccountScreen(
                     onPickCharacter = onPickCharacter,
                     onNotifications = onNotifications,
                     onCurrency = onCurrency,
+                    onPro = onPro,
                     onEditProfile = onEditProfile,
+                    onDarkTheme = onDarkTheme,
                     onBlockedUsers = onBlockedUsers,
                     onPrivacyPolicy = {
                         if (privacyUrl.isNotBlank()) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl)))
@@ -858,34 +865,42 @@ private fun AccountFeatureRow(
     }
 }
 
+/**
+ * Continue with Google as the v2 secondary button (Figma 05): filled grey, no border, the
+ * Google "G" in full color (Google's neutral button style).
+ */
 @Composable
 internal fun GoogleSignInButton(
     onClick: () -> Unit,
     enabled: Boolean,
 ) {
-    OutlinedButton(
+    val c = SetryTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Button(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(SetryButtonSize.L.height),
         enabled = enabled,
         shape = SetryTheme.shapes.button,
-        border = BorderStroke(1.dp, GoogleButtonBorder),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = GoogleButtonBackground,
-            contentColor = GoogleButtonContent,
-            disabledContainerColor = SetryTheme.colors.surface,
-            disabledContentColor = SetryTheme.colors.textTertiary,
+        interactionSource = interaction,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (pressed) c.bgBrandSoft else c.actionSecondary,
+            contentColor = c.textPrimary,
+            disabledContainerColor = c.actionDisabled,
+            disabledContentColor = c.textDisabled,
         ),
-        contentPadding = PaddingValues(horizontal = 12.dp),
+        elevation = null,
+        contentPadding = PaddingValues(horizontal = SetryButtonSize.L.horizontalPadding),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_google_g),
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(SetryIconSize.S),
             tint = Color.Unspecified,
         )
-        Spacer(Modifier.size(10.dp))
+        Spacer(Modifier.size(SetryTheme.spacing.space8))
         Text(
             text = stringResource(R.string.account_google_continue),
             style = SetryTheme.typography.button,
@@ -974,9 +989,6 @@ private fun AuthenticationReason.bodyResource(): Int = when (this) {
 private fun String.accountInitial(): String =
     trim().firstOrNull()?.uppercaseChar()?.toString() ?: "G"
 
-private val GoogleButtonBackground = Color(0xFFFFFFFF)
-private val GoogleButtonBorder = Color(0xFF747775)
-private val GoogleButtonContent = Color(0xFF1F1F1F)
 
 private fun AccountSessionState.profileOrNull(): Profile? = when (this) {
     is AccountSessionState.Ready -> account.profile

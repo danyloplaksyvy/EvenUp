@@ -1,4 +1,4 @@
-# Setry API Contract
+# Split Pay API Contract
 
 ## Base URL
 
@@ -55,7 +55,7 @@ Account activation is optional and does not gate AI/receipt calls. All account r
 Google-backed Firebase authentication and App Check. PostgreSQL maps Firebase `sub` to an
 internal UUID; requests never accept a UID, email, or Google photo URL from Android. Google photo
 synchronization uses the verified server-side `picture` claim, validates and copies changed
-content into private R2, and exposes only the Setry avatar endpoint. Removing a photo persists an
+content into private R2, and exposes only the Split Pay avatar endpoint. Removing a photo persists an
 automatic-sync opt-out; `POST /v2/profile/avatar/google-import` explicitly opts back in.
 
 ```http
@@ -91,7 +91,7 @@ include `ACCOUNT_ACTIVATION_REQUIRED`, `ACCOUNT_DELETION_PENDING`, `USERNAME_UNA
 
 ## Friends API
 
-Friends routes require an active Setry account, Firebase authentication, App Check, and the
+Friends routes require an active Split Pay account, Firebase authentication, App Check, and the
 `ACCOUNT_FOUNDATION_ENABLED` and `FRIENDS_ENABLED` flags. Collection routes use opaque keyset
 cursors and return `{ "items": [], "nextCursor": null }`. Request pages additionally return the
 exact `pendingIncomingCount`.
@@ -139,7 +139,7 @@ Stable social errors include `FRIENDS_DISABLED`, `INVALID_CURSOR`, `RATE_LIMITED
 
 ## POST /v2/expenses
 
-This route requires an active Setry account and `V2_EXPENSES_ENABLED`. It accepts the existing
+This route requires an active Split Pay account and `V2_EXPENSES_ENABLED`. It accepts the existing
 finalized immutable expense snapshot plus identity fields on every participant:
 
 ```json
@@ -172,7 +172,7 @@ to D1. Guest share reads check active PostgreSQL v2 expenses first, then anonymo
 
 ## Activity and authenticated expense reads
 
-These routes require an active Setry account plus `ACTIVITY_ENABLED` (and
+These routes require an active Split Pay account plus `ACTIVITY_ENABLED` (and
 `V2_EXPENSES_ENABLED` for expense detail):
 
 ```http
@@ -202,7 +202,7 @@ credentials.
 
 All routes need a signed-in active account and `ACCOUNT_FOUNDATION_ENABLED`, `FRIENDS_ENABLED`,
 and `V2_EXPENSES_ENABLED`. Mutations need an `Idempotency-Key`. Money is integer minor units;
-no money moves through Setry. Sign: positive `amountMinor` means the friend owes you.
+no money moves through Split Pay. Sign: positive `amountMinor` means the friend owes you.
 
 `GET /v2/balances?currency=EUR` — the user's default currency for converted totals (default USD).
 
@@ -331,6 +331,103 @@ member can open a group expense with `GET /v2/expenses/:expenseId`.
 
 `POST /v2/payments` accepts `"groupId": "uuid"`. Then `friendUserId` may be any member, friend
 or not, and the limit is what is owed between the two of you in that group.
+
+## Email-code sign-in (Redesign v2 Phase 6.1)
+
+Two routes let a person sign in with an email address and a 6-digit code. They need App Check
+(per environment) but no Firebase session, and answer `503 EMAIL_SIGN_IN_DISABLED` until
+`EMAIL_SIGN_IN_ENABLED` is `"true"`.
+
+`POST /v2/auth/email-code` with `{"email": "olha@example.com"}` sends a code by Resend and
+answers `202 {"expiresInSeconds": 600, "resendAfterSeconds": 60}`.
+
+- The address is trimmed and lowercased; a bad one gets `400 INVALID_EMAIL`.
+- A new code replaces the pending one and resets its tries.
+- Limits: one code a minute and 10 a day per address, 10 a minute and 50 a day per network
+  (`CF-Connecting-IP`); over a limit gets `429 RATE_LIMITED`.
+- If Resend fails the code is removed and the answer is `502 EMAIL_SIGN_IN_UNAVAILABLE`.
+
+`POST /v2/auth/email-code/verify` with `{"email": "...", "code": "123456"}` answers
+`200 {"customToken": "..."}`. The app signs in to Firebase with it
+(`signInWithCustomToken`) and uses Firebase ID tokens from then on.
+
+- A wrong code: `400 EMAIL_CODE_INVALID` with `"details": {"attemptsLeft": n}`.
+- Expired (10 minutes), used, missing, or the fifth wrong try: `400 EMAIL_CODE_EXPIRED`.
+- 30 checks a minute per network.
+
+The custom token is for the Firebase user with that email: the existing one (a person who signed
+up with Google gets the same account), or a new one created with the email marked verified. A
+disabled Firebase user gets `403 ACCOUNT_DISABLED`. The Worker accepts ID tokens whose
+`sign_in_provider` is `custom` only when `email_verified` is true.
+
+The Worker stores neither the address nor the code: the `email_sign_in_codes` table keeps keyed
+HMACs (secret `EMAIL_CODE_KEY`) with the expiry and failed tries. Secrets: `EMAIL_CODE_KEY`,
+`RESEND_API_KEY`, and the existing `FIREBASE_SERVICE_ACCOUNT_EMAIL` /
+`FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY`, whose service account also needs the Firebase
+Authentication Admin role. Variable: `EMAIL_CODE_FROM`, a sender on a domain verified in Resend.
+
+## PRO and the free Describe it allowance (Redesign v2 Phase 7)
+
+Receipt scan (`POST /v2/receipts/parse`) needs PRO. Describe it (`POST /v2/ai/jobs`) is free
+for `FREE_DESCRIBES_PER_MONTH` sessions (default 5) each UTC calendar month, then needs PRO.
+Both checks are on only while `PRO_GATING_ENABLED` is `"true"`; with it off these routes work
+as before for every signed-in person. While on, they need an active account like other v2
+routes (`409 ACCOUNT_ACTIVATION_REQUIRED` otherwise).
+
+- Without PRO, a scan gets `402 PRO_REQUIRED` with `"details": {"feature": "SCAN"}`.
+- Describe it counts each new `sessionId` as one use. Clarification calls in the same session
+  cost nothing more, up to 11 calls a session (`429 RATE_LIMITED` after). A missing or invalid
+  `sessionId` gets `400 INVALID_INPUT`.
+- With no uses left: `402 FREE_LIMIT_REACHED` with
+  `"details": {"feature": "DESCRIBE", "freePerMonth": 5, "resetsAt": "2027-01-01T00:00:00.000Z"}`.
+- A call whose AI work fails (any non-2xx answer) gives its use back.
+
+`GET /v2/entitlements` answers:
+
+```json
+{
+  "gatingEnabled": true,
+  "pro": { "active": false, "source": null, "productId": null, "expiresAt": null },
+  "scan": { "allowed": false },
+  "describe": {
+    "freePerMonth": 5,
+    "usedThisMonth": 2,
+    "remaining": 3,
+    "resetsAt": "2027-01-01T00:00:00.000Z"
+  }
+}
+```
+
+`remaining` is `null` when there is no limit (PRO, or gating off). `source` is `MANUAL` or
+`REVENUECAT`. PRO is active while its status is `ACTIVE` and `expiresAt` is null or later than
+now. The app uses this only to decide what to show; the Worker checks again on every call.
+
+Tables (migration `0011`): `entitlements` (one `pro` row per person) and `ai_usage_sessions`
+(one row per Describe it session per month, keyed by a SHA-256 of the `sessionId`). Until
+purchases arrive (Phase 7e), `scripts/set-pro.sh <username> on|off|status` grants PRO by hand
+on the dev database.
+
+### POST /v2/webhooks/revenuecat (Phase 7e)
+
+Server to server, from RevenueCat only: no App Check and no Firebase session. The request must
+carry `Authorization: Bearer <REVENUECAT_WEBHOOK_SECRET>` (a Worker secret; set the same value as
+the webhook's Authorization header in RevenueCat). Without the secret the route answers 503
+`FEATURE_DISABLED`; a wrong header gets 401 `UNAUTHORIZED`.
+
+- The app logs in to RevenueCat with the Split Pay account id, so `app_user_id` is `users.id`.
+  Anonymous RevenueCat ids, unknown accounts, `TEST` events and other entitlements change nothing.
+- Purchases, renewals, cancellations, billing issues and the like set the account's REVENUECAT
+  PRO row to ACTIVE until `expiration_at_ms`; `EXPIRATION` ends it; `TRANSFER` moves it.
+- The trip pass (`REVENUECAT_TRIP_PASS_PRODUCT_ID`, default `pro_trip_pass`) is a one-time Play
+  product: 30 days from purchase, added on top of a pass still running; a refund ends it.
+- Each event id is applied once (RevenueCat retries until it gets a 200); an event older than the
+  one behind the row is ignored. Sandbox events count only where `REVENUECAT_ALLOW_SANDBOX` is
+  `"true"`.
+- Manual grants (`scripts/set-pro.sh`) are a separate row and are never touched by webhooks.
+  Someone has PRO while any row is active.
+
+Response: `200 { "applied": true }` or `200 { "applied": false, "reason": "TEST" | "SANDBOX" |
+"NO_ACCOUNT" | "OTHER_ENTITLEMENT" | "IGNORED_TYPE" | "DUPLICATE" }`.
 
 ## GET /health
 
@@ -752,11 +849,11 @@ Page sections:
 - Per-person fee allocations with allocation method labels
 - Per-person discount credits
 - Paid amount, total share, and net settlement result
-- Powered by Setry
+- Powered by Split Pay
 
 Guest gate sections:
 
-- Setry brand
+- Split Pay brand
 - Short prompt to enter the four-letter code from the share message
 - Four-letter passcode input
 - Submit button

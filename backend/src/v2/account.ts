@@ -999,7 +999,7 @@ function problem(status: number, code: string, requestId: string): Response {
 
 function userMessage(code: string): string {
   switch (code) {
-    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Setry profile to continue.";
+    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Split Pay profile to continue.";
     case "ACCOUNT_DELETION_PENDING": return "This account is pending deletion.";
     case "USERNAME_UNAVAILABLE": return "That username is not available.";
     case "PROFILE_VERSION_CONFLICT": return "Your profile changed. Refresh and try again.";

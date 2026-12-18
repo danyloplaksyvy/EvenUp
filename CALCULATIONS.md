@@ -1,4 +1,4 @@
-# Setry Calculations
+# Split Pay Calculations
 
 ## Money representation
 
@@ -249,7 +249,7 @@ exactly. Lines become custom-amount (or full) item assignments and custom fee al
 
 ## Balances between friends (Redesign v2 Phase 3)
 
-Balances use only signed-in expenses where both people are Setry accounts. For two friends A
+Balances use only signed-in expenses where both people are Split Pay accounts. For two friends A
 and B, per currency:
 
 ```text

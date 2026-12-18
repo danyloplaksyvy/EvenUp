@@ -16,6 +16,14 @@ import com.dps.setry.data.participant.api.SavedParticipantRepository
 import com.dps.setry.data.receipt.api.ReceiptRepository
 import com.dps.setry.data.account.api.PendingAuthActionRepository
 import com.dps.setry.data.account.api.AccountRepository
+import com.dps.setry.data.entitlement.api.EntitlementRepository
+import com.dps.setry.domain.entitlement.api.FeatureAccess
+import com.dps.setry.domain.entitlement.api.PaidFeature
+import com.dps.setry.domain.entitlement.api.ResolveFeatureAccessUseCase
+import com.dps.setry.feature.expenseflow.impl.pro.ProGate
+import com.dps.setry.feature.subscription.api.ProDestination
+import com.dps.setry.feature.subscription.api.ProReason
+import kotlinx.coroutines.launch
 import com.dps.setry.data.account.api.ProfileRepository
 import com.dps.setry.data.social.api.PendingExpenseFriendSelection
 import com.dps.setry.domain.account.api.RequireAuthenticationUseCase
@@ -112,7 +120,10 @@ object ExpenseFlowNavigationModule {
         buildSplit: BuildExpenseSplitUseCase,
         groupRepository: GroupRepository,
         groupRules: GroupRules,
+        entitlements: EntitlementRepository,
+        resolveFeatureAccess: ResolveFeatureAccessUseCase,
     ): SetryEntryProviderInstaller = SetryEntryProviderInstaller { scope ->
+        val proGate = ProGate(accountRepository, entitlements, resolveFeatureAccess)
         // The confirmation is a secondary Add destination. Replacing the entire stack made it
         // look like a top-level root, which exposed the app bottom bar and gave it root Back.
         val groupSelection = ExpenseGroupSelection(accountRepository, groupRepository, groupRules) {
@@ -180,9 +191,12 @@ object ExpenseFlowNavigationModule {
                     onDescribe = { navigator.navigate(DescribeExpenseDestination) },
                     onContinue = { navigator.navigate(SplitDestination) },
                     groupSelection = groupSelection,
+                    proGate = proGate,
+                    onOpenPro = { reason -> navigator.navigate(ProDestination(reason)) },
                 )
             }
             entry<DescribeExpenseDestination> {
+                val describeScope = androidx.compose.runtime.rememberCoroutineScope()
                 NewExpenseRoute(
                     interpreter = aiExpenseInterpreter,
                     sessionRepository = aiExpenseSessionRepository,
@@ -200,7 +214,15 @@ object ExpenseFlowNavigationModule {
                         navigator.navigate(ContextualGoogleSignInDestination(it))
                     },
                     onProfile = { navigator.navigate(AccountDestination) },
-                    onScanReceipt = { navigator.navigate(ReceiptScanDestination) },
+                    onScanReceipt = {
+                        describeScope.launch {
+                            if (proGate.check(PaidFeature.ReceiptScan) is FeatureAccess.NeedsPro) {
+                                navigator.navigate(ProDestination(ProReason.ReceiptScan))
+                            } else {
+                                navigator.navigate(ReceiptScanDestination)
+                            }
+                        }
+                    },
                     onEnterManually = { navigator.navigate(ManualEntryDestination) },
                     onReviewExpense = { navigator.navigate(SplitDestination) },
                     onReviewAllDetails = { navigator.navigate(AiExtractedDetailsDestination()) },
@@ -233,6 +255,7 @@ object ExpenseFlowNavigationModule {
                     onBack = navigator::navigateBack,
                     onManualEntry = { navigator.navigate(ManualEntryDestination) },
                     onContinue = { navigator.navigate(ReceiptReviewDestination) },
+                    onProRequired = { navigator.navigate(ProDestination(ProReason.ReceiptScan)) },
                 )
             }
             entry<ManualEntryDestination> {

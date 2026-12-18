@@ -86,7 +86,7 @@ fun ExpenseSavedScreen(
             verticalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space12),
         ) {
             SuccessHeader()
-            SetrySectionHeader("Share with someone not on Setry", modifier = Modifier.fillMaxWidth())
+            SetrySectionHeader("Share with someone not on Split Pay", modifier = Modifier.fillMaxWidth())
             AccessDetailsCard(uiState = uiState, onEvent = onEvent)
             QrAccessCard(uiState = uiState, onEvent = onEvent)
             ShareActions(uiState = uiState, onEvent = onEvent)

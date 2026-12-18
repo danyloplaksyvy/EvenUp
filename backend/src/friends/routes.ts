@@ -189,7 +189,7 @@ export async function runFriendsMaintenance(env: WorkerEnv): Promise<void> {
 export function publicInviteLanding(request: Request): Response | null {
   const url = new URL(request.url);
   if (request.method !== "GET" || !/^\/i\/[A-Za-z0-9_-]{43}$/u.test(url.pathname)) return null;
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setry invitation</title></head><body><main><h1>Open this invitation in Setry</h1><p>Sign in in the Setry app to view and respond to this invitation.</p><p><a href="https://play.google.com/store/apps/details?id=com.dps.setry">Get Setry</a></p></main></body></html>`, {
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Split Pay invitation</title></head><body><main><h1>Open this invitation in Split Pay</h1><p>Sign in in the Split Pay app to view and respond to this invitation.</p><p><a href="https://play.google.com/store/apps/details?id=com.dps.setry">Get Setry</a></p></main></body></html>`, {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=UTF-8",

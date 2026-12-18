@@ -47,6 +47,7 @@ fun ReceiptScanRoute(
     onManualEntry: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
+    onProRequired: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -114,6 +115,7 @@ fun ReceiptScanRoute(
                     errorPrimaryActionLabel = source.errorPrimaryActionLabel(error.reason),
                 )
             } catch (error: ReceiptDataException) {
+                if (error.reason == ReceiptDataFailureReason.ProRequired) onProRequired()
                 lastFailedParseTarget = source.retryTargetFor(uri = uri, reason = error.reason)
                 uiState.copy(
                     isParsing = false,
@@ -244,6 +246,7 @@ private fun ReceiptImageSource.retryTargetFor(
     }
     ReceiptDataFailureReason.UnsupportedImage,
     ReceiptDataFailureReason.ImageTooLarge,
+    ReceiptDataFailureReason.ProRequired,
     -> null
 }
 
@@ -259,6 +262,7 @@ private fun ReceiptImageSource.errorPrimaryActionLabel(reason: ReceiptDataFailur
     ReceiptDataFailureReason.Connection,
     ReceiptDataFailureReason.Timeout,
     ReceiptDataFailureReason.Unknown,
+    ReceiptDataFailureReason.ProRequired,
     -> DEFAULT_ERROR_PRIMARY_ACTION_LABEL
 }
 
@@ -280,6 +284,7 @@ private fun ReceiptDataException.toUserMessage(): String = when (reason) {
     ReceiptDataFailureReason.UnsupportedImage -> "That image format is not supported. Choose a JPEG or PNG receipt photo."
     ReceiptDataFailureReason.ImageTooLarge -> "That image is too large to upload. Choose a smaller receipt photo or crop it first."
     ReceiptDataFailureReason.Unknown -> "We couldn't read this receipt. Try again or enter it manually."
+    ReceiptDataFailureReason.ProRequired -> "Receipt scan is part of Split Pay PRO. You can still type the items."
 }
 
 private fun ReceiptImageReadException.toUserMessage(): String = when (reason) {

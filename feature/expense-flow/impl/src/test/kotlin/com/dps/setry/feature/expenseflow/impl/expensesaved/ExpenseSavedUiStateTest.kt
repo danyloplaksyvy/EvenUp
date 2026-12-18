@@ -19,11 +19,11 @@ class ExpenseSavedUiStateTest {
         assertEquals("https://setry.example/e/A8xQ2Lm9", state.copyLinkPayload)
         assertEquals("KTRQ", state.copyCodePayload)
         assertEquals(
-            "Setry expense breakdown\nhttps://setry.example/e/A8xQ2Lm9\nGuest code: KTRQ",
+            "Split Pay expense breakdown\nhttps://setry.example/e/A8xQ2Lm9\nGuest code: KTRQ",
             state.fullInviteMessage,
         )
         assertFalse(state.copyLinkPayload.contains("Guest code"))
-        assertFalse(state.copyLinkPayload.contains("Setry expense breakdown"))
+        assertFalse(state.copyLinkPayload.contains("Split Pay expense breakdown"))
         assertTrue(state.canCopyLink)
         assertTrue(state.canCopyCode)
         assertTrue(state.canShareInvite)

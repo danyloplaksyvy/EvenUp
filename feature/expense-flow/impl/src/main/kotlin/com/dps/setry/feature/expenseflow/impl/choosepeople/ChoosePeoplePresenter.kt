@@ -519,7 +519,7 @@ class ChoosePeoplePresenter(
     private fun SocialFailure.toSearchMessage(): String = when (this) {
         SocialFailure.Offline -> "Remote username search is unavailable offline. Cached people are still available."
         is SocialFailure.RateLimited -> "Username search is temporarily limited. Try again later."
-        else -> "Could not search Setry right now. Cached people are still available."
+        else -> "Could not search Split Pay right now. Cached people are still available."
     }
 
     private fun SocialFailure.toMutationMessage(): String = when (this) {

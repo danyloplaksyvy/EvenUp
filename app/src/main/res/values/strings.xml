@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Setry</string>
+    <string name="app_name">Split Pay</string>
     <string name="navigation_add_expense">Add expense</string>
     <string name="navigation_home">Home</string>
     <string name="navigation_groups">Groups</string>

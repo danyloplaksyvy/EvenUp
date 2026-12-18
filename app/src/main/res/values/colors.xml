@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Design token bg-brand, for the launch screen drawn before Compose starts. -->
+    <color name="launch_brand">#FF00AA66</color>
 </resources>

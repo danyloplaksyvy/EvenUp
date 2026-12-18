@@ -43,6 +43,8 @@ enum class AiInterpretationFailureReason {
     RateLimited,
     Unavailable,
     InvalidResponse,
+    /** This month's free Describe it uses are gone (Phase 7): PRO has no limit. */
+    FreeLimitReached,
 }
 
 interface AiExpenseSessionRepository {

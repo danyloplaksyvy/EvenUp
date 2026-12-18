@@ -277,7 +277,7 @@ fun SetrySwitch(
                     .size(28.dp)
                     .setryShadow(SetryTheme.elevation.card, CircleShape)
                     .clip(CircleShape)
-                    .background(c.bgSurface),
+                    .background(c.textInverse),
             )
         }
     }
@@ -367,7 +367,7 @@ fun SetryStatusPill(
         SetryStatus.Owed -> c.statusOwedBg to c.statusOwed
         SetryStatus.Owe -> c.statusOweBg to c.statusOwe
         SetryStatus.Settled -> c.bgSubtle to c.textSecondary
-        SetryStatus.Pro -> c.statusPro to c.textPrimary
+        SetryStatus.Pro -> c.statusPro to c.textOnAccent
         SetryStatus.Danger -> c.statusDangerBg to c.statusDanger
     }
     Text(

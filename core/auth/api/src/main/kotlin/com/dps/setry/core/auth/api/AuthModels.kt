@@ -2,6 +2,9 @@ package com.dps.setry.core.auth.api
 
 enum class AuthProviderType {
     Google,
+
+    /** Email + 6-digit code: a Firebase custom token from the Worker for a verified address. */
+    Email,
 }
 
 data class AuthIdentity(
@@ -50,4 +53,6 @@ data class AuthConfiguration(
     val webClientId: String,
     val appCheckDebug: Boolean,
     val debugDiagnostics: Boolean,
+    /** Shows the email + 6-digit code way in on Log in or sign up (Phase 6.1). */
+    val emailSignInEnabled: Boolean = false,
 )

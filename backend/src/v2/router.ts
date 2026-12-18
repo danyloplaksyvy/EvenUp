@@ -5,6 +5,14 @@ import { handleExpenseRequest, isExpensePath } from "./expense";
 import { handleActivityRequest, isActivityPath } from "./activity";
 import { handleBalancesRequest, isBalancesPath } from "./balances";
 import { handleGroupsRequest, isGroupsPath } from "./groups";
+import { handleEmailCodeRequest, isEmailCodePath } from "./email-code";
+import { handleRevenueCatWebhook, isRevenueCatWebhookPath } from "./revenuecat";
+import {
+  handleEntitlementsRequest,
+  handleGuardedAiRequest,
+  isEntitlementsPath,
+  proGatingEnabled,
+} from "./entitlements";
 import type {
   AppCheckVerification,
   FirebaseClaimChecks,
@@ -21,16 +29,23 @@ type ExpenseHandler = typeof handleExpenseRequest;
 type ActivityHandler = typeof handleActivityRequest;
 type BalancesHandler = typeof handleBalancesRequest;
 type GroupsHandler = typeof handleGroupsRequest;
+type EmailCodeHandler = typeof handleEmailCodeRequest;
+type EntitlementsHandler = typeof handleEntitlementsRequest;
+type GuardedAiHandler = typeof handleGuardedAiRequest;
 
 export interface V2RouterDependencies {
   verifyAppCheck: AppCheckVerifier;
   verifyFirebaseIdentity: IdentityVerifier;
+  handleRevenueCatWebhook?: typeof handleRevenueCatWebhook;
   handleAccountRequest?: AccountHandler;
   handleFriendsRequest?: FriendsHandler;
   handleExpenseRequest?: ExpenseHandler;
   handleActivityRequest?: ActivityHandler;
   handleBalancesRequest?: BalancesHandler;
   handleGroupsRequest?: GroupsHandler;
+  handleEmailCodeRequest?: EmailCodeHandler;
+  handleEntitlementsRequest?: EntitlementsHandler;
+  handleGuardedAiRequest?: GuardedAiHandler;
 }
 
 const protectedRoutes = new Map<string, string>([
@@ -64,8 +79,16 @@ export async function handleV2Request(
   const isActivityRoute = isActivityPath(url.pathname);
   const isBalancesRoute = isBalancesPath(url.pathname);
   const isGroupsRoute = isGroupsPath(url.pathname);
+  const isEmailCodeRoute = isEmailCodePath(url.pathname);
+  const isEntitlementsRoute = isEntitlementsPath(url.pathname);
+  if (isRevenueCatWebhookPath(url.pathname)) {
+    // Server to server: RevenueCat has no App Check token or Firebase session; the shared
+    // webhook secret is checked instead.
+    const response = await (dependencies.handleRevenueCatWebhook ?? handleRevenueCatWebhook)(request, env, requestId);
+    return withResponseHeader(response, "X-Request-Id", requestId);
+  }
   if (!legacyPath && !isAccountRoute && !isFriendsRoute && !isExpenseRoute && !isActivityRoute && !isBalancesRoute &&
-      !isGroupsRoute) {
+      !isGroupsRoute && !isEmailCodeRoute && !isEntitlementsRoute) {
     return problem(404, "NOT_FOUND", requestId);
   }
 
@@ -78,10 +101,23 @@ export async function handleV2Request(
   let identity: VerifiedIdentity | undefined;
   try {
     appCheck = await dependencies.verifyAppCheck(request, env);
+    if (isEmailCodeRoute) {
+      // Signing in: there is no Firebase session yet, so only App Check guards these two routes.
+      const response = await (dependencies.handleEmailCodeRequest ?? handleEmailCodeRequest)(request, env, requestId);
+      return withResponseHeader(response, "X-Request-Id", requestId);
+    }
     identity = await dependencies.verifyFirebaseIdentity(request, env);
     let response: Response;
-    if (legacyPath) {
+    if (legacyPath && proGatingEnabled(env)) {
+      // Phase 7a: receipt scan needs PRO; Describe it is free up to the monthly allowance.
+      response = await (dependencies.handleGuardedAiRequest ?? handleGuardedAiRequest)(
+        request, legacyPath, env, identity, requestId,
+        (allowed) => legacyHandler(rewritePath(allowed, legacyPath, requestId), env),
+      );
+    } else if (legacyPath) {
       response = await legacyHandler(rewritePath(request, legacyPath, requestId), env);
+    } else if (isEntitlementsRoute) {
+      response = await (dependencies.handleEntitlementsRequest ?? handleEntitlementsRequest)(request, env, identity, requestId);
     } else if (isGroupsRoute) {
       response = await (dependencies.handleGroupsRequest ?? handleGroupsRequest)(request, env, identity, requestId);
     } else if (isBalancesRoute) {

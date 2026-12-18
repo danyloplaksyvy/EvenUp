@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Split Pay PRO: Nova with sunglasses on a light-yellow disc (Figma ui v2 › 27 Profile › PRO banner). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <path android:fillColor="#FFF1C2"
+      android:pathData="M0,24C0,10.745 10.745,0 24,0C37.255,0 48,10.745 48,24C48,37.255 37.255,48 24,48C10.745,48 0,37.255 0,24Z"/>
+  <path android:fillColor="#FFCB3D" android:strokeColor="#FFCB3D" android:strokeWidth="5.3664" android:strokeLineJoin="round"
+      android:pathData="M24,8.208L29.581,17.453L40.097,19.903L33.03,28.066L33.948,38.825L24,34.627L14.052,38.825L14.97,28.066L7.903,19.903L18.419,17.453L24,8.208Z"/>
+  <path android:fillColor="#FFDC73" android:strokeColor="#FFDC73" android:strokeWidth="3.3024" android:strokeLineJoin="round"
+      android:pathData="M23.587,13.162L27.47,19.376L34.58,21.149L29.868,26.761L30.382,34.07L23.587,31.325L16.793,34.07L17.307,26.761L12.594,21.149L19.705,19.376L23.587,13.162Z"/>
+  <path android:fillColor="#0B2B20"
+      android:pathData="M15.455,21.48H32.545V23.151C32.545,26.124 30.687,27.61 28.458,27.61C26.229,27.61 24.929,26.124 24.743,23.894H23.257C23.071,26.124 21.771,27.61 19.542,27.61C17.313,27.61 15.455,26.124 15.455,23.151V21.48Z"/>
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="0.65" android:strokeLineCap="round" android:strokeLineJoin="round"
+      android:pathData="M17.684,25.752L20.285,22.78"/>
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="0.65" android:strokeLineCap="round" android:strokeLineJoin="round"
+      android:pathData="M26.972,25.752L29.573,22.78"/>
+  <path android:strokeColor="#0B2B20" android:strokeWidth="1.022" android:strokeLineCap="round" android:strokeLineJoin="round"
+      android:pathData="M21.585,28.353C23.195,30.086 24.805,30.086 26.415,28.353"/>
+</vector>

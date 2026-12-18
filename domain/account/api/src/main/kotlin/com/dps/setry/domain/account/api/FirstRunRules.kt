@@ -5,7 +5,8 @@ enum class StartScreen { ONBOARDING, HOME }
 
 interface FirstRunRules {
     /**
-     * Where to open, or null while the account is still being worked out (the splash stays).
+     * Where to open, or null while the account is still being worked out (the splash stays),
+     * also for people who saw the first run, so Home never greets them before their name is known.
      * The first run is shown once per install, and only to people who are signed out.
      */
     fun startScreen(firstRunSeen: Boolean, session: AccountSessionState): StartScreen?

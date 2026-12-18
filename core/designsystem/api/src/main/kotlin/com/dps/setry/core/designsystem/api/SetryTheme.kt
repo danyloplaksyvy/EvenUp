@@ -2,6 +2,7 @@ package com.dps.setry.core.designsystem.api
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,7 +67,8 @@ object SetryTheme {
 }
 
 private fun SetryColorScheme.toMaterialColorScheme(): ColorScheme {
-    return lightColorScheme(
+    val scheme = if (isDark) darkColorScheme() else lightColorScheme()
+    return scheme.copy(
         primary = actionPrimary,
         onPrimary = textInverse,
         primaryContainer = bgBrandSoft,

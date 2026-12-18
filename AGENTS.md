@@ -2,12 +2,16 @@
 
 ## Project
 
-Setry is an Android-only app for splitting shared expenses with friends.
+Split Pay is an Android-only app for splitting shared expenses with friends.
+
+The product was renamed from Setry to Split Pay in Phase 6.1. Only what users see says Split
+Pay; the package and applicationId (`com.dps.setry`), modules, `Setry*` code names, Firebase
+projects, Cloudflare resources and the `setry.app` domain keep the old name.
 
 A user adds an expense by typing the amount, scanning a receipt, typing the items, or describing
 it by English text or local speech transcription; chooses who paid and how to split it; saves
-it; and shares a passcode-gated read-only link with anyone not on Setry. Signed-in users keep
-balances with their Setry friends and settle up by recording payments made outside the app.
+it; and shares a passcode-gated read-only link with anyone not on Split Pay. Signed-in users keep
+balances with their Split Pay friends and settle up by recording payments made outside the app.
 
 The pitch-ready MVP (`MVP_SCOPE.md`) is the baseline. Redesign v2 (`docs/REDESIGN_V2_PLAN.md`)
 is the active delivery and follows the Figma `ux v2` flow.
@@ -20,7 +24,7 @@ is the active delivery and follows the Figma `ux v2` flow.
    (AI text or voice, with clarification).
 3. Split: who paid, then Equally, Amount, Percent, or Items (per-item and per-fee options).
 4. Save expense.
-5. Saved: share the guest link and four-letter passcode with someone not on Setry.
+5. Saved: share the guest link and four-letter passcode with someone not on Split Pay.
 6. A guest opens the passcode-gated link.
 7. Signed-in friends see balances and can settle up (Phase 3).
 
@@ -163,11 +167,12 @@ brings these into scope, phase by phase:
 - Notifications: in-app notes in Activity and push notifications (for example, a note asking a
   friend to confirm a recorded payment)
 - Payment reminders, sent only as push notifications (see the rules below)
-- Finding friends from contacts by matching them with Setry accounts (opt-in, hashed; see the
+- Finding friends from contacts by matching them with Split Pay accounts (opt-in, hashed; see the
   privacy rules below)
 - Showing a friend's balance as one total converted to the user's default currency
 - PRO screen and gating (billing is a separate decision)
 - Activity chips and filter sheet
+- Email + 6-digit code sign-in, with codes sent by the Worker through Resend (Phase 6.1)
 
 The AI text/voice input and the passcode-gated guest share link stay, as described in the plan.
 Work only on the phase that has been approved, and only on the approved step within it.
@@ -176,11 +181,11 @@ Work only on the phase that has been approved, and only on the approved step wit
 
 Do not implement out-of-scope features:
 
-- In-app payments, payment links, or bank integration (no money moves through Setry)
+- In-app payments, payment links, or bank integration (no money moves through Split Pay)
 - Reminders by email, SMS or any channel other than push notifications, and automatic or
   scheduled reminders
 - Editing finalized expenses after save
-- Email-code sign-in until its separate task is approved
+- Email-link sign-in (email + 6-digit code sign-in is in scope from Phase 6.1)
 
 Expense participants may be linked only to the authenticated user or an active mutual friend,
 or, in a group expense, to another active member of that group (members need not be friends with
@@ -191,7 +196,7 @@ matching text.
 Balances, payments and reminders:
 
 - Balances count only signed-in (v2) expenses where both the payer and the other person are
-  Setry accounts. Guests and anonymous shares have no balance.
+  Split Pay accounts. Guests and anonymous shares have no balance.
 - A recorded payment counts as soon as it is saved. The other person can confirm it or mark it
   "Not received", which undoes it; the person who recorded it can undo it.
 - Reminders are sent only when the friend owes the user, only by push notification, at most one

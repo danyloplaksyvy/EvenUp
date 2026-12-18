@@ -1,12 +1,12 @@
-# Setry MVP Scope
+# Split Pay MVP Scope
 
 ## Product definition
 
-Setry MVP is an Android app for creating one-off shared expenses from an English natural-language description, a real receipt, or manual entry; allocating the expense transparently; and sharing a passcode-gated read-only web result link.
+Split Pay MVP is an Android app for creating one-off shared expenses from an English natural-language description, a real receipt, or manual entry; allocating the expense transparently; and sharing a passcode-gated read-only web result link.
 
 ## Pitch narrative
 
-Setry reduces money conflicts by making shared expenses transparent: describe or scan the expense, review exactly how it is divided, see who owes whom, and share a clear passcode-gated breakdown.
+Split Pay reduces money conflicts by making shared expenses transparent: describe or scan the expense, review exactly how it is divided, see who owes whom, and share a clear passcode-gated breakdown.
 
 ## Must have
 
@@ -20,7 +20,7 @@ Setry reduces money conflicts by making shared expenses transparent: describe or
 - Real OpenAI receipt scanning through Cloudflare Worker
 - Google sign-in before AI interpretation or receipt parsing
 - Account screen backed by the live Google Firebase session, with optional Friends-ready profile activation
-- Durable internal Setry UUID, exact-search username, display name, and disclosed Google-photo copy
+- Durable internal Split Pay UUID, exact-search username, display name, and disclosed Google-photo copy
 - Profile editing, Google reauthentication, and 14-day account-deletion recovery
 - Firebase ID token verification at the Worker cost boundary
 - Manual entry and save/share remain available without an account
@@ -66,11 +66,11 @@ notifications, contacts import, PRO, and the Activity filter are accepted for Re
 contacts matching, and converted balance totals (decided 2026-12-15). None of these are part
 of this deferred list.
 
-- In-app payments, payment links, or bank integration (no money moves through Setry)
+- In-app payments, payment links, or bank integration (no money moves through Split Pay)
 - A separate searchable expense history browser beyond the Redesign v2 Activity filter
 - Reminders by email, SMS or other channels, and automatic or scheduled reminders
 - Editing finalized expense after save
-- Email-link or email-code sign-in (until its separate Redesign v2 task is approved)
+- Email-link sign-in (email + 6-digit code sign-in came into scope in Redesign v2 Phase 6.1)
 - User-uploaded profile avatars
 - Provider linking or non-Google recovery
 - Server-backed history beyond the accepted Activity projection and immutable detail read

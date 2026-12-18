@@ -1,8 +1,8 @@
-# Setry Codex Starter Files
+# Split Pay Codex Starter Files
 
 ## What this pack contains
 
-Copy the contents of this folder into the root of your Setry repository.
+Copy the contents of this folder into the root of your Split Pay repository.
 
 The pack includes persistent Codex instructions, architecture rules, product scope, API contracts, calculation rules, design system guidance, task breakdown, prompt templates and design system guidance (the Figma SPLIT PAY file is the design source of truth).
 
@@ -120,5 +120,5 @@ Figma reference code is not production code; implement native Compose using the 
 
 Manual full flow should work before receipt scanner integration.
 
-Environment setup and the pre-release Setry rename contract are documented in
+Environment setup and the pre-release Split Pay rename contract are documented in
 `docs/SETRY_ENVIRONMENT_PROVISIONING.md`.

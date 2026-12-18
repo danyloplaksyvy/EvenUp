@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_close">Close</string>
+    <string name="pro_title">Split every item</string>
+    <string name="pro_pill">PRO</string>
+    <string name="pro_reason_describe_limit">You\'ve used this month\'s %1$d free Describe it uses.</string>
+    <string name="pro_reason_dark_theme">The dark theme is part of PRO.</string>
+    <string name="pro_benefit_scan">Scan receipts and split by item</string>
+    <string name="pro_benefit_friends">Unlimited friends and groups</string>
+    <string name="pro_benefit_dark">Dark theme</string>
+    <string name="pro_benefit_ai">Unlimited scans and Describe it</string>
+
+    <string name="pro_plan_yearly">Yearly</string>
+    <string name="pro_plan_monthly">Monthly</string>
+    <string name="pro_plan_trip">Trip pass</string>
+    <string name="pro_plan_yearly_detail">%1$s a week</string>
+    <string name="pro_plan_yearly_trial_detail">%1$d days free, then %2$s a week</string>
+    <string name="pro_plan_yearly_plain_detail">Billed every year</string>
+    <string name="pro_plan_monthly_detail">Billed every month</string>
+    <string name="pro_plan_trip_detail">30 days, doesn\'t renew</string>
+
+    <string name="pro_buy_yearly">Get PRO for %1$s a year</string>
+    <string name="pro_buy_trial">Start %1$d days free</string>
+    <string name="pro_buy_monthly">Get PRO for %1$s a month</string>
+    <string name="pro_buy_trip">Get 30 days for %1$s</string>
+    <string name="pro_not_on_sale">PRO isn\'t on sale yet</string>
+    <string name="pro_done">Done</string>
+    <string name="pro_restore">Restore purchases</string>
+
+    <string name="pro_terms_yearly">Renews yearly. Cancel any time in Settings.</string>
+    <string name="pro_terms_trial">Then %1$s a year. Cancel any time in Settings.</string>
+    <string name="pro_terms_monthly">Renews monthly. Cancel any time in Settings.</string>
+    <string name="pro_terms_trip">One payment. Doesn\'t renew.</string>
+
+    <string name="pro_active_title">You have PRO</string>
+    <string name="pro_active_until">Until %1$s</string>
+    <string name="pro_active_renews">Renews on %1$s</string>
+    <string name="pro_active_no_end">No end date</string>
+
+    <string name="pro_message_sign_in">Sign in to get PRO.</string>
+    <string name="pro_message_not_on_sale">PRO isn\'t on sale yet. Everything else in Split Pay stays free.</string>
+    <string name="pro_message_offline">You\'re offline. Try again when you\'re connected.</string>
+    <string name="pro_message_failed">Something went wrong. You weren\'t charged. Try again.</string>
+    <string name="pro_message_pending">Your payment is waiting to clear. PRO starts as soon as it does.</string>
+    <string name="pro_message_processing">Thanks! PRO will turn on in a minute.</string>
+    <string name="pro_message_nothing_to_restore">No PRO purchase found for this Google account.</string>
+    <string name="pro_message_welcome">Welcome to PRO!</string>
+</resources>

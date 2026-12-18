@@ -29,6 +29,19 @@ ANDROID_APP_LINKS_PACKAGE_NAME = "com.dps.setry.dev"
 ANDROID_APP_LINKS_SHA256_CERT_FINGERPRINTS = "3A:C4:B9:04:82:DA:CA:AF:87:59:4F:C0:D7:43:8B:07:BB:8C:81:DB:E1:D1:9B:A0:35:87:4C:B5:E3:41:F8:C1"
 TERMS_VERSION = "2026-07-23"
 PRIVACY_VERSION = "2026-07-23"
+# Email + 6-digit code sign-in (Phase 6.1). Turn on after setting the EMAIL_CODE_KEY and
+# RESEND_API_KEY secrets and EMAIL_CODE_FROM to a sender on a domain verified in Resend.
+EMAIL_SIGN_IN_ENABLED = "false"
+# PRO (Phase 7). Keep off until the app has the PRO screen (7c, 7d); on, receipt scan needs PRO
+# and free accounts get FREE_DESCRIBES_PER_MONTH Describe it sessions a month.
+PRO_GATING_ENABLED = "false"
+FREE_DESCRIBES_PER_MONTH = "5"
+# Phase 7e: RevenueCat webhooks at /v2/webhooks/revenuecat. The route stays off until the
+# REVENUECAT_WEBHOOK_SECRET secret is set. Sandbox purchases (Play license testers) count only
+# where this is "true".
+REVENUECAT_ENTITLEMENT_ID = "pro"
+REVENUECAT_TRIP_PASS_PRODUCT_ID = "pro_trip_pass"
+REVENUECAT_ALLOW_SANDBOX = "true"
 
 [triggers]
 crons = ["17 * * * *", "*/5 * * * *"]

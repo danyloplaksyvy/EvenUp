@@ -309,13 +309,23 @@ function objectValue(value: unknown): Record<string, unknown> {
 
 function userMessage(code: string): string {
   switch (code) {
-    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Setry profile to continue.";
+    case "ACCOUNT_ACTIVATION_REQUIRED": return "Set up your Split Pay profile to continue.";
     case "ACCOUNT_DELETION_PENDING": return "This account is pending deletion.";
     case "ACCOUNT_NOT_ACTIVE": return "This account is not active.";
     case "FRIENDS_DISABLED": return "Friends are temporarily unavailable.";
     case "V2_EXPENSES_DISABLED": return "Authenticated expense saving is temporarily unavailable.";
-    case "DATABASE_UNAVAILABLE": return "Setry services are temporarily unavailable.";
+    case "DATABASE_UNAVAILABLE": return "Split Pay services are temporarily unavailable.";
     case "RATE_LIMITED": return "Too many attempts. Try again later.";
+    case "INVALID_EMAIL": return "Check the email address and try again.";
+    case "EMAIL_CODE_INVALID": return "That code isn't right. Check it and try again.";
+    case "EMAIL_CODE_EXPIRED": return "That code has expired. Ask for a new one.";
+    case "EMAIL_SIGN_IN_DISABLED":
+    case "EMAIL_SIGN_IN_NOT_CONFIGURED":
+    case "EMAIL_SIGN_IN_UNAVAILABLE": return "Email sign-in is temporarily unavailable.";
+    case "ACCOUNT_DISABLED": return "This account is disabled.";
+    case "METHOD_NOT_ALLOWED": return "That method is not allowed here.";
+    case "UNAUTHORIZED": return "This request is not authorized.";
+    case "FEATURE_DISABLED": return "This feature is temporarily unavailable.";
     case "INVALID_CURSOR": return "That page cursor is invalid.";
     case "INVALID_INPUT": return "Check the request and try again.";
     case "IDEMPOTENCY_KEY_REQUIRED": return "A valid Idempotency-Key is required.";
@@ -338,6 +348,8 @@ function userMessage(code: string): string {
     case "PAYMENT_ACTION_NOT_ALLOWED": return "You can't change that payment.";
     case "CONTACT_DISCOVERY_UNAVAILABLE": return "Finding friends from contacts is unavailable right now.";
     case "VERIFIED_EMAIL_REQUIRED": return "A verified email is needed to be found by friends.";
+    case "PRO_REQUIRED": return "Receipt scan is part of Split Pay PRO.";
+    case "FREE_LIMIT_REACHED": return "You've used this month's free Describe it uses. Get PRO for unlimited.";
     default: return "The request could not be completed.";
   }
 }

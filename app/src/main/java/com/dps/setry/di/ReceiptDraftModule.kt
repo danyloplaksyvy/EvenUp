@@ -60,6 +60,8 @@ import com.dps.setry.domain.receipt.impl.DefaultNormalizeReceiptUseCase
 import com.dps.setry.domain.receipt.impl.DefaultValidateReceiptUseCase
 import com.dps.setry.domain.sharing.api.GenerateGuestPasscodeUseCase
 import com.dps.setry.domain.sharing.impl.DefaultGenerateGuestPasscodeUseCase
+import com.dps.setry.core.datastore.api.AppearanceSettings
+import com.dps.setry.core.datastore.impl.PreferencesAppearanceSettings
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -85,6 +87,13 @@ object ReceiptDraftModule {
     fun provideStringDataStore(
         preferencesDataStore: DataStore<Preferences>,
     ): StringDataStore = PreferencesStringDataStore(preferencesDataStore)
+
+    /** The theme choice (Phase 7f), next to the other device preferences. */
+    @Provides
+    @Singleton
+    fun provideAppearanceSettings(
+        preferencesDataStore: DataStore<Preferences>,
+    ): AppearanceSettings = PreferencesAppearanceSettings(preferencesDataStore)
 
     @Provides
     @Singleton

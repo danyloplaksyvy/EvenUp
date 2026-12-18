@@ -11,6 +11,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.androidx.navigation3.ui)
     implementation(project(":core:auth:api"))
     implementation(project(":core:designsystem:api"))
     implementation(project(":core:navigation:api"))
@@ -23,6 +24,10 @@ dependencies {
     implementation(project(":feature:account:api"))
     implementation(project(":feature:friends:api"))
     implementation(project(":feature:expense-flow:api"))
+    implementation(project(":feature:subscription:api"))
+    implementation(project(":core:datastore:api"))
+    implementation(project(":data:entitlement:api"))
+    implementation(project(":domain:entitlement:api"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation)

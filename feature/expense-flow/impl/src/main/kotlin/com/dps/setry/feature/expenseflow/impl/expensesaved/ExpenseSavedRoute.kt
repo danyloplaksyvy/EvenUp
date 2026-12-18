@@ -52,7 +52,7 @@ fun ExpenseSavedRoute(
                 }
                 ExpenseSavedUiEvent.CopyLinkClick -> {
                     if (uiState.canCopyLink) {
-                        copyText(context, "Setry share link", uiState.copyLinkPayload)
+                        copyText(context, "Split Pay share link", uiState.copyLinkPayload)
                         uiState = uiState.withSnackbar("Link copied")
                     } else {
                         uiState = uiState.withSnackbar("Share link is not ready yet")
@@ -60,7 +60,7 @@ fun ExpenseSavedRoute(
                 }
                 ExpenseSavedUiEvent.CopyCodeClick -> {
                     if (uiState.canCopyCode) {
-                        copyText(context, "Setry guest code", uiState.copyCodePayload)
+                        copyText(context, "Split Pay guest code", uiState.copyCodePayload)
                         uiState = uiState.withSnackbar("Code copied")
                     } else {
                         uiState = uiState.withSnackbar("Guest code is not ready yet")
@@ -112,7 +112,7 @@ private fun shareInvite(
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, inviteMessage)
     }
-    context.startActivity(Intent.createChooser(sendIntent, "Share Setry invite"))
+    context.startActivity(Intent.createChooser(sendIntent, "Share Split Pay invite"))
 }
 
 private fun copyText(

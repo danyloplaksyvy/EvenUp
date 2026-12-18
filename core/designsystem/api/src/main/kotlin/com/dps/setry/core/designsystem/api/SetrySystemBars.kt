@@ -10,18 +10,19 @@ import androidx.core.view.WindowCompat
 
 /**
  * Switches the status bar to light icons while this composable is shown, for screens whose
- * top is a dark or brand surface (Home's green header). Restores the previous icons on exit.
+ * top is a dark or brand surface (Home's green header). Restores the theme's icons on exit.
  */
 @Composable
 fun SetryLightStatusBarIcons() {
     val view = LocalView.current
+    // On exit the icons go back to what the theme needs: dark icons only on the light theme.
+    val themeWantsDarkIcons = !SetryTheme.colors.isDark
     if (view.isInEditMode) return
-    DisposableEffect(view) {
+    DisposableEffect(view, themeWantsDarkIcons) {
         val window = view.context.findActivity()?.window ?: return@DisposableEffect onDispose {}
         val controller = WindowCompat.getInsetsController(window, view)
-        val previous = controller.isAppearanceLightStatusBars
         controller.isAppearanceLightStatusBars = false
-        onDispose { controller.isAppearanceLightStatusBars = previous }
+        onDispose { controller.isAppearanceLightStatusBars = themeWantsDarkIcons }
     }
 }
 

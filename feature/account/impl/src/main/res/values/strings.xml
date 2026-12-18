@@ -6,15 +6,16 @@
     <string name="pick_character_name">Your name</string>
     <string name="pick_character_start">Start splitting</string>
     <string name="sign_up_body">Use your Google account to keep balances with friends and settle up.</string>
+    <string name="sign_up_body_email">Enter your email and we\'ll send a 6-digit code. No password to remember.</string>
     <string name="sign_up_not_now">Not now</string>
-    <string name="sign_up_terms_line">By continuing you agree to the Setry %1$s and %2$s.</string>
+    <string name="sign_up_terms_line">By continuing you agree to the Split Pay %1$s and %2$s.</string>
     <string name="sign_up_terms">Terms of Service</string>
     <string name="sign_up_privacy">Privacy Policy</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_page">Page %1$d of %2$d</string>
     <string name="onboarding_split_title">Less math,\nmore moments</string>
-    <string name="onboarding_split_body">Type the total once. Setry works out who owes what, down to the cent.</string>
+    <string name="onboarding_split_body">Type the total once. Split Pay works out who owes what, down to the cent.</string>
     <string name="onboarding_friends_title">Stay connected\nwith friends</string>
     <string name="onboarding_friends_body">Make a group for a trip, a flat or a birthday. Everyone sees the same numbers.</string>
     <string name="onboarding_settle_title">Debt-free,\nhassle-free</string>
@@ -29,21 +30,23 @@
     <string name="profile_currency_selected">Selected</string>
     <string name="profile_appearance">Appearance</string>
     <string name="profile_appearance_light">Light</string>
+    <string name="profile_appearance_dark">Dark</string>
+    <string name="profile_appearance_pro">PRO</string>
     <string name="profile_privacy_security">Privacy and security</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_close">Close</string>
     <string name="account_sign_in_top_bar">Sign in</string>
-    <string name="account_setry_wordmark">Setry</string>
+    <string name="account_setry_wordmark">Split Pay</string>
 
     <string name="account_auth_ai_description_title">Sign in to organize this expense</string>
-    <string name="account_auth_ai_description_body">Google sign-in lets Setry turn your description into a clear expense.</string>
+    <string name="account_auth_ai_description_body">Google sign-in lets Split Pay turn your description into a clear expense.</string>
     <string name="account_auth_ai_clarification_title">Sign in to continue organizing</string>
     <string name="account_auth_ai_clarification_body">Continue the AI conversation without losing your expense draft.</string>
     <string name="account_auth_receipt_title">Sign in to scan receipts</string>
-    <string name="account_auth_receipt_body">Google sign-in is required before Setry parses a receipt with AI.</string>
+    <string name="account_auth_receipt_body">Google sign-in is required before Split Pay parses a receipt with AI.</string>
 
     <string name="account_google_continue">Continue with Google</string>
-    <string name="account_google_trust">Google verifies your sign-in. Setry does not send your expense details to Google.</string>
+    <string name="account_google_trust">Google verifies your sign-in. Split Pay does not send your expense details to Google.</string>
     <string name="account_cancel">Cancel</string>
     <string name="account_navigate_back">Navigate back</string>
     <string name="account_signing_in">Signing in…</string>
@@ -54,7 +57,7 @@
     <string name="account_signed_in_with_google">Signed in with Google</string>
     <string name="account_signed_out_description">Create and share expenses locally. Sign in only when you use AI organization or receipt scanning.</string>
     <string name="account_identity_privacy">Your Google email remains private and is used only for authentication.</string>
-    <string name="account_public_profile_explanation">Your display name, @username, and Setry copy of your profile photo are visible to friends, exact-search results, and authenticated invitation recipients.</string>
+    <string name="account_public_profile_explanation">Your display name, @username, and Split Pay copy of your profile photo are visible to friends, exact-search results, and authenticated invitation recipients.</string>
     <string name="account_settings">Profile settings</string>
     <string name="account_open">Open</string>
     <string name="account_profile_photo_description">%1$s Google profile photo</string>
@@ -68,7 +71,7 @@
     <string name="account_feature_available_without_sign_in">Available without sign-in</string>
 
     <string name="account_sign_out">Sign out</string>
-    <string name="account_sign_out_dialog_title">Sign out of Setry?</string>
+    <string name="account_sign_out_dialog_title">Sign out of Split Pay?</string>
     <string name="account_sign_out_dialog_body">You can keep creating and sharing expenses locally. AI organization and receipt scanning will ask you to sign in again.</string>
 
     <string name="account_error_configuration">Google sign-in is not configured for this build.</string>
@@ -78,14 +81,14 @@
     <string name="account_error_unknown">Google sign-in could not be completed. Please try again.</string>
     <string name="account_error_sign_out">Could not sign out. Please try again.</string>
     <string name="account_error_with_code">%1$s [%2$s]</string>
-    <string name="account_set_up_profile">Set up Setry profile</string>
+    <string name="account_set_up_profile">Set up Split Pay profile</string>
     <string name="account_edit_profile">Edit profile</string>
     <string name="account_delete_account">Delete account</string>
     <string name="account_cancel_deletion">Cancel account deletion</string>
-    <string name="account_deletion_pending">This Setry account is scheduled for deletion. Friends and profile access are locked during recovery.</string>
+    <string name="account_deletion_pending">This Split Pay account is scheduled for deletion. Friends and profile access are locked during recovery.</string>
     <string name="account_retry">Try again</string>
     <string name="account_refresh_profile">Refresh profile</string>
-    <string name="account_profile_ready">Setry profile ready</string>
+    <string name="account_profile_ready">Split Pay profile ready</string>
     <string name="account_profile_offline">Offline profile</string>
     <string name="account_setup_title">Set up profile</string>
     <string name="account_setup_heading">Create your Friends identity</string>
@@ -97,9 +100,9 @@
     <string name="account_username_unavailable">Username is not available.</string>
     <string name="account_check_username">Check username</string>
     <string name="account_use_google_photo">Use my Google photo</string>
-    <string name="account_use_google_photo_body">Setry automatically copies and keeps your Google photo in sync for your public Friends profile. You can remove it later to turn syncing off.</string>
+    <string name="account_use_google_photo_body">Split Pay automatically copies and keeps your Google photo in sync for your public Friends profile. You can remove it later to turn syncing off.</string>
     <string name="account_accept_legal">Accept Terms and Privacy</string>
-    <string name="account_accept_legal_body">Required to create a server-backed Setry profile.</string>
+    <string name="account_accept_legal_body">Required to create a server-backed Split Pay profile.</string>
     <string name="account_terms">Terms</string>
     <string name="account_privacy">Privacy</string>
     <string name="account_create_profile">Create profile</string>
@@ -110,11 +113,11 @@
     <string name="account_photo_none">Your profile uses an initial.</string>
     <string name="account_remove_photo">Remove profile photo</string>
     <string name="account_import_google_photo">Use Google photo</string>
-    <string name="account_delete_heading">Delete your Setry account?</string>
+    <string name="account_delete_heading">Delete your Split Pay account?</string>
     <string name="account_delete_body">Friends and profile access stop immediately. You can recover the account for 14 days by signing in with Google again. Manual drafts and saved participant names remain on this device.</string>
     <string name="account_type_delete">Type DELETE to confirm</string>
     <string name="account_confirm_delete">Reauthenticate and delete</string>
-    <string name="account_resolving">Checking your Setry profile…</string>
+    <string name="account_resolving">Checking your Split Pay profile…</string>
     <string name="account_creating">Creating your profile…</string>
     <string name="account_saving">Saving profile…</string>
     <string name="account_updating_deletion">Updating account deletion…</string>
@@ -128,9 +131,9 @@
     <string name="account_error_legal_required">Accept the Terms and Privacy Policy to create a profile.</string>
     <string name="account_error_photo">The Google photo could not be copied. Your initial will be used instead.</string>
     <string name="account_auth_friend_invite_title">Sign in to view your invitation</string>
-    <string name="account_auth_friend_invite_body">Setry reveals the inviter only after authentication.</string>
+    <string name="account_auth_friend_invite_body">Split Pay reveals the inviter only after authentication.</string>
     <string name="account_auth_friends_title">Sign in to use Friends</string>
-    <string name="account_auth_friends_body">Your public Setry profile lets friends find you and join linked expenses.</string>
+    <string name="account_auth_friends_body">Your public Split Pay profile lets friends find you and join linked expenses.</string>
     <string name="account_social_heading">Friends</string>
     <string name="account_friends">Friends</string>
     <string name="account_friends_status">View and search</string>
@@ -138,4 +141,24 @@
     <string name="account_friend_request_badge">%1$d pending</string>
     <string name="account_blocked_users">Blocked users</string>
     <string name="account_manage">Manage</string>
+    <string name="sign_up_email_label">Email</string>
+    <string name="sign_up_send_code">Send code</string>
+    <string name="sign_up_or">or</string>
+    <string name="sign_up_email_placeholder">you@example.com</string>
+    <string name="email_code_title">Check your email</string>
+    <string name="email_code_body">We sent a 6-digit code to %1$s</string>
+    <string name="email_code_new_in">New code in %1$s</string>
+    <string name="email_code_send_new">Send a new code</string>
+    <string name="email_code_back">Back</string>
+    <string name="email_code_delete_digit">Delete digit</string>
+    <string name="email_code_cells">Code, %1$d of 6 digits entered</string>
+    <string name="email_code_problem_invalid_email">Check the email address and try again.</string>
+    <string name="email_code_problem_wrong">That code didn\'t match. Check the latest email or get a new one.</string>
+    <string name="email_code_problem_expired">That code has expired. Get a new one.</string>
+    <string name="email_code_problem_too_many">Too many tries. Wait a minute and try again.</string>
+    <string name="email_code_problem_unavailable">Email sign-in isn\'t available right now. Try Continue with Google.</string>
+    <string name="email_code_problem_network">No connection. Check it and try again.</string>
+    <string name="email_code_problem_sign_in">We couldn\'t sign you in. Try again.</string>
+    <string name="profile_pro_title">Split Pay PRO</string>
+    <string name="profile_pro_detail">Receipts, items, dark theme</string>
 </resources>

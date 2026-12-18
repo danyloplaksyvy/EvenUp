@@ -272,6 +272,7 @@ private fun String.toReceiptFailureReason(json: Json): ReceiptDataFailureReason?
         "RECEIPT_IMAGE_UNSUPPORTED" -> ReceiptDataFailureReason.UnsupportedImage
         "RECEIPT_IMAGE_TOO_LARGE" -> ReceiptDataFailureReason.ImageTooLarge
         "RECEIPT_PARSE_FAILED" -> ReceiptDataFailureReason.ParseRejected
+        "PRO_REQUIRED" -> ReceiptDataFailureReason.ProRequired
         else -> null
     }
 }
