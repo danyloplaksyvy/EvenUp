@@ -421,10 +421,9 @@ Steps (one commit each, checked on the Samsung):
   increment, clear 402-style errors; a dev-only script to grant or remove PRO by hand. Tests.
 - 7b (done 2026-12-18) Android domain and data (`:domain:entitlement`, `:data:entitlement`): entitlement model and repository (`GET /v2/entitlements`),
   cached for display only; tests.
-- 7c PRO screen (Figma 26) with the plan cards; "Get PRO" says PRO isn't on sale yet until
-  7e. Entries: the PRO pill on Scan receipt, Describe it when the allowance is used up, the
-  PRO card on Profile.
-- 7d Gating in the app: free users tapping Scan receipt see the PRO screen; Describe it shows
+- 7c (done 2026-12-18) PRO screen (Figma 26, `:feature:subscription`, purchases behind `:core:billing`) with the plan cards; "Get PRO" says PRO isn't on sale yet until
+  7e. Opened from the PRO card on Profile (Figma 27); the other entries come with 7d.
+- 7d Gating in the app, with the PRO pill on Scan receipt: free users tapping Scan receipt see the PRO screen; Describe it shows
   uses left and opens PRO at zero. "Type the items" stays free.
 - 7e Purchases: RevenueCat SDK, Play Console products, webhook route and signature check,
   restore purchases, the trial. Needs the owner's RevenueCat and Play Console setup.

@@ -1,6 +1,7 @@
 package com.dps.setry.feature.account.impl
 
 import com.dps.setry.feature.account.api.EmailCodeDestination
+import com.dps.setry.feature.subscription.api.ProDestination
 import com.dps.setry.core.auth.api.CustomTokenAuthenticator
 import com.dps.setry.data.account.api.EmailCodeRepository
 import android.app.Activity
@@ -296,6 +297,7 @@ object AccountNavigationModule {
                     },
                     onNotifications = settingsModel::setNotificationsEnabled,
                     onCurrency = settingsModel::setCurrency,
+                    onPro = { navigator.navigate(ProDestination()) },
                     onBack = navigator::navigateBack,
                 )
             }

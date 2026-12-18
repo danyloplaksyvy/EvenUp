@@ -37,6 +37,7 @@ import com.dps.setry.core.designsystem.api.SetryIconButton
 import com.dps.setry.core.designsystem.api.SetryIconButtonStyle
 import com.dps.setry.core.designsystem.api.SetryIconImage
 import com.dps.setry.core.designsystem.api.SetryPersonPick
+import com.dps.setry.core.designsystem.api.SetryProBanner
 import com.dps.setry.core.designsystem.api.SetrySettingRow
 import com.dps.setry.core.designsystem.api.SetrySurfaceCard
 import com.dps.setry.core.designsystem.api.SetrySwitch
@@ -45,7 +46,7 @@ import com.dps.setry.domain.account.api.Profile
 import java.util.Currency
 import java.util.Locale
 
-/** Profile for a ready account (Figma 27). PRO, the dark theme and Help wait for later phases. */
+/** Profile for a ready account (Figma 27). The dark theme and Help wait for later phases. */
 @Composable
 internal fun ProfileContent(
     profile: Profile,
@@ -56,6 +57,7 @@ internal fun ProfileContent(
     onPickCharacter: (String, () -> Unit) -> Unit,
     onNotifications: (Boolean) -> Unit,
     onCurrency: (String) -> Unit,
+    onPro: () -> Unit,
     onEditProfile: () -> Unit,
     onBlockedUsers: () -> Unit,
     onPrivacyPolicy: () -> Unit,
@@ -105,7 +107,13 @@ internal fun ProfileContent(
             size = SetryButtonSize.M,
             enabled = !busy && !offline,
         )
-        SetrySurfaceCard(Modifier.fillMaxWidth().padding(top = spacing.space8)) {
+        SetryProBanner(
+            title = stringResource(R.string.profile_pro_title),
+            detail = stringResource(R.string.profile_pro_detail),
+            onClick = onPro,
+            modifier = Modifier.padding(top = spacing.space8),
+        )
+        SetrySurfaceCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = spacing.space16, vertical = spacing.space4)) {
                 SetrySettingRow(
                     icon = SetryIcon.Bell,

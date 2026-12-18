@@ -24,6 +24,7 @@ dependencies {
     implementation(project(":feature:account:api"))
     implementation(project(":feature:friends:api"))
     implementation(project(":feature:expense-flow:api"))
+    implementation(project(":feature:subscription:api"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation)

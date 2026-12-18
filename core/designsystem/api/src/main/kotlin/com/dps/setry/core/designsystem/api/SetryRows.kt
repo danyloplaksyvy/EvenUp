@@ -380,3 +380,35 @@ fun SetryPlanCard(
         }
     }
 }
+
+/** Yellow PRO banner on Profile (Figma ui v2 › 27 `PRO banner`): PRO avatar, title, detail, chevron. */
+@Composable
+fun SetryProBanner(
+    title: String,
+    detail: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(SetryTheme.shapes.large)
+            .background(SetryTheme.colors.statusPro)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.setry_avatar_pro),
+            contentDescription = null,
+            modifier = Modifier.size(48.dp),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(text = title, style = SetryTheme.typography.bodyLStrong, color = SetryTheme.colors.textPrimary)
+            Text(text = detail, style = SetryTheme.typography.bodyM, color = SetryTheme.colors.textPrimary)
+        }
+        SetryIconImage(SetryIcon.ChevronRight, contentDescription = null, modifier = Modifier.size(24.dp))
+    }
+}

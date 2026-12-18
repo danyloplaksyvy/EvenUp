@@ -157,4 +157,6 @@
     <string name="email_code_problem_unavailable">Email sign-in isn\'t available right now. Try Continue with Google.</string>
     <string name="email_code_problem_network">No connection. Check it and try again.</string>
     <string name="email_code_problem_sign_in">We couldn\'t sign you in. Try again.</string>
+    <string name="profile_pro_title">Split Pay PRO</string>
+    <string name="profile_pro_detail">Receipts, items, dark theme</string>
 </resources>

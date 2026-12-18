@@ -143,6 +143,7 @@ internal fun AccountScreen(
     onPickCharacter: (String, () -> Unit) -> Unit = { _, _ -> },
     onNotifications: (Boolean) -> Unit = {},
     onCurrency: (String) -> Unit = {},
+    onPro: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     var showSignOutConfirmation by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -170,6 +171,7 @@ internal fun AccountScreen(
                     onPickCharacter = onPickCharacter,
                     onNotifications = onNotifications,
                     onCurrency = onCurrency,
+                    onPro = onPro,
                     onEditProfile = onEditProfile,
                     onBlockedUsers = onBlockedUsers,
                     onPrivacyPolicy = {
