@@ -18,3 +18,14 @@ CREATE TABLE IF NOT EXISTS revenuecat_events (
     received_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS revenuecat_events_received_at_idx ON revenuecat_events (received_at);
+
+-- The Worker's runtime role reads and writes the Phase 7 tables (0011 and this file). Refunds
+-- delete a Describe it use and a failed webhook releases its event id, hence DELETE.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'setry_dev_worker') THEN
+        GRANT SELECT, INSERT, UPDATE ON entitlements TO setry_dev_worker;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ai_usage_sessions, revenuecat_events TO setry_dev_worker;
+    END IF;
+END
+$$;
