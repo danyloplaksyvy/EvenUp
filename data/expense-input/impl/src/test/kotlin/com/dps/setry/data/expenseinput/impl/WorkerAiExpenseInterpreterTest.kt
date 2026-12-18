@@ -3,6 +3,7 @@ package com.dps.setry.data.expenseinput.impl
 import com.dps.setry.core.network.api.WorkerApiClient
 import com.dps.setry.core.network.api.WorkerApiResponse
 import com.dps.setry.core.network.api.WorkerApiResult
+import com.dps.setry.core.network.api.WorkerNetworkError
 import com.dps.setry.data.expenseinput.api.AiInterpretationFailureReason
 import com.dps.setry.data.expenseinput.api.InterpretAiExpenseCommand
 import com.dps.setry.data.expenseinput.api.InterpretAiExpenseResult
@@ -63,6 +64,21 @@ class WorkerAiExpenseInterpreterTest {
             InterpretAiExpenseResult.Failure(AiInterpretationFailureReason.InvalidResponse, "INVALID_RESPONSE"),
             result,
         )
+    }
+
+    @Test
+    fun `the Worker's free limit and PRO errors become FreeLimitReached`() = runBlocking {
+        listOf("FREE_LIMIT_REACHED", "PRO_REQUIRED").forEach { code ->
+            val result = WorkerAiExpenseInterpreter(
+                FakeWorkerApiClient(
+                    WorkerApiResult.Failure(
+                        WorkerNetworkError.HttpFailure(402, """{"error":{"code":"$code","message":"x"}}"""),
+                    ),
+                ),
+            ).interpret(command())
+
+            assertEquals(InterpretAiExpenseResult.Failure(AiInterpretationFailureReason.FreeLimitReached, code), result)
+        }
     }
 
     private fun command() = InterpretAiExpenseCommand(

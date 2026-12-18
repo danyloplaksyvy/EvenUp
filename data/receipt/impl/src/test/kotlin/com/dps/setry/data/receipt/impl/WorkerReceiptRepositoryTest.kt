@@ -176,6 +176,23 @@ class WorkerReceiptRepositoryTest {
     }
 
     @Test
+    fun `the Worker's PRO required error maps to ProRequired and is not retried`() {
+        val apiClient = FakeWorkerApiClient(
+            WorkerApiResult.Failure(
+                WorkerNetworkError.HttpFailure(402, """{"error":{"code":"PRO_REQUIRED","message":"PRO"}}"""),
+            ),
+        )
+        val repository = WorkerReceiptRepository(apiClient)
+
+        val error = assertThrows(ReceiptDataException::class.java) {
+            runBlocking { repository.parseReceiptImage(ReceiptImageParseRequest("abc", "image/jpeg")) }
+        }
+
+        assertEquals(ReceiptDataFailureReason.ProRequired, error.reason)
+        assertEquals(1, apiClient.postCount)
+    }
+
+    @Test
     fun `unsupported image worker error maps to unsupported image failure reason`() {
         val apiClient = FakeWorkerApiClient(
             WorkerApiResult.Failure(

@@ -72,6 +72,7 @@ class WorkerAiExpenseInterpreter(
             val code = runCatching { json.decodeFromString<ErrorEnvelopeDto>(body).error.code }.getOrNull()
             val reason = when {
                 code == "UNSUPPORTED_LANGUAGE" -> AiInterpretationFailureReason.UnsupportedLanguage
+                code == "FREE_LIMIT_REACHED" || code == "PRO_REQUIRED" -> AiInterpretationFailureReason.FreeLimitReached
                 statusCode in listOf(400, 413) -> AiInterpretationFailureReason.InvalidInput
                 statusCode == 422 -> AiInterpretationFailureReason.InvalidResponse
                 statusCode == 429 -> AiInterpretationFailureReason.RateLimited

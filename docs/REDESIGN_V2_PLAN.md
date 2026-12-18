@@ -423,7 +423,7 @@ Steps (one commit each, checked on the Samsung):
   cached for display only; tests.
 - 7c (done 2026-12-18) PRO screen (Figma 26, `:feature:subscription`, purchases behind `:core:billing`) with the plan cards; "Get PRO" says PRO isn't on sale yet until
   7e. Opened from the PRO card on Profile (Figma 27); the other entries come with 7d.
-- 7d Gating in the app, with the PRO pill on Scan receipt: free users tapping Scan receipt see the PRO screen; Describe it shows
+- 7d (done 2026-12-18) Gating in the app, with the PRO pill on Scan receipt and uses left on Describe it: free users tapping Scan receipt see the PRO screen; Describe it shows
   uses left and opens PRO at zero. "Type the items" stays free.
 - 7e Purchases: RevenueCat SDK, Play Console products, webhook route and signature check,
   restore purchases, the trial. Needs the owner's RevenueCat and Play Console setup.

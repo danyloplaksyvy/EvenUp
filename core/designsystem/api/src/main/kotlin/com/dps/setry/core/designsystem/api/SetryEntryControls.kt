@@ -62,6 +62,8 @@ fun SetryActionChip(
     leadingIcon: SetryIcon? = null,
     trailingIcon: SetryIcon? = null,
     clickLabel: String? = null,
+    /** Extra content after the text, such as a PRO pill (Figma 13) or uses left. */
+    badge: (@Composable () -> Unit)? = null,
 ) {
     val c = SetryTheme.colors
     Row(
@@ -83,6 +85,7 @@ fun SetryActionChip(
         if (trailingIcon != null) {
             SetryIconImage(trailingIcon, contentDescription = null, modifier = Modifier.size(16.dp))
         }
+        badge?.invoke()
     }
 }
 

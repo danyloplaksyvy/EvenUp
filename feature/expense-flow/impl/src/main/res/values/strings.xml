@@ -136,4 +136,9 @@
     </plurals>
     <string name="review_guest_conversion_confirm">Convert and retry</string>
     <string name="review_guest_conversion_dismiss">Review people</string>
+    <string name="amount_pro_pill">PRO</string>
+    <plurals name="amount_describe_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
 </resources>

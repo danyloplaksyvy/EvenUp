@@ -26,5 +26,7 @@ enum class ReceiptDataFailureReason {
     ParseRejected,
     UnsupportedImage,
     ImageTooLarge,
+    /** Receipt scan is part of Split Pay PRO (Phase 7): open the PRO screen. */
+    ProRequired,
     Unknown,
 }

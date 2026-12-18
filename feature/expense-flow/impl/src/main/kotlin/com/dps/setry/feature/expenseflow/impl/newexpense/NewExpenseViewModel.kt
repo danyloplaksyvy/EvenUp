@@ -488,6 +488,8 @@ class NewExpenseViewModel(
         AiInterpretationFailureReason.UnsupportedLanguage -> "AI expense input currently supports English only."
         AiInterpretationFailureReason.RateLimited -> "AI input is busy right now. Try again shortly."
         AiInterpretationFailureReason.Unavailable, AiInterpretationFailureReason.InvalidResponse -> "We couldn't organize that expense. Try again."
+        AiInterpretationFailureReason.FreeLimitReached ->
+            "You've used this month's free Describe it uses. Get PRO for unlimited, or type the amount instead."
     }
 
     private fun SpeechErrorReason.userMessage(): String = when (this) {
