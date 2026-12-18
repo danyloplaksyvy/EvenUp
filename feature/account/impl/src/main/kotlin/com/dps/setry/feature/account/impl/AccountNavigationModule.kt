@@ -1,7 +1,13 @@
 package com.dps.setry.feature.account.impl
 
 import com.dps.setry.feature.account.api.EmailCodeDestination
+import com.dps.setry.core.datastore.api.AppearanceSettings
+import com.dps.setry.data.entitlement.api.EntitlementRepository
+import com.dps.setry.domain.entitlement.api.FeatureAccess
+import com.dps.setry.domain.entitlement.api.PaidFeature
+import com.dps.setry.domain.entitlement.api.ResolveFeatureAccessUseCase
 import com.dps.setry.feature.subscription.api.ProDestination
+import com.dps.setry.feature.subscription.api.ProReason
 import com.dps.setry.core.auth.api.CustomTokenAuthenticator
 import com.dps.setry.data.account.api.EmailCodeRepository
 import android.app.Activity
@@ -65,6 +71,7 @@ import dagger.hilt.android.components.ActivityRetainedComponent
 import dagger.multibindings.IntoSet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 @Module
 @InstallIn(ActivityRetainedComponent::class)
@@ -74,6 +81,9 @@ object AccountNavigationModule {
     fun provideAccountEntryProviderInstaller(
         navigator: SetryNavigator,
         authenticationProvider: AuthenticationProvider,
+        appearanceSettings: AppearanceSettings,
+        entitlements: EntitlementRepository,
+        resolveFeatureAccess: ResolveFeatureAccessUseCase,
         reauthenticationManager: ReauthenticationManager,
         authStateObserver: AuthStateObserver,
         resolveAccount: ResolveAccountSessionUseCase,
@@ -258,7 +268,15 @@ object AccountNavigationModule {
                     else -> null
                 }
                 val settingsModel: ProfileSettingsViewModel = viewModel(
-                    factory = ProfileSettingsViewModel.factory(profileRepository, pushSwitch, expensePreferences),
+                    factory = ProfileSettingsViewModel.factory(
+                        profileRepository,
+                        pushSwitch,
+                        expensePreferences,
+                        appearanceSettings,
+                        socialOwner?.let { owner ->
+                            entitlements.observe(owner).map { resolveFeatureAccess(it, PaidFeature.DarkTheme) }
+                        } ?: flowOf(FeatureAccess.Unlimited),
+                    ),
                 )
                 val settings by settingsModel.state.collectAsStateWithLifecycle()
                 val incomingCount by remember(socialOwner) {
@@ -298,6 +316,9 @@ object AccountNavigationModule {
                     onNotifications = settingsModel::setNotificationsEnabled,
                     onCurrency = settingsModel::setCurrency,
                     onPro = { navigator.navigate(ProDestination()) },
+                    onDarkTheme = { dark ->
+                        settingsModel.setDarkTheme(dark) { navigator.navigate(ProDestination(ProReason.DarkTheme)) }
+                    },
                     onBack = navigator::navigateBack,
                 )
             }

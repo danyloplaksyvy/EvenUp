@@ -41,6 +41,9 @@ import com.dps.setry.core.designsystem.api.SetryProBanner
 import com.dps.setry.core.designsystem.api.SetrySettingRow
 import com.dps.setry.core.designsystem.api.SetrySurfaceCard
 import com.dps.setry.core.designsystem.api.SetrySwitch
+import com.dps.setry.core.designsystem.api.SetryRadio
+import com.dps.setry.core.designsystem.api.SetryStatus
+import com.dps.setry.core.designsystem.api.SetryStatusPill
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.domain.account.api.Profile
 import java.util.Currency
@@ -59,6 +62,7 @@ internal fun ProfileContent(
     onCurrency: (String) -> Unit,
     onPro: () -> Unit,
     onEditProfile: () -> Unit,
+    onDarkTheme: (Boolean) -> Unit = {},
     onBlockedUsers: () -> Unit,
     onPrivacyPolicy: () -> Unit,
     onTerms: () -> Unit,
@@ -131,7 +135,10 @@ internal fun ProfileContent(
                 SetrySettingRow(
                     icon = SetryIcon.Moon,
                     label = stringResource(R.string.profile_appearance),
-                    value = stringResource(R.string.profile_appearance_light),
+                    value = stringResource(
+                        if (settings.darkTheme) R.string.profile_appearance_dark else R.string.profile_appearance_light,
+                    ),
+                    onClick = { sheet = ProfileSheet.Appearance },
                 )
                 SetrySettingRow(
                     icon = SetryIcon.Shield,
@@ -166,6 +173,16 @@ internal fun ProfileContent(
         },
         onDismiss = { sheet = ProfileSheet.None },
     )
+    AppearanceSheet(
+        visible = sheet == ProfileSheet.Appearance,
+        dark = settings.darkTheme,
+        darkNeedsPro = settings.darkNeedsPro,
+        onPick = { dark ->
+            sheet = ProfileSheet.None
+            onDarkTheme(dark)
+        },
+        onDismiss = { sheet = ProfileSheet.None },
+    )
     SetryBottomSheet(
         visible = sheet == ProfileSheet.Privacy,
         onDismissRequest = { sheet = ProfileSheet.None },
@@ -197,7 +214,48 @@ internal fun ProfileContent(
     }
 }
 
-private enum class ProfileSheet { None, Character, Currency, Privacy }
+private enum class ProfileSheet { None, Character, Currency, Appearance, Privacy }
+
+/** Light or Dark (Phase 7f). Dark is a PRO benefit, marked with the PRO pill until bought. */
+@Composable
+private fun AppearanceSheet(
+    visible: Boolean,
+    dark: Boolean,
+    darkNeedsPro: Boolean,
+    onPick: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SetryBottomSheet(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.profile_appearance),
+        headerAction = { CloseButton(onDismiss) },
+    ) {
+        Column {
+            listOf(false, true).forEach { option ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(role = Role.RadioButton) { onPick(option) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(SetryTheme.spacing.space12),
+                ) {
+                    SetryRadio(selected = dark == option, onClick = null)
+                    Text(
+                        stringResource(if (option) R.string.profile_appearance_dark else R.string.profile_appearance_light),
+                        style = SetryTheme.typography.bodyLStrong,
+                        color = SetryTheme.colors.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (option && darkNeedsPro) {
+                        SetryStatusPill(stringResource(R.string.profile_appearance_pro), SetryStatus.Pro)
+                    }
+                }
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

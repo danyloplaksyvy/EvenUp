@@ -14,8 +14,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -40,6 +40,8 @@ import com.dps.setry.domain.account.api.AccountSessionState
 import kotlinx.coroutines.flow.first
 import com.dps.setry.core.designsystem.api.SetryTab
 import com.dps.setry.core.designsystem.api.SetryTabBar
+import com.dps.setry.core.designsystem.api.SetryDarkColorScheme
+import com.dps.setry.core.designsystem.api.SetryLightColorScheme
 import com.dps.setry.core.designsystem.api.SetryTheme
 import com.dps.setry.feature.activity.api.ActivityDestination
 import com.dps.setry.feature.groups.api.GroupsDestination
@@ -76,6 +78,7 @@ import com.dps.setry.domain.social.api.parseSetryInvitationUrl
 class MainActivity : ComponentActivity() {
     private val shellViewModel: AppShellViewModel by viewModels()
     private val expenseFlowCloseViewModel: ExpenseFlowCloseViewModel by viewModels()
+    private val appearanceViewModel: AppearanceViewModel by viewModels()
 
     @Inject
     lateinit var navigator: SetryNavigator
@@ -110,7 +113,17 @@ class MainActivity : ComponentActivity() {
             ),
         )
         setContent {
-            SetryTheme {
+            val dark by appearanceViewModel.dark.collectAsStateWithLifecycle()
+            // Light status and navigation bar icons on the dark theme, dark ones on the light theme.
+            LaunchedEffect(dark) {
+                val style = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            SetryTheme(colors = if (dark) SetryDarkColorScheme else SetryLightColorScheme) {
                 CompositionLocalProvider(LocalPickedCharacters provides pickedCharacters.characters) {
                     val shellState by shellViewModel.state.collectAsStateWithLifecycle()
                     val showDiscardConfirmation by

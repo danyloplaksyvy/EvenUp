@@ -429,8 +429,10 @@ Steps (one commit each, checked on the Samsung):
   11.10.1, logged in with the account id), the Worker's `/v2/webhooks/revenuecat` with its Bearer
   secret, restore purchases, the trial from Play's free phase. Selling starts once the owner's
   setup below is done; builds without a RevenueCat key keep "PRO isn't on sale yet".
-- 7f Dark theme: dark tokens from Figma for every screen; Appearance offers Dark to PRO users.
-  Large on its own; may become its own phase.
+- 7f (done 2026-12-18) Dark theme: `SetryDarkColorScheme` in the design system (Figma has light
+  values only, so the dark values keep each token's role; `textOnAccent` for text on the PRO
+  yellow), applied app-wide with matching system bar icons. Profile > Appearance offers Light
+  and Dark; Dark opens the PRO screen without PRO, and the app turns light again if PRO ends.
 
 Owner setup for 7e (none of it is in the repository):
 

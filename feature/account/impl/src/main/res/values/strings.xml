@@ -30,6 +30,8 @@
     <string name="profile_currency_selected">Selected</string>
     <string name="profile_appearance">Appearance</string>
     <string name="profile_appearance_light">Light</string>
+    <string name="profile_appearance_dark">Dark</string>
+    <string name="profile_appearance_pro">PRO</string>
     <string name="profile_privacy_security">Privacy and security</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_close">Close</string>

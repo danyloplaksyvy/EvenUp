@@ -406,9 +406,14 @@ fun SetryProBanner(
             modifier = Modifier.size(48.dp),
         )
         Column(Modifier.weight(1f)) {
-            Text(text = title, style = SetryTheme.typography.bodyLStrong, color = SetryTheme.colors.textPrimary)
-            Text(text = detail, style = SetryTheme.typography.bodyM, color = SetryTheme.colors.textPrimary)
+            Text(text = title, style = SetryTheme.typography.bodyLStrong, color = SetryTheme.colors.textOnAccent)
+            Text(text = detail, style = SetryTheme.typography.bodyM, color = SetryTheme.colors.textOnAccent)
         }
-        SetryIconImage(SetryIcon.ChevronRight, contentDescription = null, modifier = Modifier.size(24.dp))
+        SetryIconImage(
+            SetryIcon.ChevronRight,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = SetryTheme.colors.textOnAccent,
+        )
     }
 }

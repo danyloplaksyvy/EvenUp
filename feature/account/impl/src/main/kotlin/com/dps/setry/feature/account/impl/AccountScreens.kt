@@ -144,6 +144,7 @@ internal fun AccountScreen(
     onNotifications: (Boolean) -> Unit = {},
     onCurrency: (String) -> Unit = {},
     onPro: () -> Unit = {},
+    onDarkTheme: (Boolean) -> Unit = {},
     onBack: () -> Unit,
 ) {
     var showSignOutConfirmation by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -173,6 +174,7 @@ internal fun AccountScreen(
                     onCurrency = onCurrency,
                     onPro = onPro,
                     onEditProfile = onEditProfile,
+                    onDarkTheme = onDarkTheme,
                     onBlockedUsers = onBlockedUsers,
                     onPrivacyPolicy = {
                         if (privacyUrl.isNotBlank()) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl)))
