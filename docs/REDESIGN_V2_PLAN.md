@@ -4,7 +4,7 @@ Source: Figma SPLIT PAY, pages `ux v2` (flows, `docs/design/figma/ux-v2-structur
 `ui v2` (29 screens, `ui-v2-structure.xml`), and `design system` (`tokens.md`).
 
 Status: **in delivery**. Phases 0–6 are done and merged (PRs #16–#19); Phase 6.1 (Welcome flow fidelity) is in
-delivery, then Phase 7 (PRO).
+delivery, then Phase 7 (PRO, planned 2026-12-18).
 Each phase is its own set of small tasks and needs approval before it starts.
 
 ## What v2 changes
@@ -393,7 +393,46 @@ Needs from the owner before 6.1h can be deployed (see `API_CONTRACT.md`, Email-c
 
 ### Phase 7 — PRO
 
-- PRO screen and gating of receipt scan. Billing is a separate decision.
+Decided 2026-12-18:
+
+- **Model:** freemium. Everything core stays free and unlimited: expenses, friends, groups,
+  Settle up, reminders, guest links, typing the items. No caps on daily use.
+- **PRO unlocks:** receipt scan, unlimited Describe it, and the dark theme. Free users get
+  5 Describe it uses a month (UTC calendar month); scan is PRO only. Both cost OpenAI money,
+  so the Worker decides, never the app.
+- **PRO screen (Figma 26):** benefits are "Scan receipts and split by item", "Unlimited
+  friends and groups", "Dark theme", and "Unlimited scans and Describe it" in place of
+  Figma's "No ads" (the app shows no ads). Friends and groups are already unlimited for
+  everyone; the line stays as Figma has it.
+- **Plans:** Monthly about $3.99 and Yearly about $29.99 with a 7-day free trial, plus a Trip
+  pass about $4.99 for 30 days for the buyer, not renewing. No Weekly plan. Prices come
+  from Google Play at runtime, never from app code.
+- **Billing:** RevenueCat on top of Google Play Billing, as in `PRODUCTION_ARCHITECTURE.md`.
+  RevenueCat's SDK is a new production dependency, approved with this plan. The Worker keeps
+  an entitlement mirror in Postgres from RevenueCat webhooks and answers who is PRO.
+- **Old app versions:** the anonymous v1 AI routes (`/v1/receipts/parse`,
+  `/v1/expenses/interpret`) are only reached by app versions before Redesign v2. They stay as
+  they are in 7a; turning them off is a separate decision before PRO goes on sale.
+
+Steps (one commit each, checked on the Samsung):
+
+- 7a Backend: `entitlements` table, `ai_usage` monthly counters, `GET /v2/entitlements`,
+  PRO check on `/v2/receipts/parse`, free allowance on `/v2/ai/jobs` with an atomic
+  increment, clear 402-style errors; a dev-only script to grant or remove PRO by hand. Tests.
+- 7b Android domain and data: entitlement model and repository (`GET /v2/entitlements`),
+  cached for display only; tests.
+- 7c PRO screen (Figma 26) with the plan cards; "Get PRO" says PRO isn't on sale yet until
+  7e. Entries: the PRO pill on Scan receipt, Describe it when the allowance is used up, the
+  PRO card on Profile.
+- 7d Gating in the app: free users tapping Scan receipt see the PRO screen; Describe it shows
+  uses left and opens PRO at zero. "Type the items" stays free.
+- 7e Purchases: RevenueCat SDK, Play Console products, webhook route and signature check,
+  restore purchases, the trial. Needs the owner's RevenueCat and Play Console setup.
+- 7f Dark theme: dark tokens from Figma for every screen; Appearance offers Dark to PRO users.
+  Large on its own; may become its own phase.
+
+Needs from the owner before 7e: a RevenueCat project linked to the Play Console app, the
+three products in Play Console, and the webhook secret as a Worker secret.
 
 ## Figma references
 
